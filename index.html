@@ -135,16 +135,51 @@
   <p id="preview-banner" class="notice" hidden data-i18n="previewMode"></p>
 
   <main id="wall-view" class="wall-view">
-    <h2 class="wall-title">
-      <span data-i18n="wallTitle">Messages for Kishore</span>
-      <span id="wall-count" class="wall-count"></span>
-    </h2>
-    <div id="wall" class="wall"></div>
-    <p id="wall-status" class="wall-status" role="status" aria-live="polite"></p>
-    <div class="wall-more">
-      <button id="load-more" class="btn btn-secondary" type="button" hidden data-i18n="loadMore">Show more messages</button>
+    <!-- The wall is an old painted scroll: wooden rollers, aged paper, painted border -->
+    <div class="scroll">
+      <div class="scroll-rod" aria-hidden="true"></div>
+      <div class="scroll-paper">
+        <div class="scroll-band" aria-hidden="true">
+          <svg class="band-leaf"><use href="#banana-leaf"/></svg>
+          <svg class="band-lotus"><use href="#lotus"/></svg>
+          <svg class="band-cow"><use href="#cow"/></svg>
+          <svg class="band-lotus"><use href="#lotus"/></svg>
+          <svg class="band-leaf band-leaf--r"><use href="#banana-leaf"/></svg>
+        </div>
+
+        <h2 class="wall-title">
+          <span data-i18n="wallTitle">Messages for Kishore</span>
+          <span id="wall-count" class="wall-count"></span>
+        </h2>
+
+        <section id="gallery-sec" class="scroll-sec" aria-labelledby="gallery-title" hidden>
+          <h3 id="gallery-title" class="scroll-heading"><span aria-hidden="true">❁</span> <span data-i18n="galleryTitle">Photos</span> <span aria-hidden="true">❁</span></h3>
+          <p class="scroll-hint" data-i18n="galleryHint">Tap a photo to read the message with it</p>
+          <div id="gallery" class="gallery"></div>
+          <div class="wall-more">
+            <button id="gallery-more" class="btn btn-secondary" type="button" hidden data-i18n="morePhotosBtn">Show more photos</button>
+          </div>
+        </section>
+
+        <section class="scroll-sec" aria-labelledby="pond-title">
+          <h3 id="pond-title" class="scroll-heading"><span aria-hidden="true">❁</span> <span data-i18n="pondTitle">Lotus pond</span> <span aria-hidden="true">❁</span></h3>
+          <p class="scroll-hint" data-i18n="pondHint">One lotus for each person. Tap a lotus to read their message.</p>
+          <div id="wall" class="pond"></div>
+          <p id="wall-status" class="wall-status" role="status" aria-live="polite"></p>
+          <div class="wall-more">
+            <button id="load-more" class="btn btn-secondary" type="button" hidden data-i18n="loadMore">Show more messages</button>
+          </div>
+          <div id="sentinel" aria-hidden="true"></div>
+        </section>
+
+        <div class="scroll-band scroll-band--bottom" aria-hidden="true">
+          <svg class="band-lotus"><use href="#lotus"/></svg>
+          <svg class="band-lotus"><use href="#lotus"/></svg>
+          <svg class="band-lotus"><use href="#lotus"/></svg>
+        </div>
+      </div>
+      <div class="scroll-rod" aria-hidden="true"></div>
     </div>
-    <div id="sentinel" aria-hidden="true"></div>
   </main>
 
   <footer class="footer">
@@ -251,6 +286,47 @@
           <span aria-hidden="true">💬</span> <span data-i18n="inviteWhatsApp">Invite family on WhatsApp</span>
         </a>
       </div>
+    </div>
+  </section>
+
+  <!-- ============ One message, large and easy to read ============ -->
+  <section id="msg-view" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="mv-name">
+    <div class="sheet-bar sheet-bar--end">
+      <button id="mv-close-top" class="btn-back btn-close" type="button">
+        <span aria-hidden="true">✕</span> <span data-i18n="close">Close</span>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <article class="mv">
+        <header class="mv-head">
+          <div id="mv-avatar" class="mv-avatar" aria-hidden="true"></div>
+          <div class="mv-who">
+            <h2 id="mv-name" class="mv-name" tabindex="-1" dir="auto"></h2>
+            <p id="mv-rel" class="mv-rel" dir="auto"></p>
+            <p id="mv-date" class="mv-date"></p>
+          </div>
+        </header>
+        <p id="mv-text" class="mv-text" dir="auto"></p>
+        <div id="mv-photos-wrap">
+          <div id="mv-photos" class="mv-photos"></div>
+          <div id="mv-photo-nav" class="mv-photo-nav">
+            <button id="mv-photo-prev" class="round-btn" type="button" data-i18n-aria="prev">‹</button>
+            <span id="mv-photo-count" class="mv-photo-count"></span>
+            <button id="mv-photo-next" class="round-btn" type="button" data-i18n-aria="next">›</button>
+          </div>
+        </div>
+        <div id="mv-voice" class="card-voice">
+          <p id="mv-voice-label" class="voice-label"></p>
+          <audio id="mv-audio" controls preload="none"></audio>
+        </div>
+      </article>
+      <div class="row mv-nav">
+        <button id="mv-prev" class="btn btn-ghost" type="button"><span aria-hidden="true">←</span> <span data-i18n="prevMsg">Previous</span></button>
+        <button id="mv-next" class="btn btn-ghost" type="button"><span data-i18n="nextMsg">Next message</span> <span aria-hidden="true">→</span></button>
+      </div>
+      <button id="mv-close" class="btn btn-primary btn-xl btn-block" type="button">
+        <span aria-hidden="true">✕</span> <span data-i18n="close">Close</span>
+      </button>
     </div>
   </section>
 

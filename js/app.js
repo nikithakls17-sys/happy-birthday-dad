@@ -46,11 +46,12 @@ function firstLetter(name) {
 }
 
 const AVATAR_COLORS = ['#8e1537', '#1f5e2c', '#a33a00', '#6a1b9a', '#00695c', '#ad1457', '#4e342e', '#1565c0'];
-function colorFor(name) {
+function colorIndex(name) {
   let h = 0;
   for (const ch of name || '') h = (h * 31 + ch.codePointAt(0)) >>> 0;
-  return AVATAR_COLORS[h % AVATAR_COLORS.length];
+  return h;
 }
+const colorFor = (name) => AVATAR_COLORS[colorIndex(name) % AVATAR_COLORS.length];
 
 function formatDate(iso) {
   try {
@@ -82,7 +83,9 @@ function refreshLanguage() {
   updatePhotoUi();
   updateInviteLinks();
   // Re-draw cards so dates and labels switch language too.
-  $('#wall').replaceChildren(...state.messages.map(renderCard));
+  $('#wall').replaceChildren(...state.messages.map(renderLotus));
+  if (!msgView.hidden && currentMsg) fillMessage(currentMsg);
+  $('#gallery').replaceChildren(...gallery.items.map(renderFrame));
   if (!state.loading) setStatus(state.messages.length ? '' : (state.done ? t('empty') : ''));
 }
 
@@ -108,69 +111,222 @@ function updateCount() {
   $('#wall-count').textContent = n ? `· ${plural('count', n)}` : '';
 }
 
-function renderCard(m) {
-  const card = el('article', 'card');
+const SVG_NS = 'http://www.w3.org/2000/svg';
+function lotusIcon() {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS(SVG_NS, 'use');
+  use.setAttribute('href', '#lotus');
+  svg.append(use);
+  return svg;
+}
 
-  const head = el('div', 'card-head');
-  const avatar = el('div', 'avatar', firstLetter(m.name));
-  avatar.style.background = colorFor(m.name);
-  avatar.setAttribute('aria-hidden', 'true');
-  const who = el('div', 'who');
-  const name = el('h3', 'card-name', m.name);
+const photosOf = (m) => (Array.isArray(m.photos) ? m.photos : []);
+
+/** One lotus in the pond, on a stem of its own height. Tapping it opens the message. */
+function renderLotus(m) {
+  const btn = el('button', 'lotus');
+  btn.type = 'button';
+  btn.dataset.id = m.id;
+  btn.setAttribute('aria-label', t('openMessage', { name: m.name }));
+  const h = colorIndex(m.id || m.name);
+  btn.style.setProperty('--stem', `${0.5 + (h % 6) * 0.55}rem`);
+
+  const head = el('span', `lotus-head v${colorIndex(m.name) % 4}`);
+  head.append(lotusIcon());
+  const icons = `${photosOf(m).length ? '📷' : ''}${m.voice_path ? '🎙️' : ''}`;
+  if (icons) head.append(el('span', 'lotus-icons', icons));
+
+  const label = el('span', 'lotus-label');
+  const name = el('span', 'lotus-name', m.name);
   name.dir = 'auto';
-  who.append(name);
+  label.append(name);
   if (m.relation) {
-    const rel = el('p', 'card-rel', m.relation);
+    const rel = el('span', 'lotus-rel', m.relation);
     rel.dir = 'auto';
-    who.append(rel);
+    label.append(rel);
   }
-  const time = el('time', 'card-time', formatDate(m.created_at));
-  time.dateTime = m.created_at;
-  who.append(time);
-  head.append(avatar, who);
-  card.append(head);
+  btn.append(head, label, el('span', 'lotus-stem'), el('span', 'lotus-pad'));
+  btn.addEventListener('click', () => openMessage(m.id));
+  return btn;
+}
 
-  if (m.message) {
-    const msg = el('p', 'card-msg', m.message);
-    msg.dir = 'auto';
-    card.append(msg);
+/* ================= photo gallery ================= */
+
+const GALLERY_PAGE = 9;
+const gallery = { items: [], cursor: 0, done: false, loading: false };
+
+function renderFrame(p) {
+  const b = el('button', 'frame');
+  b.type = 'button';
+  b.setAttribute('aria-label', t('openMessage', { name: p.name }));
+  const img = new Image();
+  img.loading = 'lazy';
+  img.decoding = 'async';
+  img.alt = t('photoBy', { name: p.name });
+  img.src = api.publicUrl(p.thumb || p.full);
+  const cap = el('span', 'frame-name', p.name);
+  cap.dir = 'auto';
+  b.append(img, cap);
+  b.addEventListener('click', () => openMessage(p.message_id, p.index));
+  return b;
+}
+
+async function loadGallery() {
+  if (gallery.loading || gallery.done) return;
+  gallery.loading = true;
+  try {
+    const { items, nextCursor } = await api.fetchPhotos(gallery.cursor, GALLERY_PAGE);
+    gallery.cursor = nextCursor;
+    gallery.done = nextCursor == null;
+    gallery.items.push(...items);
+    $('#gallery').append(...items.map(renderFrame));
+  } catch (err) {
+    console.error(err);
+  } finally {
+    gallery.loading = false;
+    $('#gallery-sec').hidden = !gallery.items.length;
+    $('#gallery-more').hidden = gallery.done;
   }
+}
+$('#gallery-more').addEventListener('click', loadGallery);
 
-  const photos = Array.isArray(m.photos) ? m.photos : [];
+/** Put a just-sent message's photos at the front of the gallery. */
+function prependPhotos(m) {
+  const items = photosOf(m).map((p, i) => ({ ...p, message_id: m.id, name: m.name, index: i }));
+  if (!items.length) return;
+  gallery.items.unshift(...items);
+  $('#gallery').prepend(...items.map(renderFrame));
+  $('#gallery-sec').hidden = false;
+}
+
+/* ================= message popup ================= */
+
+const msgView = $('#msg-view');
+let currentMsgIndex = -1;
+let currentMsg = null;
+
+function fillMessage(m) {
+  const photos = photosOf(m);
+  const avatar = $('#mv-avatar');
+  avatar.replaceChildren();
+  avatar.style.background = colorFor(m.name);
   if (photos.length) {
-    const shown = photos.slice(0, PHOTOS_SHOWN_PER_CARD);
-    const grid = el('div', `card-photos n${Math.min(shown.length, 4)}`);
-    shown.forEach((p, i) => {
-      const btn = el('button', 'ph');
-      btn.type = 'button';
-      btn.setAttribute('aria-label', t('openPhoto', { n: i + 1 }));
-      const img = new Image();
-      img.loading = 'lazy';
-      img.decoding = 'async';
-      img.alt = t('photoBy', { name: m.name });
-      if (p.w && p.h) { img.width = p.w; img.height = p.h; }
-      img.src = api.publicUrl(p.thumb || p.full);
-      btn.append(img);
-      const extra = photos.length - PHOTOS_SHOWN_PER_CARD;
-      if (i === shown.length - 1 && extra > 0) btn.append(el('span', 'ph-more', t('morePhotos', { n: extra })));
-      btn.addEventListener('click', () => openLightbox(photos, i, m.name));
-      grid.append(btn);
-    });
-    card.append(grid);
+    const img = new Image();
+    img.alt = '';
+    img.src = api.publicUrl(photos[0].thumb || photos[0].full);
+    avatar.append(img);
+  } else {
+    avatar.textContent = firstLetter(m.name);
   }
+  $('#mv-name').textContent = m.name;
+  $('#mv-rel').textContent = m.relation || '';
+  $('#mv-rel').hidden = !m.relation;
+  $('#mv-date').textContent = formatDate(m.created_at);
+  $('#mv-text').textContent = m.message || '';
 
+  const strip = $('#mv-photos');
+  strip.replaceChildren(...photos.map((p, i) => {
+    const b = el('button', 'mv-photo');
+    b.type = 'button';
+    b.setAttribute('aria-label', t('openPhoto', { n: i + 1 }));
+    const img = new Image();
+    img.loading = i === 0 ? 'eager' : 'lazy';
+    img.decoding = 'async';
+    img.alt = t('photoBy', { name: m.name });
+    if (p.w && p.h) { img.width = p.w; img.height = p.h; }
+    img.src = api.publicUrl(p.full || p.thumb);
+    b.append(img);
+    b.addEventListener('click', () => openLightbox(photos, i, m.name));
+    return b;
+  }));
+  strip.scrollLeft = 0;
+  $('#mv-photos-wrap').hidden = !photos.length;
+  $('#mv-photo-nav').hidden = photos.length < 2;
+  updatePhotoCount();
+
+  const audio = $('#mv-audio');
+  audio.pause();
   if (m.voice_path) {
-    const box = el('div', 'card-voice');
-    box.append(el('p', 'voice-label', `🎙️ ${t('voiceFrom', { name: m.name })}`));
-    const audio = document.createElement('audio');
-    audio.controls = true;
-    audio.preload = 'none';
+    $('#mv-voice-label').textContent = `🎙️ ${t('voiceFrom', { name: m.name })}`;
     audio.src = api.publicUrl(m.voice_path);
-    box.append(audio);
-    card.append(box);
+  } else {
+    audio.removeAttribute('src');
   }
+  $('#mv-voice').hidden = !m.voice_path;
 
-  return card;
+  const inList = currentMsgIndex >= 0;
+  $('#mv-prev').disabled = !inList || currentMsgIndex <= 0;
+  $('#mv-next').disabled = !inList || (currentMsgIndex >= state.messages.length - 1 && state.done);
+}
+
+function updatePhotoCount() {
+  const strip = $('#mv-photos');
+  const n = strip.childElementCount;
+  const i = strip.clientWidth ? Math.round(strip.scrollLeft / (strip.clientWidth + 10)) : 0;
+  $('#mv-photo-count').textContent = n > 1 ? `${Math.min(i + 1, n)} / ${n}` : '';
+}
+$('#mv-photos').addEventListener('scroll', () => requestAnimationFrame(updatePhotoCount), { passive: true });
+function stepPhoto(dir) {
+  const strip = $('#mv-photos');
+  strip.scrollBy({ left: dir * (strip.clientWidth + 10), behavior: 'smooth' });
+}
+$('#mv-photo-prev').addEventListener('click', () => stepPhoto(-1));
+$('#mv-photo-next').addEventListener('click', () => stepPhoto(1));
+
+async function openMessage(id, photoIndex = 0) {
+  currentMsgIndex = state.messages.findIndex((x) => x.id === id);
+  let m = state.messages[currentMsgIndex];
+  if (!m) {
+    // A photo from a message further down the pond than we've loaded yet.
+    try { m = await api.fetchMessage(id); } catch (err) { console.error(err); }
+    if (!m) return;
+  }
+  currentMsg = m;
+  fillMessage(m);
+  msgView.hidden = false;
+  msgView.scrollTop = 0;
+  syncScrollLock();
+  history.pushState({ view: 'message' }, '');
+  $('#mv-name').focus({ preventScroll: true });
+  if (photoIndex > 0) {
+    requestAnimationFrame(() => {
+      const strip = $('#mv-photos');
+      strip.scrollLeft = photoIndex * (strip.clientWidth + 10);
+      updatePhotoCount();
+    });
+  }
+}
+
+function hideMessage() {
+  if (msgView.hidden) return;
+  $('#mv-audio').pause();
+  msgView.hidden = true;
+  syncScrollLock();
+  // Bring the lotus that was being read back into view.
+  const id = currentMsg?.id;
+  const tile = id && wall.querySelector(`[data-id="${CSS.escape(id)}"]`);
+  if (tile) { tile.scrollIntoView({ block: 'nearest' }); tile.focus({ preventScroll: true }); }
+}
+
+async function stepMessage(dir) {
+  let next = currentMsgIndex + dir;
+  if (next >= state.messages.length && !state.done) await loadMore();
+  if (next < 0 || next >= state.messages.length) return;
+  currentMsgIndex = next;
+  currentMsg = state.messages[next];
+  fillMessage(currentMsg);
+  msgView.scrollTop = 0;
+}
+
+$('#mv-close').addEventListener('click', () => history.back());
+$('#mv-close-top').addEventListener('click', () => history.back());
+$('#mv-prev').addEventListener('click', () => stepMessage(-1));
+$('#mv-next').addEventListener('click', () => stepMessage(1));
+
+function syncScrollLock() {
+  const open = !$('#form-view').hidden || !msgView.hidden || !$('#lightbox').hidden;
+  document.body.classList.toggle('no-scroll', open);
 }
 
 async function loadMore() {
@@ -185,7 +341,7 @@ async function loadMore() {
     for (const m of rows) {
       if (state.messages.some((x) => x.id === m.id)) continue;
       state.messages.push(m);
-      wall.append(renderCard(m));
+      wall.append(renderLotus(m));
     }
     if (rows.length < PAGE_SIZE) state.done = true;
     updateCount();
@@ -231,7 +387,7 @@ function openLightbox(list, index, name) {
   state.lightbox = { list, index, name };
   showLightboxPhoto();
   lightbox.hidden = false;
-  document.body.classList.add('no-scroll');
+  syncScrollLock();
   history.pushState({ view: 'photo' }, '');
   $('#lb-close').focus();
 }
@@ -240,7 +396,7 @@ function hideLightbox() {
   if (lightbox.hidden) return;
   lightbox.hidden = true;
   $('#lb-img').removeAttribute('src');
-  if ($('#form-view').hidden) document.body.classList.remove('no-scroll');
+  syncScrollLock();
 }
 
 function stepLightbox(dir) {
@@ -272,7 +428,7 @@ function openForm() {
   form.hidden = false;
   $('#thanks').hidden = true;
   $('#fab').hidden = true;
-  document.body.classList.add('no-scroll');
+  syncScrollLock();
   formView.scrollTop = 0;
   const nameInput = $('#f-name');
   if (!nameInput.value) nameInput.value = localStorage.getItem('myName') || '';
@@ -288,7 +444,7 @@ function hideForm() {
   if (formView.hidden) return;
   if (recorder.live) stopRecording();
   formView.hidden = true;
-  document.body.classList.remove('no-scroll');
+  syncScrollLock();
   // Form contents are kept, so nothing is lost if someone taps Back by mistake.
 }
 
@@ -304,7 +460,8 @@ $('#see-wall').addEventListener('click', () => {
 window.addEventListener('popstate', (e) => {
   const view = e.state && e.state.view;
   if (view !== 'photo') hideLightbox();
-  if (view !== 'form' && view !== 'photo') hideForm();
+  if (view !== 'message' && view !== 'photo') hideMessage();
+  if (view !== 'form') hideForm();
 });
 
 document.addEventListener('keydown', (e) => {
@@ -312,7 +469,7 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') history.back();
     if (e.key === 'ArrowLeft') stepLightbox(-1);
     if (e.key === 'ArrowRight') stepLightbox(1);
-  } else if (!formView.hidden && e.key === 'Escape') {
+  } else if ((!formView.hidden || !msgView.hidden) && e.key === 'Escape') {
     history.back();
   }
 });
@@ -610,7 +767,8 @@ form.addEventListener('submit', async (e) => {
     state.messages.unshift(saved);
     state.offset += 1;
     state.total = (state.total ?? state.messages.length - 1) + 1;
-    wall.prepend(renderCard(saved));
+    wall.prepend(renderLotus(saved));
+    prependPhotos(saved);
     updateCount();
     setStatus('');
 
@@ -638,3 +796,4 @@ if (!window.MediaRecorder) recError('voiceUnsupported');
 history.replaceState({ view: 'wall' }, '');
 refreshLanguage();
 loadMore();
+loadGallery();

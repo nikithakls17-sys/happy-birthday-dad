@@ -95,3 +95,27 @@ export async function createMessage(row) {
   const [saved] = await res.json();
   return saved;
 }
+
+/** All photos, newest first. Returns { items: [{thumb, full, w, h, message_id, name, index}], nextCursor }. */
+export async function fetchPhotos(cursor, limit) {
+  const flatten = (rows) => rows.flatMap((m) => (m.photos || []).map((p, index) => ({
+    ...p, message_id: m.id, name: m.name, index,
+  })));
+  if (!isConfigured) {
+    const all = flatten(memRows);
+    const items = all.slice(cursor, cursor + limit);
+    return { items, nextCursor: cursor + limit < all.length ? cursor + limit : null };
+  }
+  // Supabase: page through messages that have photos (cursor = message offset).
+  const per = Math.max(3, Math.ceil(limit / 2));
+  const url = `${BASE}/rest/v1/messages?select=id,name,photos&photos=neq.%5B%5D&order=created_at.desc,id.desc&offset=${cursor}&limit=${per}`;
+  const rows = await (await check(await fetch(url, { headers: headers() }))).json();
+  return { items: flatten(rows), nextCursor: rows.length < per ? null : cursor + rows.length };
+}
+
+export async function fetchMessage(id) {
+  if (!isConfigured) return memRows.find((m) => m.id === id) || null;
+  const url = `${BASE}/rest/v1/messages?select=*&id=eq.${encodeURIComponent(id)}`;
+  const [row] = await (await check(await fetch(url, { headers: headers() }))).json();
+  return row || null;
+}
