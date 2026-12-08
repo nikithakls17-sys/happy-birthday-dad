@@ -83,6 +83,7 @@ function refreshLanguage() {
   updatePhotoUi();
   updateInviteLinks();
   // Re-draw cards so dates and labels switch language too.
+  assignLotusColors(state.messages);
   $('#wall').replaceChildren(...state.messages.map(renderLotus));
   if (!msgView.hidden && currentMsg) fillMessage(currentMsg);
   $('#gallery').replaceChildren(...gallery.items.map(renderFrame));
@@ -125,6 +126,26 @@ const photosOf = (m) => (Array.isArray(m.photos) ? m.photos : []);
 
 const LOTUS_COLORS = ['red', 'pink', 'white', 'purple', 'blue', 'gold'];
 
+/**
+ * Visitors don't pick a colour: each lotus gets one automatically. It's based on the
+ * message id, so it looks random but stays the same on every visit, and it is nudged
+ * to the next colour if it would match the lotus beside it.
+ */
+function lotusColorFor(m, neighbour) {
+  let i = colorIndex(`${m.id}~`) % LOTUS_COLORS.length;
+  if (neighbour && LOTUS_COLORS[i] === neighbour) i = (i + 1) % LOTUS_COLORS.length;
+  return LOTUS_COLORS[i];
+}
+
+/** Give each message in order a colour that differs from the one before it. */
+function assignLotusColors(list) {
+  let prev = null;
+  for (const m of list) {
+    m.lotusColor = lotusColorFor(m, prev);
+    prev = m.lotusColor;
+  }
+}
+
 /** One lotus in the pond, on a stem of its own height. Tapping it opens the message. */
 function renderLotus(m) {
   const btn = el('button', 'lotus');
@@ -134,8 +155,7 @@ function renderLotus(m) {
   const h = colorIndex(m.id || m.name);
   btn.style.setProperty('--stem', `${0.5 + (h % 6) * 0.55}rem`);
 
-  // Each person gets a random-looking but stable colour (same lotus colour on every visit).
-  const head = el('span', `lotus-head c-${LOTUS_COLORS[colorIndex(`${m.id}~`) % LOTUS_COLORS.length]}`);
+  const head = el('span', `lotus-head c-${m.lotusColor || lotusColorFor(m)}`);
   head.append(lotusIcon());
   const icons = `${photosOf(m).length ? '📷' : ''}${m.voice_path ? '🎙️' : ''}`;
   if (icons) head.append(el('span', 'lotus-icons', icons));
@@ -343,6 +363,7 @@ async function loadMore() {
     if (total != null) state.total = total;
     for (const m of rows) {
       if (state.messages.some((x) => x.id === m.id)) continue;
+      m.lotusColor = lotusColorFor(m, state.messages[state.messages.length - 1]?.lotusColor);
       state.messages.push(m);
       wall.append(renderLotus(m));
     }
@@ -758,6 +779,7 @@ form.addEventListener('submit', async (e) => {
     localStorage.setItem('myName', name);
     if (relation) localStorage.setItem('myRelation', relation);
 
+    saved.lotusColor = lotusColorFor(saved, state.messages[0]?.lotusColor);
     state.messages.unshift(saved);
     state.offset += 1;
     state.total = (state.total ?? state.messages.length - 1) + 1;
