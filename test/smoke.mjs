@@ -86,6 +86,28 @@ try {
   assert.ok(second.voice_path);
   ok('saves photos (with thumbnails) and a voice note');
 
+  // Voice only (no text, no photos) and photos only (no text, no voice) are both fine
+  r = await post({ name: 'Honey', relation: '' }, [{ field: 'voice', data: AUDIO, type: 'audio/mp4', name: 'voice.m4a' }]);
+  assert.equal(r.status, 201, await r.clone().text());
+  const voiceOnly = await r.json();
+  assert.equal(voiceOnly.message, null);
+  assert.equal(voiceOnly.relation, null);
+  assert.equal(voiceOnly.photos.length, 0);
+  assert.ok(voiceOnly.voice_path);
+  r = await post({ name: 'Photo Aunty', photoMeta: JSON.stringify([{ w: 640, h: 480 }]) }, [
+    { field: 'photo', data: JPEG, type: 'image/jpeg', name: 'p.jpg' },
+    { field: 'thumb', data: JPEG, type: 'image/jpeg', name: 't.jpg' },
+  ]);
+  assert.equal(r.status, 201, await r.clone().text());
+  const photoOnly = await r.json();
+  assert.equal(photoOnly.message, null);
+  assert.equal(photoOnly.voice_path, null);
+  assert.equal(photoOnly.photos.length, 1);
+  ok('accepts voice-only and photo-only messages');
+  for (const m of [voiceOnly, photoOnly]) {
+    assert.equal((await fetch(`${BASE}/admin/api/messages/${m.id}`, { method: 'DELETE', headers: auth })).status, 200);
+  }
+
   // Listing, newest first
   const list = await (await fetch(`${BASE}/api/messages?offset=0&limit=12`)).json();
   assert.equal(list.total, 2);

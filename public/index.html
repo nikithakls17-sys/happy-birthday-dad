@@ -223,6 +223,7 @@
 
     <div class="sheet-body">
       <form id="tribute-form" novalidate autocomplete="on">
+        <p class="form-intro" data-i18n="formIntro">Only your name is needed.</p>
         <fieldset class="step">
           <legend><span class="step-num">1</span> <span data-i18n="stepWho">About you</span></legend>
           <label class="field-label" for="f-name" data-i18n="nameLabel">Your name</label>
@@ -234,7 +235,7 @@
         </fieldset>
 
         <fieldset class="step">
-          <legend><span class="step-num">2</span> <span data-i18n="stepMessage">Your message</span></legend>
+          <legend><span class="step-num">2</span> <span data-i18n="stepMessage">Your message</span> <span class="optional" data-i18n="optional">(if you like)</span></legend>
           <p class="hint" id="msg-hint" data-i18n="messageHint">Write in any language.</p>
           <div class="textarea-wrap">
             <!-- placeholder=" " lets CSS hide the rotating prompt as soon as someone types -->

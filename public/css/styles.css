@@ -397,6 +397,10 @@ legend {
   background: var(--marigold); color: #2a1a0c; font-size: 1.1rem; line-height: 1;
 }
 .optional { font-weight: 500; font-size: 1rem; color: var(--ink-soft); }
+.form-intro {
+  margin: 0 0 1rem; padding: .8rem 1rem; border-radius: 16px; background: var(--leaf-soft);
+  border: 2px solid #b9d9ad; color: var(--leaf-dark); font-weight: 600; font-size: 1.1rem;
+}
 .field-label { display: block; font-weight: 700; font-size: 1.15rem; margin: .7rem 0 .3rem; }
 .hint { margin: .1rem 0 .6rem; color: var(--ink-soft); font-size: 1.05rem; }
 

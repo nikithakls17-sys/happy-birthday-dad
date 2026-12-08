@@ -24,6 +24,7 @@ const STRINGS = {
 
     back: 'Back',
     formTitle: 'Share a moment',
+    formIntro: 'Only your name is needed. Then add a message, photos or a voice note. Any one is enough, or send all three.',
     stepWho: 'About you',
     nameLabel: 'Your name',
     relationLabel: 'How do you know Kishore?',
@@ -66,7 +67,7 @@ const STRINGS = {
     uploadingVoice: 'Sending voice message…',
     saving: 'Almost done…',
     errName: 'Please write your name.',
-    errEmpty: 'Please write a message, add a photo, or record your voice.',
+    errEmpty: 'Please add a message, a photo, or a voice note.',
     errRecording: 'Please tap “Stop” to finish your voice recording first.',
     errBusy: 'Please wait, your photos are still getting ready.',
     errSend: 'Sorry, sending failed. Please check your internet and tap “Send” again. Your message is still here.',
@@ -119,6 +120,7 @@ const STRINGS = {
 
     back: 'వెనక్కి',
     formTitle: 'ఒక జ్ఞాపకం పంచుకోండి',
+    formIntro: 'మీ పేరు ఒక్కటే తప్పనిసరి. తర్వాత సందేశం, ఫోటోలు లేదా వాయిస్ సందేశం జోడించండి. ఏదో ఒకటి చాలు, లేదా మూడూ పంపవచ్చు.',
     stepWho: 'మీ గురించి',
     nameLabel: 'మీ పేరు',
     relationLabel: 'కిషోర్ మీకు ఎలా తెలుసు?',
@@ -161,7 +163,7 @@ const STRINGS = {
     uploadingVoice: 'వాయిస్ సందేశం పంపుతున్నాం…',
     saving: 'దాదాపు అయిపోయింది…',
     errName: 'దయచేసి మీ పేరు రాయండి.',
-    errEmpty: 'దయచేసి ఒక సందేశం రాయండి, ఫోటో జోడించండి, లేదా వాయిస్ రికార్డ్ చేయండి.',
+    errEmpty: 'దయచేసి ఒక సందేశం, ఫోటో, లేదా వాయిస్ సందేశం జోడించండి.',
     errRecording: 'ముందుగా “ఆపండి” నొక్కి రికార్డింగ్ పూర్తి చేయండి.',
     errBusy: 'దయచేసి ఆగండి, ఫోటోలు ఇంకా సిద్ధమవుతున్నాయి.',
     errSend: 'క్షమించండి, పంపడం కుదరలేదు. ఇంటర్నెట్ చూసి మళ్ళీ “పంపండి” నొక్కండి. మీ సందేశం ఇక్కడే ఉంది.',

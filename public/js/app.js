@@ -654,7 +654,14 @@ function showRecState(which) {
   $('#rec-done').hidden = which !== 'done';
 }
 
-function recError(key) { $('#rec-error').textContent = key ? t(key) : ''; }
+/** Show a translatable note (it re-translates if the language is switched), or clear it. */
+function showNote(node, key) {
+  if (key) { setText(node, key); return; }
+  delete node.dataset.i18n;
+  node.textContent = '';
+}
+
+function recError(key) { showNote($('#rec-error'), key); }
 
 async function startRecording() {
   recError(null);
@@ -724,7 +731,7 @@ function audioExt(type) {
 
 /* ================= submit ================= */
 
-function formError(key) { $('#form-error').textContent = key ? t(key) : ''; }
+function formError(key) { showNote($('#form-error'), key); }
 function progress(text) { $('#progress').textContent = text; }
 
 function resetForm() {
@@ -751,7 +758,8 @@ form.addEventListener('submit', async (e) => {
   if (!name) { formError('errName'); $('#f-name').focus(); return; }
   if (recorder.live) { formError('errRecording'); return; }
   if (state.preparing) { formError('errBusy'); return; }
-  if (!message && !state.photos.length && !state.voice) { formError('errEmpty'); $('#f-message').focus(); return; }
+  // Only the name is required; any one of message / photos / voice is enough.
+  if (!message && !state.photos.length && !state.voice) { formError('errEmpty'); $('#form-error').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
 
   state.sending = true;
   const btn = $('#submit-btn');
