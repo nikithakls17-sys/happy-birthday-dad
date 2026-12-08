@@ -44,12 +44,12 @@ Every `git push` to `main` redeploys automatically.
 
 ### Before you share the link
 - Open the link once yourself, post a test message, then delete it from `/admin`.
-- **WhatsApp preview picture (optional):** put a photo named `og-image.jpg` (1200×630 works well) in `public/`. Then, in `public/index.html`, uncomment the `og:image` line and set the full URL, for example `https://happy-birthday-dad.onrender.com/og-image.jpg`.
+- **WhatsApp preview picture:** `public/og-image.jpg` (1200×630) is set up for `https://happy-birthday-dad-fgf3.onrender.com`. If the site address ever changes, update the `og:url` and `og:image` lines in `public/index.html`.
 
 ### Free plan things to know
 | | |
 |---|---|
-| **Sleeping** | The free web service sleeps after 15 minutes without visitors. The next visitor waits up to about a minute: Render shows its own loading page first, and the site's own "Waking up…" screen covers any remaining wait. To keep it awake during the birthday week, you can set up a free pinger (for example cron-job.org) to open `https://YOUR-LINK/api/health` every 10 minutes. One service running all week uses about 170 of the 750 free hours a month. |
+| **Sleeping** | The free web service sleeps after 15 minutes without visitors, and the next visitor waits up to about a minute. **This repo keeps it awake:** `.github/workflows/keep-awake.yml` visits `/api/health` every 5 minutes until `END_DATE` (15 Dec 2026), then stops by itself. To change the date, edit `END_DATE` in that file. To run it right away, open GitHub → **Actions → Keep the site awake → Run workflow**. One service running all week uses about 170 of the 750 free hours a month. |
 | **Database expiry** | Render's free Postgres **expires 30 days after it's created**. That's plenty for a week, but **download the ZIP from `/admin` before then**. |
 | **Storage** | 1 GB. Each photo is about 300–400 KB including its thumbnail, so that's roughly 2,000+ photos. `/admin` shows how much is used. |
 
