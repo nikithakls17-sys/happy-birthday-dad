@@ -170,7 +170,7 @@ img { max-width: 100%; display: block; }
 .wall-count { font-size: 1rem; color: var(--ink-soft); font-weight: 600; }
 
 /* ===== Painted scroll ===== */
-.scroll { max-width: 1040px; margin: 0 auto; padding: 0 8px; }
+.scroll { max-width: 1040px; margin: 0 auto; padding: 0 6px; }
 .scroll-rod {
   position: relative; z-index: 2; height: 26px; margin: 0 6px; border-radius: 13px;
   background: linear-gradient(#4a2c12, #8b5a2b 22%, #d9a066 42%, #b07a40 58%, #6e4420 80%, #3e240e);
@@ -186,7 +186,8 @@ img { max-width: 100%; display: block; }
 
 .scroll-paper {
   --strip: 16px;
-  position: relative; margin: -6px 12px; padding: .2rem calc(var(--strip) + 4px) .4rem;
+  position: relative; margin: -6px 5px; padding: .2rem calc(var(--strip) + 4px) .4rem;
+  overflow: hidden; /* keeps the tilted banana leaves from widening the page */
   background-color: #f6ead0;
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .12 0 0 0 .10 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
@@ -204,7 +205,7 @@ img { max-width: 100%; display: block; }
 .scroll-paper::after { right: 2px; border-left: 3px double #a0522d; }
 @media (min-width: 700px) {
   .scroll { padding: 0 16px; }
-  .scroll-paper { --strip: 34px; padding-left: calc(var(--strip) + 18px); padding-right: calc(var(--strip) + 18px); }
+  .scroll-paper { --strip: 34px; margin: -6px 12px; padding-left: calc(var(--strip) + 18px); padding-right: calc(var(--strip) + 18px); }
 }
 
 .scroll-band {
@@ -225,13 +226,14 @@ img { max-width: 100%; display: block; }
 }
 
 .wall-view .wall-title { margin: .4rem 0 .8rem; }
+.wall-view .wall-title::before, .wall-view .wall-title::after { display: none; }
 .scroll-sec { margin: 0 0 1.4rem; }
 .scroll-heading { text-align: center; color: var(--kumkum); font-size: 1.4rem; margin: .4rem 0 .1rem; }
 .scroll-heading span[aria-hidden] { color: #c06a12; }
 .scroll-hint { text-align: center; color: var(--ink-soft); font-size: 1rem; margin: 0 0 .8rem; }
 
 /* ===== Photo gallery in painted frames ===== */
-.gallery { display: grid; gap: .7rem .55rem; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); }
+.gallery { display: grid; gap: .7rem .55rem; grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr)); }
 .frame {
   display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 5px 5px 3px; border: 0; border-radius: 6px;
   background: linear-gradient(135deg, #c98035, #8e4a17); box-shadow: 0 3px 7px rgba(80, 40, 10, .3);
@@ -252,8 +254,8 @@ img { max-width: 100%; display: block; }
 /* ===== Lotus pond ===== */
 .pond {
   display: grid; align-items: end; column-gap: 0; row-gap: .2rem;
-  /* 4rem ≈ 72px at normal size → 4 lotuses per row on phones, 3 at A+/A++, more on wide screens */
-  grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr));
+  /* 3.7rem ≈ 67px at normal size → 4 lotuses per row even on 360px phones, 3 at A+/A++, more on wide screens */
+  grid-template-columns: repeat(auto-fill, minmax(3.7rem, 1fr));
   padding: .8rem .2rem .6rem; border-radius: 28px;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='26'%3E%3Cpath d='M0 13q11-7 22 0t23 0 22 0 23 0' fill='none' stroke='%23ffffff' stroke-opacity='.55' stroke-width='1.6'/%3E%3C/svg%3E") repeat,
@@ -272,7 +274,7 @@ img { max-width: 100%; display: block; }
 .lotus:hover .lotus-label, .lotus:focus-visible .lotus-label { background: #fff; border-color: var(--kumkum); }
 .lotus:active { transform: scale(.95); }
 .lotus-head { position: relative; line-height: 0; }
-.lotus-head svg { width: 3.5rem; height: 2.5rem; }
+.lotus-head svg { width: 3.4rem; height: 2.45rem; }
 .lotus-head.v1 svg { filter: hue-rotate(-25deg) saturate(1.1); }
 .lotus-head.v2 svg { filter: hue-rotate(35deg); }
 .lotus-head.v3 svg { filter: saturate(.3) brightness(1.15); }
@@ -462,3 +464,4 @@ legend {
 .lb-prev { left: 10px; top: 50%; transform: translateY(-50%); }
 .lb-next { right: 10px; top: 50%; transform: translateY(-50%); }
 .lb-count { position: absolute; bottom: calc(10px + env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; color: #fff; font-size: 1.2rem; margin: 0; }
+
