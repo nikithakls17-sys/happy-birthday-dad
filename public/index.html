@@ -101,6 +101,16 @@
     </defs>
   </svg>
 
+  <!-- Shown while the free server wakes up (it sleeps when nobody has visited for a while) -->
+  <div id="wake" class="wake" hidden role="status" aria-live="polite">
+    <button id="wake-lang" class="pill-btn lang-btn" type="button" data-i18n-aria="langToggleLabel"><span data-i18n="langToggle">తెలుగు</span></button>
+    <svg class="wake-lotus" aria-hidden="true"><use href="#lotus"/></svg>
+    <h2 class="wake-title" data-i18n="wakeTitle">Waking up, one moment…</h2>
+    <p id="wake-body" class="wake-body" data-i18n="wakeBody">The first visit can take up to a minute.</p>
+    <div class="wake-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+    <button id="wake-retry" class="btn btn-primary btn-xl" type="button" hidden data-i18n="tryAgain">Try again</button>
+  </div>
+
   <div class="toran" aria-hidden="true"></div>
 
   <!-- Top controls: language + text size, always easy to reach -->

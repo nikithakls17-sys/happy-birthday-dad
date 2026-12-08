@@ -785,5 +785,42 @@ form.addEventListener('submit', async (e) => {
 if (!window.MediaRecorder) recError('voiceUnsupported');
 history.replaceState({ view: 'wall' }, '');
 refreshLanguage();
-loadMore();
-loadGallery();
+
+/* ================= wake the free server ================= */
+// Render's free plan sleeps when idle; the first request can take up to a minute.
+// Instead of an error, show a friendly "Waking up" screen until it answers.
+const WAKE_GIVE_UP_MS = 2 * 60 * 1000;
+
+async function wakeServer() {
+  const wake = $('#wake');
+  wake.classList.remove('failed');
+  setText($('#wake-body'), 'wakeBody');
+  $('#wake-retry').hidden = true;
+  const showTimer = setTimeout(() => { wake.hidden = false; }, 1200); // only if it's actually slow
+  const deadline = Date.now() + WAKE_GIVE_UP_MS;
+  while (Date.now() < deadline) {
+    if (await api.ping(20000)) {
+      clearTimeout(showTimer);
+      wake.hidden = true;
+      return true;
+    }
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+  clearTimeout(showTimer);
+  wake.hidden = false;
+  wake.classList.add('failed');
+  setText($('#wake-body'), 'wakeFail');
+  $('#wake-retry').hidden = false;
+  $('#wake-retry').focus();
+  return false;
+}
+
+async function start() {
+  if (await wakeServer()) {
+    loadMore();
+    loadGallery();
+  }
+}
+$('#wake-retry').addEventListener('click', start);
+$('#wake-lang').addEventListener('click', () => $('#lang-toggle').click());
+start();
