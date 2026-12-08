@@ -44,7 +44,7 @@ Every `git push` to `main` redeploys automatically.
 
 ### Before you share the link
 - Open the link once yourself, post a test message, then delete it from `/admin`.
-- **WhatsApp preview picture:** `public/og-image.jpg` (1200×630) is set up for `https://happy-birthday-dad-fgf3.onrender.com`. If the site address ever changes, update the `og:url` and `og:image` lines in `public/index.html`.
+- **WhatsApp preview picture:** `public/og-image.jpg` (square, 900×900, because WhatsApp crops previews to a square) is set up for `https://happy-birthday-dad-fgf3.onrender.com`. If the site address ever changes, update the `og:url` and `og:image` lines in `public/index.html`.
 
 ### Free plan things to know
 | | |
