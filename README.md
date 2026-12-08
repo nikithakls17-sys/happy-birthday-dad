@@ -2,98 +2,93 @@
 
 A birthday tribute wall for Kishore's 50th birthday. Family and friends open the link (usually from WhatsApp) and can leave a written message in any language, as many photos as they like, and a voice message, with no login.
 
-- Mobile-first, with large text, big buttons and high contrast
-- **English / తెలుగు** switch for the whole interface
-- **Text size** buttons (A / A+ / A++). The page remembers the choice on each phone.
-- Rotating writing prompts instead of an empty message box
-- Photos are compressed on the phone before upload (about 1600 px, roughly 300 KB each), and the gallery loads small thumbnails lazily
-- Voice recording in the browser, with playback before sending
-- Plain HTML/CSS/JS with no build step and no npm. Supabase holds the database and file storage.
+**The wall** is an old painted scroll, with wooden rollers, aged paper, and a border of lotuses, cows and banana leaves:
+1. **Photo gallery:** every photo, in painted frames. Tap a photo to open the message it came with.
+2. **Lotus pond:** one lotus per person, on stems of different heights, with their name and relation underneath. Tap a lotus to read the message.
+
+**The message popup** shows the message large and easy to read: name, relation, full text, swipeable photos and the voice note. It has big Close buttons, the phone's Back button also closes it, and "Next message" moves through the pond.
+
+**Also included:**
+- English / తెలుగు switch, **text size** buttons (A / A+ / A++) and rotating writing prompts
+- Photos are compressed on the phone before upload (about 1600 px plus a 640 px thumbnail)
+- A friendly "Waking up, one moment…" screen while the free server starts
+- A **password-protected `/admin`** page that downloads everything as a ZIP and lets you delete messages
 
 ```
-index.html          page + illustrations
-css/styles.css      theme
-js/app.js           gallery, form, photos, voice recorder
-js/i18n.js          every English + Telugu string (edit wording here)
-js/api.js           small Supabase client (REST, no library)
-config.js           ← your Supabase URL + key go here
-supabase/setup.sql  database, storage bucket and security rules
+public/            the web page (HTML, CSS, JS), served by the server
+  js/i18n.js       every English + Telugu string (edit wording here)
+server/index.js    Express server + API
+server/db.js       Postgres: messages AND photo/voice files (stored as binary)
+server/export.js   the "Download everything" ZIP
+server/admin.html  the admin page
+render.yaml        Render Blueprint: free web service + free Postgres
+test/smoke.mjs     end-to-end API check (npm test)
 ```
+
+Everything is stored in the database, including photos and voice notes. Nothing is written to the server's disk, because Render's free disk is wiped on every restart.
 
 ---
 
-## 1. Set up Supabase (free tier, about 5 minutes)
+## Deploy on Render (free, about 10 minutes)
 
-1. Go to <https://supabase.com>, sign in, and click **New project**. Pick any name and password, and the region closest to your family (for India, **Mumbai / ap-south-1**).
-2. When the project is ready, open **SQL Editor → New query**. Paste the whole of [`supabase/setup.sql`](supabase/setup.sql) and click **Run**. This creates:
-   - the `messages` table
-   - a public `tribute` storage bucket for photos and voice notes
-   - security rules: anyone can **read** and **add**, and nobody but you can edit or delete
-3. Open **Project Settings → API** (or **API Keys**) and copy:
-   - **Project URL**, for example `https://abcdefghijkl.supabase.co`
-   - the **anon public** key (starts with `eyJ…`) or the **publishable** key (`sb_publishable_…`)
-4. Paste both into [`config.js`](config.js):
+1. **Push this folder to GitHub.** It already lives at `github.com/nikithakls17-sys/happy-birthday-dad`.
+2. Sign in at <https://dashboard.render.com> (signing in with GitHub is easiest).
+3. Click **New → Blueprint** and connect the `happy-birthday-dad` repository. If Render can't see it, click **Configure GitHub** and give Render access to that repo.
+4. Render reads `render.yaml` and shows two free resources:
+   - `kishore50-db`, a Postgres database
+   - `happy-birthday-dad`, the web service
+5. It asks for **`ADMIN_PASSWORD`**. Type a password only you know, which you'll use for `/admin`.
+6. Click **Apply**. The first build takes a few minutes. When it finishes, your link is shown at the top of the web service page, for example `https://happy-birthday-dad.onrender.com`.
 
-   ```js
-   export default {
-     SUPABASE_URL: 'https://abcdefghijkl.supabase.co',
-     SUPABASE_ANON_KEY: 'eyJhbGciOi...',
-     BUCKET: 'tribute',
-   };
-   ```
+Every `git push` to `main` redeploys automatically.
 
-   This key is designed to be public. The security rules from step 2 decide what visitors can do. **Never** put the `service_role` / secret key here.
+### Before you share the link
+- Open the link once yourself, post a test message, then delete it from `/admin`.
+- **WhatsApp preview picture (optional):** put a photo named `og-image.jpg` (1200×630 works well) in `public/`. Then, in `public/index.html`, uncomment the `og:image` line and set the full URL, for example `https://happy-birthday-dad.onrender.com/og-image.jpg`.
 
-> Before `config.js` is filled in, the site runs in **preview mode**. It shows two sample messages, and anything you submit disappears when you refresh.
-
-## 2. Try it on your computer
-
-The voice recorder needs `localhost` or `https`, so open the site through a small local server rather than double-clicking the file:
-
-```bash
-cd kishore-50
-python -m http.server 8000      # or: npx serve .
-```
-
-Then open <http://localhost:8000>.
-
-## 3. Deploy
-
-### Option A: Vercel (easiest)
-1. Push this folder to a GitHub repository.
-2. On <https://vercel.com>, choose **Add New → Project** and import the repository.
-3. Set Framework Preset to **Other**, leave the Build Command empty, and leave the Output Directory as `./`. Then click **Deploy**.
-
-You can also skip GitHub and run `npx vercel` inside the folder.
-
-### Option B: GitHub Pages
-1. Push this folder to a GitHub repository.
-2. Open **Settings → Pages**. Under Source choose **Deploy from a branch**, then select `main` and `/ (root)`.
-3. After a minute the site is live at `https://<your-username>.github.io/<repo-name>/`.
-
-(The empty `.nojekyll` file tells GitHub Pages to serve the files as-is.)
-
-### Make the WhatsApp preview look nice
-WhatsApp shows the title and description from `index.html`. To add a preview picture:
-1. Add an image named `og-image.jpg` (1200×630 works well, for example a photo of Kishore) to the folder.
-2. In `index.html`, uncomment the `og:image` line and set it to the **full** URL, for example `https://your-site.vercel.app/og-image.jpg`.
+### Free plan things to know
+| | |
+|---|---|
+| **Sleeping** | The free web service sleeps after 15 minutes without visitors. The next visitor waits up to about a minute: Render shows its own loading page first, and the site's own "Waking up…" screen covers any remaining wait. To keep it awake during the birthday week, you can set up a free pinger (for example cron-job.org) to open `https://YOUR-LINK/api/health` every 10 minutes. One service running all week uses about 170 of the 750 free hours a month. |
+| **Database expiry** | Render's free Postgres **expires 30 days after it's created**. That's plenty for a week, but **download the ZIP from `/admin` before then**. |
+| **Storage** | 1 GB. Each photo is about 300–400 KB including its thumbnail, so that's roughly 2,000+ photos. `/admin` shows how much is used. |
 
 ---
 
-## Looking after the wall
+## Admin page: `/admin`
 
-- **Remove a message:** in Supabase open **Table Editor → messages**, select the row and delete it. To delete its photos and voice note too, open **Storage → tribute** and delete the folder named after the message `id`.
-- **Keep everything as a keepsake:** **Table Editor → messages → Export → CSV** saves the text. The photos and voice files are in **Storage → tribute**.
-- **Change any wording or translation:** edit [`js/i18n.js`](js/i18n.js).
+Open `https://YOUR-LINK/admin`. The browser asks for a username and password: type anything for the username and your `ADMIN_PASSWORD` as the password.
 
-### Free tier notes
-- Supabase's free plan includes 1 GB of storage and 5 GB of downloads a month. With compressed photos (about 300 KB plus a 60 KB thumbnail) that covers a few thousand photos.
-- ⚠️ **Free projects pause after about a week with no activity.** If the link will sit unused for a while before the birthday, open the site (or the Supabase dashboard) every few days, or restore the project from the dashboard if it has paused.
+- **Download everything (ZIP)** gives you:
+  - `photos/`: every photo, named like `01_Ravi_Uncle_1.jpg`. Numbers follow the order messages arrived, oldest first.
+  - `voice/`: every voice note, named the same way, for example `01_Ravi_Uncle.webm`
+  - `messages.csv`: number, date, name, relation, message, photo and voice file names. It opens in Excel with Telugu intact.
+  - `messages.html`: a keepsake page of all messages with their photos. **Unzip first**, open it in Chrome, then use **Print → Save as PDF**.
+- **Delete** removes a message along with its photos and voice note, which is useful for test posts.
+
+To change `ADMIN_PASSWORD` later: Render → `happy-birthday-dad` → **Environment**.
+
+---
+
+## Run it on your computer
+
+You need [Node.js](https://nodejs.org) 20 or newer. No database is needed locally, because a built-in one (PGlite) is used automatically.
+
+- **Windows:** double-click **`start-preview.bat`**. It installs everything the first time and opens <http://localhost:8765>. The local admin password is `local`.
+- **Any system:**
+  ```bash
+  npm install
+  npm start                 # http://localhost:8765
+  npm test                  # runs the end-to-end API check
+  ```
+
+Without `DATABASE_URL`, data lives in memory and disappears on restart. To keep it between runs, set `PGLITE_DIR=./.localdb`. `start-preview.bat` already does this.
 
 ### Troubleshooting
 | Problem | Fix |
 |---|---|
-| "Could not load messages" | Check `SUPABASE_URL` / key in `config.js`, and that `setup.sql` ran without errors. |
-| Sending fails | Open the browser console. A `new row violates row-level security` error means `setup.sql` was not run completely, so run it again. |
-| Voice button says it isn't supported | The site must be on `https://` (Vercel and GitHub Pages are). In-app browsers can block the microphone, so open the link in Chrome or Safari. |
-| Voice notes recorded on Android won't play on an old iPhone | Very old iOS versions (before 17) can't play WebM audio. Updating iOS fixes it. |
+| Render build fails on `npm ci` | Make sure `package-lock.json` is committed. |
+| "Waking up" never finishes | Check the service's **Logs** on Render, and confirm the `kishore50-db` database shows *Available*. |
+| `/admin` says "Admin is turned off" | `ADMIN_PASSWORD` isn't set: add it under the service's **Environment** tab. |
+| Voice button says it isn't supported | Open the link in Chrome or Safari. Some in-app browsers block the microphone. |
+| Voice notes from Android won't play on an old iPhone | iOS versions before 17 can't play WebM audio. Updating iOS fixes it. |
