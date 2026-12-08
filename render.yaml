@@ -1,0 +1,27 @@
+# Render Blueprint: one free web service + one free Postgres database.
+# Render → New → Blueprint → pick this repo. You'll be asked for ADMIN_PASSWORD.
+databases:
+  - name: kishore50-db
+    plan: free
+    region: singapore        # closest Render region to India
+    databaseName: kishore50
+    user: kishore50
+
+services:
+  - type: web
+    name: happy-birthday-dad
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --omit=dev
+    startCommand: node server/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: kishore50-db
+          property: connectionString
+      - key: ADMIN_PASSWORD
+        sync: false          # you type this in Render's dashboard; it's never stored in the repo

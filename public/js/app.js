@@ -735,31 +735,22 @@ form.addEventListener('submit', async (e) => {
   setText($('#submit-text'), 'sending');
 
   try {
-    const id = uuid(); // fresh id on every attempt, so a retry never clashes with a half-finished one
-    const photos = [];
-    for (let i = 0; i < state.photos.length; i += 1) {
-      progress(t('uploadingPhoto', { i: i + 1, n: state.photos.length }));
-      const p = state.photos[i];
-      const base = `${id}/photo-${i + 1}`;
-      await Promise.all([
-        api.uploadFile(`${base}.jpg`, p.full, 'image/jpeg'),
-        api.uploadFile(`${base}-thumb.jpg`, p.thumb, 'image/jpeg'),
-      ]);
-      photos.push({ full: `${base}.jpg`, thumb: `${base}-thumb.jpg`, w: p.w, h: p.h });
-    }
-
-    let voicePath = null;
-    if (state.voice) {
-      progress(t('uploadingVoice'));
-      const type = (state.voice.type || 'audio/webm').split(';')[0];
-      voicePath = `${id}/voice.${audioExt(type)}`;
-      await api.uploadFile(voicePath, state.voice, type);
-    }
-
-    progress(t('saving'));
-    const saved = await api.createMessage({
-      id, name, relation: relation || null, message: message || null, photos, voice_path: voicePath,
+    const fd = new FormData();
+    fd.append('name', name);
+    fd.append('relation', relation);
+    fd.append('message', message);
+    fd.append('website', $('#f-website').value);
+    fd.append('photoMeta', JSON.stringify(state.photos.map((p) => ({ w: p.w, h: p.h }))));
+    state.photos.forEach((p, i) => {
+      fd.append('photo', p.full, `photo-${i + 1}.jpg`);
+      fd.append('thumb', p.thumb, `thumb-${i + 1}.jpg`);
     });
+    if (state.voice) {
+      const type = (state.voice.type || 'audio/webm').split(';')[0];
+      fd.append('voice', new Blob([state.voice], { type }), `voice.${audioExt(type)}`);
+    }
+    progress(t('uploadProgress', { p: 0 }));
+    const saved = await api.createMessage(fd, (p) => progress(p >= 99 ? t('saving') : t('uploadProgress', { p })));
 
     localStorage.setItem('myName', name);
     if (relation) localStorage.setItem('myRelation', relation);
@@ -791,7 +782,6 @@ form.addEventListener('submit', async (e) => {
 
 /* ================= start ================= */
 
-if (!api.isConfigured) $('#preview-banner').hidden = false;
 if (!window.MediaRecorder) recError('voiceUnsupported');
 history.replaceState({ view: 'wall' }, '');
 refreshLanguage();
