@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · 50 Years of Kishore Kumar</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Tammudu+2:wght@400;600;700&display=swap">
+<style>
+  body { margin: 0; font-family: 'Baloo Tammudu 2', 'Nirmala UI', system-ui, sans-serif; background: #fff8ec; color: #2a1a0c; font-size: 18px; line-height: 1.5; }
+  .page { max-width: 900px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { color: #8e1537; margin: 0 0 4px; line-height: 1.2; }
+  .stats { color: #5a4632; margin: 0 0 18px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 24px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 54px; padding: 8px 22px; border-radius: 14px; border: 0;
+         font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; }
+  .btn-primary { background: #8e1537; color: #fff; }
+  .btn-danger { background: #fff; color: #b00020; border: 2px solid #b00020; min-height: 44px; padding: 4px 16px; }
+  .btn:disabled { opacity: .5; cursor: wait; }
+  .note { font-size: 15px; color: #5a4632; }
+  .msg { display: grid; grid-template-columns: 72px 1fr auto; gap: 14px; align-items: start; background: #fffdf8;
+         border: 2px solid #e8d6b8; border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; }
+  .thumb { width: 72px; height: 72px; border-radius: 12px; object-fit: cover; background: #f6ead0; display: grid; place-items: center; font-size: 28px; }
+  .who { font-weight: 700; color: #8e1537; }
+  .rel { color: #1f5e2c; font-weight: 600; }
+  .meta { color: #5a4632; font-size: 15px; }
+  .text { white-space: pre-wrap; margin: 4px 0 0; max-height: 7.5em; overflow: hidden; }
+  .empty { color: #5a4632; }
+  @media (max-width: 560px) { .msg { grid-template-columns: 56px 1fr; } .thumb { width: 56px; height: 56px; } .msg .btn-danger { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>🪷 Admin: 50 Years of Kishore Kumar</h1>
+  <p class="stats" id="stats">Loading…</p>
+  <div class="bar">
+    <a class="btn btn-primary" href="/admin/export.zip" download>⬇️ Download everything (ZIP)</a>
+    <a class="btn" href="/" style="background:#fff;border:2px solid #e8d6b8;color:#2a1a0c">← Back to the wall</a>
+  </div>
+  <p class="note">The ZIP has <b>photos/</b>, <b>voice/</b>, <b>messages.csv</b> (opens in Excel) and <b>messages.html</b>.
+    Unzip it first, then open messages.html and use Print → “Save as PDF” for a keepsake.</p>
+  <div id="list"></div>
+</div>
+<script>
+  const fmtBytes = (n) => n == null ? '' : n > 1e9 ? (n / 1e9).toFixed(2) + ' GB' : (n / 1e6).toFixed(1) + ' MB';
+  const fmtDate = (d) => new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(d));
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+  async function load() {
+    const res = await fetch('/admin/api/messages', { cache: 'no-store' });
+    if (!res.ok) { document.getElementById('stats').textContent = 'Could not load (' + res.status + ').'; return; }
+    const { messages, dbSize } = await res.json();
+    const photos = messages.reduce((n, m) => n + m.photos.length, 0);
+    const voices = messages.filter((m) => m.voice_path).length;
+    document.getElementById('stats').textContent =
+      `${messages.length} messages · ${photos} photos · ${voices} voice notes` +
+      (dbSize ? ` · database ${fmtBytes(dbSize)} of 1 GB free limit` : '');
+    const list = document.getElementById('list');
+    if (!messages.length) { list.replaceChildren(el('p', 'empty', 'No messages yet.')); return; }
+    list.replaceChildren(...messages.map((m) => {
+      const row = el('div', 'msg');
+      let thumb;
+      if (m.photos[0]) { thumb = new Image(); thumb.className = 'thumb'; thumb.loading = 'lazy'; thumb.src = m.photos[0].thumb || m.photos[0].full; thumb.alt = ''; }
+      else thumb = el('div', 'thumb', m.voice_path ? '🎙️' : '🪷');
+      const body = el('div');
+      const who = el('div'); who.append(el('span', 'who', m.name)); if (m.relation) who.append(' · ', el('span', 'rel', m.relation));
+      body.append(who, el('div', 'meta', `${fmtDate(m.created_at)} · ${m.photos.length} photo(s)${m.voice_path ? ' · voice note' : ''} · ${fmtBytes(m.bytes)}`));
+      if (m.message) body.append(el('p', 'text', m.message));
+      const del = el('button', 'btn btn-danger', '🗑️ Delete');
+      del.addEventListener('click', async () => {
+        if (!confirm(`Delete the message from "${m.name}" with its photos and voice note? This cannot be undone.`)) return;
+        del.disabled = true;
+        const r = await fetch('/admin/api/messages/' + encodeURIComponent(m.id), { method: 'DELETE' });
+        if (r.ok) load(); else { alert('Delete failed (' + r.status + ')'); del.disabled = false; }
+      });
+      row.append(thumb, body, del);
+      return row;
+    }));
+  }
+  load();
+</script>
+</body>
+</html>

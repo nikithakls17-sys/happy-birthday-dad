@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import multer from 'multer';
 import { connect, toBuffer, MESSAGE_COLUMNS, shapeMessage } from './db.js';
+import { streamExport } from './export.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 8765;
@@ -192,6 +193,49 @@ function publicMessage(row) {
   const { bytes, ...m } = shapeMessage(row);
   return m;
 }
+
+/* ---------------- admin (password protected) ---------------- */
+
+const sha = (s) => crypto.createHash('sha256').update(String(s)).digest();
+function requireAdmin(req, res, next) {
+  const password = process.env.ADMIN_PASSWORD;
+  if (!password) return res.status(503).type('text').send('Admin is turned off. Set the ADMIN_PASSWORD environment variable on Render.');
+  const [scheme, encoded] = (req.headers.authorization || '').split(' ');
+  if (scheme === 'Basic' && encoded) {
+    const decoded = Buffer.from(encoded, 'base64').toString('utf8');
+    const given = decoded.slice(decoded.indexOf(':') + 1);
+    if (crypto.timingSafeEqual(sha(given), sha(password))) return next();
+  }
+  // Slow down password guessing a little.
+  setTimeout(() => {
+    res.set('WWW-Authenticate', 'Basic realm="Kishore 50 admin", charset="UTF-8"')
+      .status(401).type('text').send('Password needed.');
+  }, 600);
+}
+
+app.use('/admin', requireAdmin, (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
+
+app.get('/admin', (req, res) => res.sendFile(path.join(ROOT, 'admin.html')));
+
+app.get('/admin/api/messages', withDb(async (req, res) => {
+  const { rows } = await db.query(`select ${MESSAGE_COLUMNS} from messages m order by m.created_at desc, m.id desc`);
+  let dbSize = null;
+  try {
+    const { rows: [s] } = await db.query('select pg_database_size(current_database())::bigint::text as bytes');
+    dbSize = Number(s.bytes);
+  } catch { /* not available locally */ }
+  res.json({ messages: rows.map(shapeMessage), dbSize });
+}));
+
+app.delete('/admin/api/messages/:id', withDb(async (req, res) => {
+  if (!UUID_RE.test(req.params.id)) return res.status(404).json({ error: 'not found' });
+  const { rowCount } = await db.query('delete from messages where id = $1', [req.params.id]);
+  res.json({ deleted: rowCount });
+}));
+
+app.get('/admin/export.zip', withDb(async (req, res) => {
+  await streamExport(db, res);
+}));
 
 /* ---------------- the page itself ---------------- */
 
