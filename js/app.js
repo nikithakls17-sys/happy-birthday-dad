@@ -1,0 +1,640 @@
+import { t, getLang, setLang, applyI18n, setText } from './i18n.js';
+import * as api from './api.js';
+
+const $ = (sel) => document.querySelector(sel);
+const PAGE_SIZE = 12;
+const MAX_RECORD_SECONDS = 5 * 60;
+const PHOTO_FULL_PX = 1600;  // longest side of the full-size photo
+const PHOTO_THUMB_PX = 640;  // longest side of the gallery thumbnail
+const PHOTOS_SHOWN_PER_CARD = 4;
+
+const state = {
+  messages: [],
+  offset: 0,
+  total: null,
+  loading: false,
+  done: false,
+  photos: [],          // { key, full: Blob, thumb: Blob, w, h, url }
+  preparing: 0,        // photos still being compressed
+  voice: null,         // Blob
+  sending: false,
+  lightbox: { list: [], index: 0, name: '' },
+};
+
+/* ================= helpers ================= */
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function uuid() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  return '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) =>
+    (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16));
+}
+
+function firstLetter(name) {
+  const s = (name || '?').trim();
+  if (window.Intl && Intl.Segmenter) {
+    const seg = new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s)[Symbol.iterator]().next();
+    if (!seg.done) return seg.value.segment.toUpperCase();
+  }
+  return [...s][0]?.toUpperCase() || '?';
+}
+
+const AVATAR_COLORS = ['#8e1537', '#1f5e2c', '#a33a00', '#6a1b9a', '#00695c', '#ad1457', '#4e342e', '#1565c0'];
+function colorFor(name) {
+  let h = 0;
+  for (const ch of name || '') h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return AVATAR_COLORS[h % AVATAR_COLORS.length];
+}
+
+function formatDate(iso) {
+  try {
+    return new Intl.DateTimeFormat(getLang() === 'te' ? 'te-IN' : 'en-IN', {
+      day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit',
+    }).format(new Date(iso));
+  } catch { return ''; }
+}
+
+function plural(key, n) { return n === 1 ? t(`${key}1`) : t(key, { n }); }
+
+/* ================= text size ================= */
+
+function setTextSize(size) {
+  document.documentElement.dataset.size = size;
+  localStorage.setItem('textSize', size);
+  document.querySelectorAll('.size-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.size === size)));
+}
+document.querySelectorAll('.size-btn').forEach((b) => b.addEventListener('click', () => setTextSize(b.dataset.size)));
+setTextSize(document.documentElement.dataset.size || 'm');
+
+/* ================= language ================= */
+
+function refreshLanguage() {
+  applyI18n();
+  renderChips();
+  showPrompt(false);
+  updateCount();
+  updatePhotoUi();
+  updateInviteLinks();
+  // Re-draw cards so dates and labels switch language too.
+  $('#wall').replaceChildren(...state.messages.map(renderCard));
+  if (!state.loading) setStatus(state.messages.length ? '' : (state.done ? t('empty') : ''));
+}
+
+$('#lang-toggle').addEventListener('click', () => {
+  setLang(getLang() === 'en' ? 'te' : 'en');
+  refreshLanguage();
+});
+
+function updateInviteLinks() {
+  const url = location.href.split('#')[0];
+  const href = `https://wa.me/?text=${encodeURIComponent(`${t('inviteText')} ${url}`)}`;
+  document.querySelectorAll('.js-invite').forEach((a) => { a.href = href; });
+}
+
+/* ================= wall ================= */
+
+const wall = $('#wall');
+
+function setStatus(text) { $('#wall-status').textContent = text; }
+
+function updateCount() {
+  const n = state.total ?? state.messages.length;
+  $('#wall-count').textContent = n ? `· ${plural('count', n)}` : '';
+}
+
+function renderCard(m) {
+  const card = el('article', 'card');
+
+  const head = el('div', 'card-head');
+  const avatar = el('div', 'avatar', firstLetter(m.name));
+  avatar.style.background = colorFor(m.name);
+  avatar.setAttribute('aria-hidden', 'true');
+  const who = el('div', 'who');
+  const name = el('h3', 'card-name', m.name);
+  name.dir = 'auto';
+  who.append(name);
+  if (m.relation) {
+    const rel = el('p', 'card-rel', m.relation);
+    rel.dir = 'auto';
+    who.append(rel);
+  }
+  const time = el('time', 'card-time', formatDate(m.created_at));
+  time.dateTime = m.created_at;
+  who.append(time);
+  head.append(avatar, who);
+  card.append(head);
+
+  if (m.message) {
+    const msg = el('p', 'card-msg', m.message);
+    msg.dir = 'auto';
+    card.append(msg);
+  }
+
+  const photos = Array.isArray(m.photos) ? m.photos : [];
+  if (photos.length) {
+    const shown = photos.slice(0, PHOTOS_SHOWN_PER_CARD);
+    const grid = el('div', `card-photos n${Math.min(shown.length, 4)}`);
+    shown.forEach((p, i) => {
+      const btn = el('button', 'ph');
+      btn.type = 'button';
+      btn.setAttribute('aria-label', t('openPhoto', { n: i + 1 }));
+      const img = new Image();
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.alt = t('photoBy', { name: m.name });
+      if (p.w && p.h) { img.width = p.w; img.height = p.h; }
+      img.src = api.publicUrl(p.thumb || p.full);
+      btn.append(img);
+      const extra = photos.length - PHOTOS_SHOWN_PER_CARD;
+      if (i === shown.length - 1 && extra > 0) btn.append(el('span', 'ph-more', t('morePhotos', { n: extra })));
+      btn.addEventListener('click', () => openLightbox(photos, i, m.name));
+      grid.append(btn);
+    });
+    card.append(grid);
+  }
+
+  if (m.voice_path) {
+    const box = el('div', 'card-voice');
+    box.append(el('p', 'voice-label', `🎙️ ${t('voiceFrom', { name: m.name })}`));
+    const audio = document.createElement('audio');
+    audio.controls = true;
+    audio.preload = 'none';
+    audio.src = api.publicUrl(m.voice_path);
+    box.append(audio);
+    card.append(box);
+  }
+
+  return card;
+}
+
+async function loadMore() {
+  if (state.loading || state.done) return;
+  state.loading = true;
+  $('#load-more').hidden = true;
+  if (!state.messages.length) setStatus(t('loading'));
+  try {
+    const { rows, total } = await api.fetchMessages(state.offset, PAGE_SIZE);
+    state.offset += rows.length;
+    if (total != null) state.total = total;
+    for (const m of rows) {
+      if (state.messages.some((x) => x.id === m.id)) continue;
+      state.messages.push(m);
+      wall.append(renderCard(m));
+    }
+    if (rows.length < PAGE_SIZE) state.done = true;
+    updateCount();
+    setStatus(state.messages.length ? '' : t('empty'));
+  } catch (err) {
+    console.error(err);
+    setStatus(t('loadError'));
+  } finally {
+    state.loading = false;
+    $('#load-more').hidden = state.done;
+  }
+}
+
+$('#load-more').addEventListener('click', loadMore);
+
+// Load the next page automatically as people scroll near the bottom.
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) loadMore();
+  }, { rootMargin: '600px' }).observe($('#sentinel'));
+
+  // Show the floating share button once the big one has scrolled away.
+  new IntersectionObserver(([e]) => {
+    $('#fab').hidden = e.isIntersecting || !$('#form-view').hidden;
+  }).observe($('#open-form'));
+}
+
+/* ================= photo viewer ================= */
+
+const lightbox = $('#lightbox');
+
+function showLightboxPhoto() {
+  const { list, index, name } = state.lightbox;
+  const p = list[index];
+  const img = $('#lb-img');
+  img.src = api.publicUrl(p.full || p.thumb);
+  img.alt = t('photoBy', { name });
+  $('#lb-count').textContent = list.length > 1 ? `${index + 1} / ${list.length}` : '';
+  $('#lb-prev').hidden = $('#lb-next').hidden = list.length < 2;
+}
+
+function openLightbox(list, index, name) {
+  state.lightbox = { list, index, name };
+  showLightboxPhoto();
+  lightbox.hidden = false;
+  document.body.classList.add('no-scroll');
+  history.pushState({ view: 'photo' }, '');
+  $('#lb-close').focus();
+}
+
+function hideLightbox() {
+  if (lightbox.hidden) return;
+  lightbox.hidden = true;
+  $('#lb-img').removeAttribute('src');
+  if ($('#form-view').hidden) document.body.classList.remove('no-scroll');
+}
+
+function stepLightbox(dir) {
+  const lb = state.lightbox;
+  lb.index = (lb.index + dir + lb.list.length) % lb.list.length;
+  showLightboxPhoto();
+}
+
+$('#lb-close').addEventListener('click', () => history.back());
+$('#lb-prev').addEventListener('click', () => stepLightbox(-1));
+$('#lb-next').addEventListener('click', () => stepLightbox(1));
+lightbox.addEventListener('click', (e) => { if (e.target === lightbox) history.back(); });
+let touchX = null;
+lightbox.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+lightbox.addEventListener('touchend', (e) => {
+  if (touchX == null || state.lightbox.list.length < 2) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  if (Math.abs(dx) > 50) stepLightbox(dx < 0 ? 1 : -1);
+  touchX = null;
+});
+
+/* ================= form open / close ================= */
+
+const formView = $('#form-view');
+const form = $('#tribute-form');
+
+function openForm() {
+  formView.hidden = false;
+  form.hidden = false;
+  $('#thanks').hidden = true;
+  $('#fab').hidden = true;
+  document.body.classList.add('no-scroll');
+  formView.scrollTop = 0;
+  const nameInput = $('#f-name');
+  if (!nameInput.value) nameInput.value = localStorage.getItem('myName') || '';
+  const relInput = $('#f-relation');
+  if (!relInput.value) relInput.value = localStorage.getItem('myRelation') || '';
+  syncChips();
+  history.pushState({ view: 'form' }, '');
+  $('#form-title').focus({ preventScroll: true });
+  showPrompt(false);
+}
+
+function hideForm() {
+  if (formView.hidden) return;
+  if (recorder.live) stopRecording();
+  formView.hidden = true;
+  document.body.classList.remove('no-scroll');
+  // Form contents are kept, so nothing is lost if someone taps Back by mistake.
+}
+
+$('#open-form').addEventListener('click', openForm);
+$('#fab').addEventListener('click', openForm);
+$('#close-form').addEventListener('click', () => history.back());
+$('#see-wall').addEventListener('click', () => {
+  history.back();
+  setTimeout(() => wall.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+});
+
+// The phone's own Back button closes the form / photo instead of leaving the site.
+window.addEventListener('popstate', (e) => {
+  const view = e.state && e.state.view;
+  if (view !== 'photo') hideLightbox();
+  if (view !== 'form' && view !== 'photo') hideForm();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (!lightbox.hidden) {
+    if (e.key === 'Escape') history.back();
+    if (e.key === 'ArrowLeft') stepLightbox(-1);
+    if (e.key === 'ArrowRight') stepLightbox(1);
+  } else if (!formView.hidden && e.key === 'Escape') {
+    history.back();
+  }
+});
+
+/* ================= relation chips ================= */
+
+function renderChips() {
+  const box = $('#relation-chips');
+  box.replaceChildren(...t('relationChips').map((label) => {
+    const chip = el('button', 'chip', label);
+    chip.type = 'button';
+    chip.setAttribute('aria-pressed', 'false');
+    chip.addEventListener('click', () => {
+      $('#f-relation').value = label;
+      syncChips();
+    });
+    return chip;
+  }));
+  syncChips();
+}
+
+function syncChips() {
+  const v = $('#f-relation').value.trim();
+  document.querySelectorAll('#relation-chips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.textContent === v)));
+}
+$('#f-relation').addEventListener('input', syncChips);
+
+/* ================= rotating writing prompts ================= */
+
+const overlay = $('#prompt-overlay');
+let promptIndex = 0;
+
+function showPrompt(animate = true) {
+  const list = t('prompts');
+  const text = list[promptIndex % list.length];
+  if (!animate) { overlay.textContent = text; overlay.classList.remove('fade'); return; }
+  overlay.classList.add('fade');
+  setTimeout(() => { overlay.textContent = text; overlay.classList.remove('fade'); }, 450);
+}
+
+setInterval(() => {
+  if (formView.hidden || document.hidden || $('#f-message').value) return;
+  promptIndex += 1;
+  showPrompt();
+}, 4500);
+
+/* ================= photos ================= */
+
+async function decodeImage(file) {
+  if ('createImageBitmap' in window) {
+    try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { /* fall back */ }
+  }
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { img.cleanup = () => URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Cannot read image')); };
+    img.src = url;
+  });
+}
+
+function toJpeg(src, maxSide, quality) {
+  const sw = src.naturalWidth || src.width;
+  const sh = src.naturalHeight || src.height;
+  const scale = Math.min(1, maxSide / Math.max(sw, sh));
+  const w = Math.max(1, Math.round(sw * scale));
+  const h = Math.max(1, Math.round(sh * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff'; // transparent PNGs get a white background
+  ctx.fillRect(0, 0, w, h);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(src, 0, 0, w, h);
+  return new Promise((resolve, reject) => canvas.toBlob(
+    (blob) => (blob ? resolve({ blob, w, h }) : reject(new Error('Compression failed'))),
+    'image/jpeg', quality,
+  ));
+}
+
+async function processPhoto(file) {
+  const src = await decodeImage(file);
+  try {
+    const full = await toJpeg(src, PHOTO_FULL_PX, 0.82);
+    const thumb = await toJpeg(src, PHOTO_THUMB_PX, 0.78);
+    return {
+      key: uuid(), full: full.blob, thumb: thumb.blob, w: thumb.w, h: thumb.h,
+      url: URL.createObjectURL(thumb.blob),
+    };
+  } finally {
+    if (src.close) src.close();
+    if (src.cleanup) src.cleanup();
+  }
+}
+
+function updatePhotoUi() {
+  const n = state.photos.length;
+  setText($('#photo-btn-text'), n ? 'addMorePhotos' : 'addPhotos');
+  if (!state.preparing) $('#photo-status').textContent = n ? plural('photosAdded', n) : '';
+}
+
+function renderPreviews() {
+  $('#photo-previews').replaceChildren(...state.photos.map((p, i) => {
+    const box = el('div', 'pv');
+    const img = new Image();
+    img.src = p.url;
+    img.alt = '';
+    const rm = el('button', 'pv-remove', '✕');
+    rm.type = 'button';
+    rm.setAttribute('aria-label', t('removePhoto', { n: i + 1 }));
+    rm.addEventListener('click', () => {
+      URL.revokeObjectURL(p.url);
+      state.photos = state.photos.filter((x) => x.key !== p.key);
+      renderPreviews();
+      updatePhotoUi();
+    });
+    box.append(img, rm);
+    return box;
+  }));
+}
+
+$('#f-photos').addEventListener('change', async (e) => {
+  const files = [...e.target.files];
+  e.target.value = '';
+  if (!files.length) return;
+  let failed = 0;
+  state.preparing += files.length;
+  // One at a time keeps memory low on older phones.
+  for (let i = 0; i < files.length; i += 1) {
+    $('#photo-status').textContent = t('preparingPhotos', { i: i + 1, n: files.length });
+    try {
+      state.photos.push(await processPhoto(files[i]));
+      renderPreviews();
+    } catch (err) {
+      console.warn('Photo skipped', files[i].name, err);
+      failed += 1;
+    }
+    state.preparing -= 1;
+  }
+  updatePhotoUi();
+  if (failed) $('#photo-status').textContent = `${$('#photo-status').textContent} ${t('photoFailed')}`.trim();
+});
+
+/* ================= voice recorder ================= */
+
+const recorder = { media: null, stream: null, chunks: [], timer: null, started: 0, live: false };
+
+function pickMime() {
+  if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return '';
+  return ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm']
+    .find((m) => MediaRecorder.isTypeSupported(m)) || '';
+}
+
+function showRecState(which) {
+  $('#rec-idle').hidden = which !== 'idle';
+  $('#rec-live').hidden = which !== 'live';
+  $('#rec-done').hidden = which !== 'done';
+}
+
+function recError(key) { $('#rec-error').textContent = key ? t(key) : ''; }
+
+async function startRecording() {
+  recError(null);
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { recError('voiceUnsupported'); return; }
+  try {
+    recorder.stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+    });
+  } catch (err) {
+    console.warn(err);
+    recError('micDenied');
+    return;
+  }
+  const mimeType = pickMime();
+  recorder.chunks = [];
+  recorder.media = new MediaRecorder(recorder.stream, mimeType ? { mimeType, audioBitsPerSecond: 64000 } : undefined);
+  recorder.media.ondataavailable = (e) => { if (e.data && e.data.size) recorder.chunks.push(e.data); };
+  recorder.media.onstop = () => {
+    const type = recorder.media.mimeType || mimeType || 'audio/webm';
+    state.voice = new Blob(recorder.chunks, { type });
+    const audio = $('#rec-audio');
+    if (audio.src) URL.revokeObjectURL(audio.src);
+    audio.src = URL.createObjectURL(state.voice);
+    showRecState('done');
+  };
+  recorder.media.start(1000);
+  recorder.live = true;
+  recorder.started = Date.now();
+  $('#rec-time').textContent = '0:00';
+  recorder.timer = setInterval(() => {
+    const s = Math.floor((Date.now() - recorder.started) / 1000);
+    $('#rec-time').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    if (s >= MAX_RECORD_SECONDS) stopRecording();
+  }, 250);
+  showRecState('live');
+}
+
+function stopRecording() {
+  if (!recorder.live) return;
+  recorder.live = false;
+  clearInterval(recorder.timer);
+  try { recorder.media.stop(); } catch { /* already stopped */ }
+  recorder.stream?.getTracks().forEach((tr) => tr.stop());
+}
+
+function deleteRecording() {
+  state.voice = null;
+  const audio = $('#rec-audio');
+  audio.pause();
+  if (audio.src) URL.revokeObjectURL(audio.src);
+  audio.removeAttribute('src');
+  showRecState('idle');
+}
+
+$('#rec-start').addEventListener('click', startRecording);
+$('#rec-stop').addEventListener('click', stopRecording);
+$('#rec-delete').addEventListener('click', deleteRecording);
+$('#rec-redo').addEventListener('click', () => { deleteRecording(); startRecording(); });
+
+function audioExt(type) {
+  if (type.includes('mp4') || type.includes('m4a') || type.includes('aac')) return 'm4a';
+  if (type.includes('ogg')) return 'ogg';
+  if (type.includes('mpeg')) return 'mp3';
+  if (type.includes('wav')) return 'wav';
+  return 'webm';
+}
+
+/* ================= submit ================= */
+
+function formError(key) { $('#form-error').textContent = key ? t(key) : ''; }
+function progress(text) { $('#progress').textContent = text; }
+
+function resetForm() {
+  $('#f-message').value = '';
+  state.photos.forEach((p) => URL.revokeObjectURL(p.url));
+  state.photos = [];
+  renderPreviews();
+  updatePhotoUi();
+  deleteRecording();
+  formError(null);
+  recError(null);
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (state.sending) return;
+  formError(null);
+
+  const name = $('#f-name').value.trim();
+  const relation = $('#f-relation').value.trim();
+  const message = $('#f-message').value.trim();
+
+  if ($('#f-website').value) return; // bot
+  if (!name) { formError('errName'); $('#f-name').focus(); return; }
+  if (recorder.live) { formError('errRecording'); return; }
+  if (state.preparing) { formError('errBusy'); return; }
+  if (!message && !state.photos.length && !state.voice) { formError('errEmpty'); $('#f-message').focus(); return; }
+
+  state.sending = true;
+  const btn = $('#submit-btn');
+  btn.disabled = true;
+  setText($('#submit-text'), 'sending');
+
+  try {
+    const id = uuid(); // fresh id on every attempt, so a retry never clashes with a half-finished one
+    const photos = [];
+    for (let i = 0; i < state.photos.length; i += 1) {
+      progress(t('uploadingPhoto', { i: i + 1, n: state.photos.length }));
+      const p = state.photos[i];
+      const base = `${id}/photo-${i + 1}`;
+      await Promise.all([
+        api.uploadFile(`${base}.jpg`, p.full, 'image/jpeg'),
+        api.uploadFile(`${base}-thumb.jpg`, p.thumb, 'image/jpeg'),
+      ]);
+      photos.push({ full: `${base}.jpg`, thumb: `${base}-thumb.jpg`, w: p.w, h: p.h });
+    }
+
+    let voicePath = null;
+    if (state.voice) {
+      progress(t('uploadingVoice'));
+      const type = (state.voice.type || 'audio/webm').split(';')[0];
+      voicePath = `${id}/voice.${audioExt(type)}`;
+      await api.uploadFile(voicePath, state.voice, type);
+    }
+
+    progress(t('saving'));
+    const saved = await api.createMessage({
+      id, name, relation: relation || null, message: message || null, photos, voice_path: voicePath,
+    });
+
+    localStorage.setItem('myName', name);
+    if (relation) localStorage.setItem('myRelation', relation);
+
+    state.messages.unshift(saved);
+    state.offset += 1;
+    state.total = (state.total ?? state.messages.length - 1) + 1;
+    wall.prepend(renderCard(saved));
+    updateCount();
+    setStatus('');
+
+    resetForm();
+    form.hidden = true;
+    $('#thanks').hidden = false;
+    $('#thanks-title').textContent = t('thanksTitle', { name });
+    formView.scrollTop = 0;
+    $('#thanks-title').focus({ preventScroll: true });
+  } catch (err) {
+    console.error(err);
+    formError('errSend');
+  } finally {
+    state.sending = false;
+    btn.disabled = false;
+    setText($('#submit-text'), 'send');
+    progress('');
+  }
+});
+
+/* ================= start ================= */
+
+if (!api.isConfigured) $('#preview-banner').hidden = false;
+if (!window.MediaRecorder) recError('voiceUnsupported');
+history.replaceState({ view: 'wall' }, '');
+refreshLanguage();
+loadMore();
