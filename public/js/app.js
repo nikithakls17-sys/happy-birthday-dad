@@ -123,6 +123,8 @@ function lotusIcon() {
 
 const photosOf = (m) => (Array.isArray(m.photos) ? m.photos : []);
 
+const LOTUS_COLORS = ['red', 'pink', 'white', 'purple', 'blue', 'gold'];
+
 /** One lotus in the pond, on a stem of its own height. Tapping it opens the message. */
 function renderLotus(m) {
   const btn = el('button', 'lotus');
@@ -132,7 +134,8 @@ function renderLotus(m) {
   const h = colorIndex(m.id || m.name);
   btn.style.setProperty('--stem', `${0.5 + (h % 6) * 0.55}rem`);
 
-  const head = el('span', `lotus-head v${colorIndex(m.name) % 4}`);
+  // Each person gets a random-looking but stable colour (same lotus colour on every visit).
+  const head = el('span', `lotus-head c-${LOTUS_COLORS[colorIndex(`${m.id}~`) % LOTUS_COLORS.length]}`);
   head.append(lotusIcon());
   const icons = `${photosOf(m).length ? '📷' : ''}${m.voice_path ? '🎙️' : ''}`;
   if (icons) head.append(el('span', 'lotus-icons', icons));

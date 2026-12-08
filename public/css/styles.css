@@ -264,6 +264,7 @@ img { max-width: 100%; display: block; }
   border: 3px solid #9cc7c1; box-shadow: inset 0 4px 14px rgba(40, 90, 85, .18);
 }
 .pond:empty { display: none; }
+@media (min-width: 700px) { .pond { grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); row-gap: .6rem; } }
 
 .lotus {
   display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
@@ -275,9 +276,13 @@ img { max-width: 100%; display: block; }
 .lotus:active { transform: scale(.95); }
 .lotus-head { position: relative; line-height: 0; }
 .lotus-head svg { width: 3.4rem; height: 2.45rem; }
-.lotus-head.v1 svg { filter: hue-rotate(-25deg) saturate(1.1); }
-.lotus-head.v2 svg { filter: hue-rotate(35deg); }
-.lotus-head.v3 svg { filter: saturate(.3) brightness(1.15); }
+/* Six lotus colours, one per person */
+.c-red    { --l-outer: #ff9e94; --l-mid: #ff5a4f; --l-center: #d50000; --l-stroke: #8e0000; }
+.c-pink   { --l-outer: #f8bbd0; --l-mid: #f48fb1; --l-center: #ec407a; --l-stroke: #c2185b; }
+.c-white  { --l-outer: #ffffff; --l-mid: #fdf6f8; --l-center: #f6e9ee; --l-stroke: #a88f97; }
+.c-purple { --l-outer: #e1bee7; --l-mid: #ce93d8; --l-center: #ab47bc; --l-stroke: #6a1b9a; }
+.c-blue   { --l-outer: #c5e1fb; --l-mid: #90caf9; --l-center: #42a5f5; --l-stroke: #1565c0; }
+.c-gold   { --l-outer: #fff3a3; --l-mid: #ffe082; --l-center: #ffc107; --l-stroke: #b26a00; }
 .lotus-icons { position: absolute; top: -.35rem; right: -.45rem; font-size: .75rem; line-height: 1; }
 .lotus-label {
   position: relative; z-index: 1; max-width: 100%; margin-top: -.25rem; padding: .1rem .3rem;
