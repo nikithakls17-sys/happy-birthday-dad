@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html data-demo="1" lang="en" data-theme="site">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>All designs · Shubh Sandesh</title>
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700&family=Playfair+Display:wght@700&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/site.css">
+  <style>
+    .gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 1.4rem; max-width: 1500px; margin: 0 auto; padding: 1rem; }
+    .gal figure { margin: 0; text-align: center; }
+    .gal figcaption { font-weight: 700; color: var(--primary); margin-bottom: .4rem; font-size: 1.05rem; }
+    .gal .phone { width: 100%; max-width: 340px; margin: 0 auto; }
+    .gal iframe { width: 100%; height: 640px; border: 0; display: block; background: #fff; }
+  </style>
+</head>
+<body>
+  <div class="site-toran" aria-hidden="true"></div>
+  <header class="home-hero" style="padding-bottom:0">
+    <h1 class="site-title">All designs</h1>
+    <p class="site-lead">Each design in light and dark, as guests see it on a phone. Scroll inside any phone.</p>
+    <a class="btn btn-primary" href="create.html">✨ Create a wall</a>
+  </header>
+  <div id="gal" class="gal"></div>
+  <script type="module">
+    const people = { lotus: ['Kishore Kumar'], rajwada: ['Ravi', 'Sita'], mughal: ['Imran', 'Ayesha'], cathedral: ['Joseph', 'Anitha'], kolam: ['Lakshmi Amma'], velvet: ['Meera'] };
+    const events = { lotus: ['birthday', 50], rajwada: ['anniversary', 25], mughal: ['wedding', null], cathedral: ['wedding', null], kolam: ['birthday', 60], velvet: ['engagement', null] };
+    const names = { lotus: 'Lotus scroll', rajwada: 'Rajwada palace', mughal: 'Mughal darbar', cathedral: 'Royal cathedral', kolam: 'Kolam & banana leaf', velvet: 'Plain velvet' };
+    const list = [];
+    for (const theme of Object.keys(names)) for (const mode of ['light', 'dark']) list.push({ theme, mode });
+    list.push({ theme: 'velvet', mode: 'light', palette: 'royal', flower: 'lily' }, { theme: 'velvet', mode: 'dark', palette: 'peacock', flower: 'marigold' },
+              { theme: 'velvet', mode: 'dark', palette: 'black', flower: 'jasmine' }, { theme: 'velvet', mode: 'light', palette: 'rani', flower: 'hibiscus' });
+    const gal = document.getElementById('gal');
+    for (const d of list) {
+      const [event, milestone] = events[d.theme];
+      const settings = { event, milestone, people: people[d.theme].map((name) => ({ name })), theme: d.theme, mode: d.mode,
+        palette: d.palette || 'maroon', flower: d.flower || 'rose', host: 'the family', lang: 'en' };
+      const fig = document.createElement('figure');
+      const cap = document.createElement('figcaption');
+      cap.textContent = `${names[d.theme]} · ${d.mode}${d.palette ? ` · ${d.palette}, ${d.flower}` : ''}`;
+      const phone = document.createElement('div');
+      phone.className = 'phone';
+      const f = document.createElement('iframe');
+      f.loading = 'lazy';
+      f.src = 'wall.html';
+      f.title = cap.textContent;
+      phone.append(f);
+      fig.append(cap, phone);
+      gal.append(fig);
+      addEventListener('message', (e) => {
+        if (e.source === f.contentWindow && e.data?.type === 'preview-ready') f.contentWindow.postMessage({ type: 'preview', settings, cover: null, lang: 'en' }, location.origin);
+      });
+    }
+  </script>
+</body>
+</html>

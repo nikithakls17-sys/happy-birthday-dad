@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html data-demo="1" lang="en" data-theme="lotus" data-mode="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Shubh Sandesh</title>
+  <meta name="description" content="A wall of wishes for the people you love.">
+  <meta name="theme-color" content="#FFF4DF">
+
+  <!-- WhatsApp / social link preview (filled in by the server for each wall) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Shubh Sandesh">
+  <meta property="og:description" content="A wall of wishes for the people you love.">
+  <meta property="og:url" content="">
+  <meta property="og:image" content="img/og-default.png">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Baloo comes in one face per Indian script; the display faces are for each design's headings. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700&family=Baloo+Da+2:wght@400;600;700&family=Baloo+Tammudu+2:wght@400;600;700&family=Baloo+Thambi+2:wght@400;600;700&family=Baloo+Tamma+2:wght@400;600;700&family=Baloo+Chettan+2:wght@400;600;700&family=Yatra+One&family=Amiri:wght@700&family=Cinzel+Decorative:wght@700&family=Playfair+Display:wght@700&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/themes.css">
+
+  <script id="wall-data" type="application/json">null</script>
+  <script>
+    // Apply text size, design and light/dark before first paint so the page doesn't jump.
+    (function () {
+      var d = document.documentElement;
+      d.dataset.size = localStorage.getItem('textSize') || 'm';
+      try {
+        var w = JSON.parse(document.getElementById('wall-data').textContent);
+        if (w) {
+          d.dataset.theme = w.settings.theme;
+          d.dataset.mode = localStorage.getItem('mode:' + w.slug) || w.settings.mode;
+        }
+      } catch (e) { /* preview */ }
+    })();
+  </script>
+  <script type="module" src="js/wall.js"></script>
+</head>
+<body>
+
+  <!-- Shown while the free server wakes up (it sleeps when nobody has visited for a while) -->
+  <div id="wake" class="wake" hidden role="status" aria-live="polite">
+    <select class="lang-select" id="wake-lang" data-i18n-aria="langLabel"></select>
+    <span class="js-token" data-cls="wake-token"></span>
+    <h2 class="wake-title" data-i18n="wakeTitle">Waking up, one moment…</h2>
+    <p id="wake-body" class="wake-body" data-i18n="wakeBody">The first visit can take up to a minute.</p>
+    <div class="wake-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+    <button id="wake-retry" class="btn btn-primary btn-xl" type="button" hidden data-i18n="tryAgain">Try again</button>
+  </div>
+
+  <div id="preview-banner" class="preview-banner" hidden data-i18n="previewBanner"></div>
+
+  <div class="toran" aria-hidden="true"></div>
+
+  <!-- Top controls: language, light/dark, text size; always easy to reach -->
+  <div class="topbar">
+    <div class="topbar-group">
+      <select id="lang-select" class="lang-select" data-i18n-aria="langLabel"></select>
+      <button id="mode-btn" class="pill-btn mode-btn" type="button" data-i18n-aria="modeToggle">🌙</button>
+    </div>
+    <div class="size-ctl" role="group" aria-labelledby="size-label">
+      <span id="size-label" class="size-label" data-i18n="textSize">Text size</span>
+      <button type="button" class="size-btn" data-size="m" aria-pressed="true" aria-label="Normal text">A</button>
+      <button type="button" class="size-btn" data-size="l" aria-pressed="false" aria-label="Large text">A<sup>+</sup></button>
+      <button type="button" class="size-btn" data-size="xl" aria-pressed="false" aria-label="Extra large text">A<sup>++</sup></button>
+    </div>
+  </div>
+
+  <!-- The invitation -->
+  <header class="hero">
+    <div id="hero-deco" class="hero-deco" aria-hidden="true"></div>
+    <div class="invite">
+      <div id="crest" class="crest" aria-hidden="true"></div>
+      <p id="hero-kicker" class="hero-kicker"></p>
+      <div id="medallion" class="medallion" hidden></div>
+      <p id="milestone-ribbon" class="milestone-ribbon"></p>
+      <h1 id="hero-title" class="hero-title" dir="auto"></h1>
+      <p id="hero-date" class="hero-date" hidden></p>
+      <p id="hero-sub" class="hero-sub" dir="auto"></p>
+      <p id="hero-host" class="hero-host" dir="auto"></p>
+      <button id="open-form" class="btn btn-primary btn-xl" type="button">
+        <span aria-hidden="true">✍️</span>
+        <span data-i18n="shareButton"></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="wall-view" class="wall-view">
+    <div class="scroll">
+      <div class="scroll-rod" aria-hidden="true"></div>
+      <div class="scroll-paper">
+        <div id="band-top" class="scroll-band" aria-hidden="true"></div>
+
+        <h2 class="wall-title">
+          <span data-i18n="wallTitle"></span>
+          <span id="wall-count" class="wall-count"></span>
+        </h2>
+
+        <section id="gallery-sec" class="scroll-sec" aria-labelledby="gallery-title" hidden>
+          <h3 id="gallery-title" class="scroll-heading"><span aria-hidden="true">❁</span> <span data-i18n="galleryTitle">Photos</span> <span aria-hidden="true">❁</span></h3>
+          <p class="scroll-hint" data-i18n="galleryHint"></p>
+          <div id="gallery" class="gallery"></div>
+          <div class="wall-more">
+            <button id="gallery-more" class="btn btn-secondary" type="button" hidden data-i18n="morePhotosBtn">Show more photos</button>
+          </div>
+        </section>
+
+        <section class="scroll-sec" aria-labelledby="pond-title">
+          <h3 id="pond-title" class="scroll-heading"><span aria-hidden="true">❁</span> <span id="garden-title"></span> <span aria-hidden="true">❁</span></h3>
+          <p class="scroll-hint" data-i18n="gardenHint"></p>
+          <div id="wall" class="pond"></div>
+          <p id="wall-status" class="wall-status" role="status" aria-live="polite"></p>
+          <div class="wall-more">
+            <button id="load-more" class="btn btn-secondary" type="button" hidden data-i18n="loadMore">Show more messages</button>
+          </div>
+          <div id="sentinel" aria-hidden="true"></div>
+        </section>
+
+        <div id="band-bottom" class="scroll-band scroll-band--bottom" aria-hidden="true"></div>
+      </div>
+      <div class="scroll-rod" aria-hidden="true"></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span class="js-token" data-cls="footer-token"></span>
+    <p data-i18n="footer"></p>
+    <a class="btn btn-whatsapp js-invite" href="#" target="_blank" rel="noopener">
+      <span aria-hidden="true">💬</span> <span data-i18n="inviteWhatsApp">Invite family on WhatsApp</span>
+    </a>
+    <a class="footer-make" href="index.html" data-i18n="makeYourOwn"></a>
+  </footer>
+
+  <!-- Floating "share" button once the big one scrolls away -->
+  <button id="fab" class="fab btn btn-primary" type="button" hidden>
+    <span aria-hidden="true">✍️</span> <span data-i18n="shareShort">Share a moment</span>
+  </button>
+
+  <!-- ============ Share form (full screen) ============ -->
+  <section id="form-view" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="form-title">
+    <div class="sheet-bar">
+      <button id="close-form" class="btn-back" type="button">
+        <span aria-hidden="true">←</span> <span data-i18n="back">Back</span>
+      </button>
+      <h2 id="form-title" class="sheet-title" tabindex="-1" data-i18n="formTitle">Share a moment</h2>
+    </div>
+
+    <div class="sheet-body">
+      <form id="tribute-form" novalidate autocomplete="on">
+        <p class="form-intro" data-i18n="formIntro"></p>
+        <fieldset class="step">
+          <legend><span class="step-num">1</span> <span data-i18n="stepWho">About you</span></legend>
+          <label class="field-label" for="f-name" data-i18n="nameLabel">Your name</label>
+          <input id="f-name" class="input" name="name" type="text" autocomplete="name" maxlength="80" required dir="auto">
+
+          <label class="field-label" for="f-relation" data-i18n="relationLabel"></label>
+          <input id="f-relation" class="input" name="relation" type="text" maxlength="80" dir="auto" data-i18n-placeholder="relationPlaceholder">
+          <div id="relation-chips" class="chips"></div>
+        </fieldset>
+
+        <fieldset class="step">
+          <legend><span class="step-num">2</span> <span data-i18n="stepMessage">Your message</span> <span class="optional" data-i18n="optional">(if you like)</span></legend>
+          <p class="hint" id="msg-hint" data-i18n="messageHint">Write in any language.</p>
+          <div class="textarea-wrap">
+            <!-- placeholder=" " lets CSS hide the rotating prompt as soon as someone types -->
+            <textarea id="f-message" class="input textarea" name="message" rows="7" maxlength="5000" dir="auto"
+                      placeholder=" " aria-describedby="msg-hint" data-i18n-aria="messageLabel"></textarea>
+            <div id="prompt-overlay" class="prompt-overlay" aria-hidden="true"></div>
+          </div>
+        </fieldset>
+
+        <fieldset class="step">
+          <legend><span class="step-num">3</span> <span data-i18n="stepPhotos">Photos</span> <span class="optional" data-i18n="optional">(if you like)</span></legend>
+          <p class="hint" data-i18n="photosHint">Add as many as you like.</p>
+          <input id="f-photos" class="visually-hidden" type="file" accept="image/*" multiple>
+          <label for="f-photos" class="btn btn-secondary btn-block" id="photo-btn">
+            <span aria-hidden="true">📷</span> <span id="photo-btn-text" data-i18n="addPhotos">Add photos</span>
+          </label>
+          <p id="photo-status" class="status-line" aria-live="polite"></p>
+          <div id="photo-previews" class="photo-previews"></div>
+        </fieldset>
+
+        <fieldset class="step">
+          <legend><span class="step-num">4</span> <span data-i18n="stepVoice">Voice message</span> <span class="optional" data-i18n="optional">(if you like)</span></legend>
+          <div id="recorder" class="recorder">
+            <p class="hint" data-i18n="voiceHint">Hold the phone near you and speak.</p>
+            <div id="rec-idle">
+              <button id="rec-start" class="btn btn-record btn-block" type="button">
+                <span class="mic" aria-hidden="true">🎤</span> <span data-i18n="record">Tap to record</span>
+              </button>
+            </div>
+            <div id="rec-live" class="rec-live" hidden>
+              <p class="rec-indicator"><span class="rec-dot" aria-hidden="true"></span> <span data-i18n="recording">Recording…</span> <span id="rec-time" class="rec-time">0:00</span></p>
+              <button id="rec-stop" class="btn btn-stop btn-block" type="button">
+                <span aria-hidden="true">■</span> <span data-i18n="stop">Stop</span>
+              </button>
+            </div>
+            <div id="rec-done" class="rec-done" hidden>
+              <p class="hint" data-i18n="listenFirst">Listen to your message before sending:</p>
+              <audio id="rec-audio" controls preload="metadata"></audio>
+              <div class="row">
+                <button id="rec-redo" class="btn btn-secondary" type="button"><span aria-hidden="true">🔁</span> <span data-i18n="recordAgain">Record again</span></button>
+                <button id="rec-delete" class="btn btn-ghost" type="button"><span aria-hidden="true">🗑️</span> <span data-i18n="deleteVoice">Delete</span></button>
+              </div>
+            </div>
+            <p id="rec-error" class="form-error" role="alert"></p>
+          </div>
+        </fieldset>
+
+        <!-- spam trap: real people never see or fill this -->
+        <div class="hp" aria-hidden="true">
+          <label>Leave empty <input id="f-website" type="text" tabindex="-1" autocomplete="off"></label>
+        </div>
+
+        <p id="form-error" class="form-error" role="alert"></p>
+        <button id="submit-btn" class="btn btn-primary btn-xl btn-block" type="submit">
+          <span aria-hidden="true">💌</span> <span id="submit-text" data-i18n="send"></span>
+        </button>
+        <p id="progress" class="status-line center" aria-live="polite"></p>
+      </form>
+
+      <div id="thanks" class="thanks" hidden>
+        <span class="js-token" data-cls="thanks-token"></span>
+        <h2 id="thanks-title" class="thanks-title" tabindex="-1"></h2>
+        <p data-i18n="thanksBody"></p>
+        <button id="see-wall" class="btn btn-primary btn-xl btn-block" type="button" data-i18n="seeWall">See all messages</button>
+        <a class="btn btn-whatsapp btn-block js-invite" href="#" target="_blank" rel="noopener">
+          <span aria-hidden="true">💬</span> <span data-i18n="inviteWhatsApp">Invite family on WhatsApp</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ One message, large and easy to read ============ -->
+  <section id="msg-view" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="mv-name">
+    <div class="sheet-bar sheet-bar--end">
+      <button id="mv-close-top" class="btn-back btn-close" type="button">
+        <span aria-hidden="true">✕</span> <span data-i18n="close">Close</span>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <article class="mv">
+        <header class="mv-head">
+          <div id="mv-avatar" class="mv-avatar" aria-hidden="true"></div>
+          <div class="mv-who">
+            <h2 id="mv-name" class="mv-name" tabindex="-1" dir="auto"></h2>
+            <p id="mv-rel" class="mv-rel" dir="auto"></p>
+            <p id="mv-date" class="mv-date"></p>
+          </div>
+        </header>
+        <p id="mv-text" class="mv-text" dir="auto"></p>
+        <div id="mv-photos-wrap">
+          <div id="mv-photos" class="mv-photos"></div>
+          <div id="mv-photo-nav" class="mv-photo-nav">
+            <button id="mv-photo-prev" class="round-btn" type="button" data-i18n-aria="prev">‹</button>
+            <span id="mv-photo-count" class="mv-photo-count"></span>
+            <button id="mv-photo-next" class="round-btn" type="button" data-i18n-aria="next">›</button>
+          </div>
+        </div>
+        <div id="mv-voice" class="card-voice">
+          <p id="mv-voice-label" class="voice-label"></p>
+          <audio id="mv-audio" controls preload="none"></audio>
+        </div>
+      </article>
+      <div class="row mv-nav">
+        <button id="mv-prev" class="btn btn-ghost" type="button"><span aria-hidden="true">←</span> <span data-i18n="prevMsg">Previous</span></button>
+        <button id="mv-next" class="btn btn-ghost" type="button"><span data-i18n="nextMsg">Next message</span> <span aria-hidden="true">→</span></button>
+      </div>
+      <button id="mv-close" class="btn btn-primary btn-xl btn-block" type="button">
+        <span aria-hidden="true">✕</span> <span data-i18n="close">Close</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ Photo viewer ============ -->
+  <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true">
+    <button id="lb-close" class="lb-btn lb-close" type="button" data-i18n-aria="close">✕</button>
+    <img id="lb-img" class="lb-img" alt="">
+    <button id="lb-prev" class="lb-btn lb-prev" type="button" data-i18n-aria="prev">‹</button>
+    <button id="lb-next" class="lb-btn lb-next" type="button" data-i18n-aria="next">›</button>
+    <p id="lb-count" class="lb-count"></p>
+  </div>
+
+</body>
+</html>

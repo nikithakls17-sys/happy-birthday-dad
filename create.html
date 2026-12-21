@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html data-demo="1" lang="en" data-theme="site">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Create your wall · Shubh Sandesh</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#fff8ec">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700&family=Baloo+Da+2:wght@400;600;700&family=Baloo+Tammudu+2:wght@400;600;700&family=Baloo+Thambi+2:wght@400;600;700&family=Baloo+Tamma+2:wght@400;600;700&family=Baloo+Chettan+2:wght@400;600;700&family=Playfair+Display:wght@700&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/site.css">
+  <script>document.documentElement.dataset.size = localStorage.getItem('textSize') || 'm';</script>
+  <script type="module" src="js/create.js"></script>
+</head>
+<body>
+  <div class="site-toran" aria-hidden="true"></div>
+  <div class="topbar">
+    <a class="pill-btn site-home" href="index.html"><span aria-hidden="true">🪔</span> <span data-i18n="appName">Shubh Sandesh</span></a>
+    <select id="lang-select" class="lang-select" data-i18n-aria="langLabel"></select>
+  </div>
+
+  <main class="create">
+    <header class="create-head">
+      <h1 id="page-title" class="site-title" data-i18n="createTitle">Create your wall</h1>
+      <p class="site-lead" data-i18n="createIntro"></p>
+    </header>
+
+    <form id="create-form" class="create-grid" novalidate>
+      <!-- 1. Occasion -->
+      <fieldset class="step">
+        <legend><span class="step-num">1</span> <span data-i18n="stepOccasion">The occasion</span></legend>
+        <p class="field-label" id="occasion-q" data-i18n="occasionQ"></p>
+        <div id="events" class="pick-grid" role="radiogroup" aria-labelledby="occasion-q"></div>
+
+        <div id="label-wrap" hidden>
+          <label class="field-label" for="c-label" id="label-label"></label>
+          <input id="c-label" class="input" type="text" maxlength="60" dir="auto">
+        </div>
+        <div id="milestone-wrap" hidden>
+          <label class="field-label" for="c-milestone" data-i18n="milestoneLabel"></label>
+          <input id="c-milestone" class="input input-short" type="number" inputmode="numeric" min="1" max="199" data-i18n-placeholder="milestonePh">
+          <p class="hint" data-i18n="milestoneHint"></p>
+        </div>
+        <label class="field-label" for="c-date" data-i18n="dateLabel"></label>
+        <input id="c-date" class="input input-short" type="date">
+      </fieldset>
+
+      <!-- 2. People -->
+      <fieldset class="step">
+        <legend><span class="step-num">2</span> <span data-i18n="stepPeople">Who is it for?</span></legend>
+        <p class="field-label" id="howmany" data-i18n="howMany"></p>
+        <div class="seg" role="radiogroup" aria-labelledby="howmany">
+          <button type="button" class="seg-btn" data-count="1" role="radio"><span aria-hidden="true">👤</span> <span data-i18n="people1"></span></button>
+          <button type="button" class="seg-btn" data-count="2" role="radio"><span aria-hidden="true">👫</span> <span data-i18n="people2"></span></button>
+          <button type="button" class="seg-btn" data-count="3" role="radio"><span aria-hidden="true">👨‍👩‍👧</span> <span data-i18n="peopleMore"></span></button>
+        </div>
+        <div id="people" class="people"></div>
+        <button id="add-person" type="button" class="btn btn-ghost btn-block" hidden><span aria-hidden="true">＋</span> <span data-i18n="addPerson"></span></button>
+        <div id="group-wrap" hidden>
+          <label class="field-label" for="c-group" data-i18n="groupLabel"></label>
+          <input id="c-group" class="input" type="text" maxlength="100" dir="auto" data-i18n-placeholder="groupPh">
+        </div>
+      </fieldset>
+
+      <!-- 3. Design -->
+      <fieldset class="step">
+        <legend><span class="step-num">3</span> <span data-i18n="stepDesign">Choose a design</span></legend>
+        <p class="field-label" data-i18n="designRich"></p>
+        <div id="themes" class="theme-grid" role="radiogroup"></div>
+        <p class="field-label" data-i18n="designPlain"></p>
+        <div id="velvet-card" class="theme-grid"></div>
+        <div id="velvet-opts" hidden>
+          <p class="field-label" id="palette-label" data-i18n="paletteLabel"></p>
+          <div id="palettes" class="swatches" role="radiogroup" aria-labelledby="palette-label"></div>
+          <p class="field-label" id="flower-label" data-i18n="flowerLabel"></p>
+          <div id="flowers" class="pick-grid pick-grid--small" role="radiogroup" aria-labelledby="flower-label"></div>
+        </div>
+        <p class="field-label" id="mode-label" data-i18n="modeLabel"></p>
+        <div class="seg" role="radiogroup" aria-labelledby="mode-label">
+          <button type="button" class="seg-btn" data-mode="light" role="radio"><span aria-hidden="true">☀️</span> <span data-i18n="modeLight"></span></button>
+          <button type="button" class="seg-btn" data-mode="dark" role="radio"><span aria-hidden="true">🌙</span> <span data-i18n="modeDark"></span></button>
+        </div>
+      </fieldset>
+
+      <!-- Live preview: beside the form on wide screens, here on phones -->
+      <section class="preview-box" aria-labelledby="preview-title">
+        <h2 id="preview-title" class="preview-title"><span aria-hidden="true">👁️</span> <span data-i18n="previewTitle">Preview</span></h2>
+        <p class="hint" data-i18n="previewHint"></p>
+        <div class="phone">
+          <iframe id="preview" title="Preview" src="wall.html" loading="eager"></iframe>
+        </div>
+      </section>
+
+      <!-- 4. Words -->
+      <fieldset class="step">
+        <legend><span class="step-num">4</span> <span data-i18n="stepDetails">Words on the invitation</span></legend>
+        <p class="field-label" data-i18n="coverLabel"></p>
+        <p class="hint" data-i18n="coverHint"></p>
+        <div class="cover-row">
+          <img id="cover-img" class="cover-img" alt="" hidden>
+          <div class="cover-btns">
+            <input id="c-cover" class="visually-hidden" type="file" accept="image/*">
+            <label for="c-cover" class="btn btn-secondary"><span aria-hidden="true">📷</span> <span id="cover-btn-text" data-i18n="coverAdd"></span></label>
+            <button id="cover-remove" type="button" class="btn btn-ghost" hidden data-i18n="coverRemove"></button>
+          </div>
+        </div>
+
+        <label class="field-label" for="c-title" data-i18n="titleLabel"></label>
+        <input id="c-title" class="input" type="text" maxlength="100" dir="auto">
+        <p class="hint" data-i18n="titleHint"></p>
+        <label class="field-label" for="c-subtitle" data-i18n="subtitleLabel"></label>
+        <textarea id="c-subtitle" class="input" rows="3" maxlength="400" dir="auto"></textarea>
+        <label class="field-label" for="c-host" data-i18n="hostLabel"></label>
+        <input id="c-host" class="input" type="text" maxlength="80" dir="auto" data-i18n-placeholder="hostPh">
+        <label class="field-label" for="c-lang" data-i18n="langDefault"></label>
+        <select id="c-lang" class="input"></select>
+      </fieldset>
+
+      <div class="create-submit">
+        <div class="hp" aria-hidden="true"><label>Leave empty <input id="c-website" type="text" tabindex="-1" autocomplete="off"></label></div>
+        <p id="create-error" class="form-error boxed" role="alert"></p>
+        <button id="create-btn" class="btn btn-primary btn-xl btn-block" type="submit">
+          <span aria-hidden="true">✨</span> <span id="create-btn-text" data-i18n="createBtn">Create my wall</span>
+        </button>
+        <p id="create-progress" class="status-line center" aria-live="polite"></p>
+      </div>
+    </form>
+
+    <!-- Done -->
+    <section id="done" class="done" hidden aria-labelledby="done-title">
+      <h2 id="done-title" class="site-title" tabindex="-1" data-i18n="doneTitle"></h2>
+      <div class="step">
+        <p class="field-label" data-i18n="doneLink"></p>
+        <p id="done-url" class="link-box"></p>
+        <div class="row">
+          <button id="copy-link" type="button" class="btn btn-ghost"><span aria-hidden="true">📋</span> <span data-i18n="copyLink"></span></button>
+          <a id="share-wa" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener"><span aria-hidden="true">💬</span> <span data-i18n="shareWhatsApp"></span></a>
+        </div>
+        <a id="open-wall" class="btn btn-primary btn-xl btn-block" href="#"><span aria-hidden="true">🪔</span> <span data-i18n="openWall"></span></a>
+      </div>
+      <div class="step step-secret">
+        <p class="field-label"><span aria-hidden="true">🔑</span> <span data-i18n="manageTitle"></span></p>
+        <p class="hint" data-i18n="manageHint"></p>
+        <p id="manage-url" class="link-box"></p>
+        <button id="copy-manage" type="button" class="btn btn-ghost btn-block"><span aria-hidden="true">📋</span> <span data-i18n="copyManage"></span></button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html data-demo="1" lang="en" data-theme="site">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Shubh Sandesh · A wall of wishes for the people you love</title>
+  <meta name="description" content="Make a beautiful wall of wishes for a birthday, wedding, anniversary, festival or any celebration. Family and friends add messages, photos and voice notes from one WhatsApp link.">
+  <meta name="theme-color" content="#fbf5ea">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Shubh Sandesh · A wall of wishes 🪔">
+  <meta property="og:description" content="Messages, photos and voice notes from family and friends, from one WhatsApp link. In 8 Indian languages.">
+  <meta property="og:image" content="/img/og-default.png">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700&family=Baloo+Da+2:wght@400;600;700&family=Baloo+Tammudu+2:wght@400;600;700&family=Baloo+Thambi+2:wght@400;600;700&family=Baloo+Tamma+2:wght@400;600;700&family=Baloo+Chettan+2:wght@400;600;700&family=Playfair+Display:wght@700&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/site.css">
+  <script>document.documentElement.dataset.size = localStorage.getItem('textSize') || 'm';</script>
+  <script type="module" src="js/home.js"></script>
+</head>
+<body>
+  <div class="site-toran" aria-hidden="true"></div>
+  <div class="topbar">
+    <span></span>
+    <select id="lang-select" class="lang-select" data-i18n-aria="langLabel"></select>
+  </div>
+
+  <header class="home-hero">
+    <div id="home-crest" class="home-crest" aria-hidden="true"></div>
+    <p class="home-kicker" data-i18n="tagline"></p>
+    <h1 class="site-title" data-i18n="appName">Shubh Sandesh</h1>
+    <p class="site-lead" data-i18n="homeLead"></p>
+    <a class="btn btn-primary btn-xl" href="create.html"><span aria-hidden="true">✨</span> <span data-i18n="startBtn">Create a wall</span></a>
+  </header>
+
+  <section id="mine-sec" class="home-sec" hidden aria-labelledby="mine-title">
+    <h2 id="mine-title" data-i18n="myWalls"></h2>
+    <div id="mine" class="my-walls"></div>
+  </section>
+
+  <section class="home-sec" aria-labelledby="how-title">
+    <h2 id="how-title" data-i18n="howTitle"></h2>
+    <ol class="how">
+      <li data-i18n="how1"></li>
+      <li data-i18n="how2"></li>
+      <li data-i18n="how3"></li>
+    </ol>
+  </section>
+
+  <section class="home-sec" aria-labelledby="designs-title">
+    <h2 id="designs-title" data-i18n="designsTitle"></h2>
+    <div id="designs" class="design-cards"></div>
+  </section>
+
+  <section class="home-sec" aria-labelledby="occ-title">
+    <h2 id="occ-title" data-i18n="occasionsTitle"></h2>
+    <div id="occasions" class="occasions"></div>
+  </section>
+
+  <div class="home-cta">
+    <a class="btn btn-primary btn-xl" href="create.html"><span aria-hidden="true">✨</span> <span data-i18n="startBtn">Create a wall</span></a>
+  </div>
+</body>
+</html>

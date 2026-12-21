@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html data-demo="1" lang="en" data-theme="site">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Manage your wall · Shubh Sandesh</title>
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700&family=Baloo+Da+2:wght@400;600;700&family=Baloo+Tammudu+2:wght@400;600;700&family=Baloo+Thambi+2:wght@400;600;700&family=Baloo+Tamma+2:wght@400;600;700&family=Baloo+Chettan+2:wght@400;600;700&family=Playfair+Display:wght@700&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/site.css">
+  <script type="module" src="js/manage.js"></script>
+</head>
+<body>
+  <div class="site-toran" aria-hidden="true"></div>
+  <div class="topbar">
+    <a class="pill-btn site-home" href="index.html"><span aria-hidden="true">🪔</span> Shubh Sandesh</a>
+  </div>
+  <main class="manage">
+    <p class="home-kicker">Manage your wall</p>
+    <h1 id="title" class="site-title" dir="auto">Loading…</h1>
+    <p id="stats" class="stats"></p>
+    <p id="error" class="form-error boxed" role="alert"></p>
+
+    <div id="tools" hidden>
+      <div class="step">
+        <p class="field-label">Link for family and friends</p>
+        <p id="wall-url" class="link-box"></p>
+        <div class="row">
+          <button id="copy-link" type="button" class="btn btn-ghost">📋 Copy link</button>
+          <a id="share-wa" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener">💬 Share on WhatsApp</a>
+        </div>
+      </div>
+      <div class="bar">
+        <a id="open-wall" class="btn btn-primary" href="#">🪔 Open the wall</a>
+        <a id="edit" class="btn btn-secondary" href="#">🎨 Change design and words</a>
+        <a id="download" class="btn btn-secondary" href="#" download>⬇️ Download everything (ZIP)</a>
+      </div>
+      <p id="zip-hint" class="hint"></p>
+      <p class="hint" id="zip-about">The ZIP has <b>photos/</b>, <b>voice/</b>, <b>messages.csv</b> (opens in Excel) and <b>messages.html</b>.
+        Unzip it first, then open messages.html and use Print → “Save as PDF” for a keepsake.</p>
+
+      <h2 class="preview-title" style="margin-top:1.5rem">Messages</h2>
+      <div id="list"></div>
+
+      <div class="danger-zone">
+        <p class="field-label">Delete this whole wall</p>
+        <p class="hint">Removes every message, photo and voice note for good. Download the ZIP first if you want to keep them.</p>
+        <button id="delete-wall" type="button" class="btn btn-danger">🗑️ Delete wall</button>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
