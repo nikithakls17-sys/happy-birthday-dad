@@ -104,20 +104,39 @@ select.input { appearance: auto; }
 .home-kicker { margin: 0; color: #9a6a00; font-weight: 700; font-size: 1.15rem; }
 .home-sec { max-width: 1040px; margin: 0 auto; padding: 1rem; }
 .home-sec h2 { font-family: var(--head-font); color: var(--heading); font-size: 1.7rem; text-align: center; margin-bottom: .8rem; }
-.how { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .8rem; counter-reset: how; }
+.how { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .5rem; counter-reset: how; }
 .how li {
-  list-style: none; background: var(--surface); border: 2px solid var(--line); border-radius: 20px; padding: 1rem 1.1rem;
-  font-size: 1.15rem; display: flex; gap: .8rem; align-items: center;
+  list-style: none; background: var(--surface); border: 2px solid var(--line); border-radius: 16px; padding: .55rem .8rem;
+  font-size: 1rem; line-height: 1.35; display: flex; gap: .6rem; align-items: center;
 }
 .how li::before {
   counter-increment: how; content: counter(how); flex: none; display: grid; place-items: center;
-  width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--accent); font-weight: 700;
+  width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--accent); font-weight: 700;
 }
 .how { padding: 0; margin: 0; }
-.design-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .8rem; }
-.design-cards .theme-card { cursor: default; }
-.occasions { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
-.occasions span { padding: .3rem .9rem; border-radius: 999px; background: var(--surface); border: 2px solid var(--line); font-weight: 600; }
+/* Compact icon tiles for occasions and designs on the front page */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.4rem, 1fr)); gap: .45rem; max-width: 46rem; margin: 0 auto; }
+.tiles-designs { grid-template-columns: repeat(3, 1fr); max-width: 24rem; }
+@media (min-width: 720px) { .tiles-designs { grid-template-columns: repeat(6, 1fr); max-width: 46rem; } }
+.tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: .2rem; text-align: center;
+  padding: .45rem .25rem .4rem; border-radius: 14px; background: var(--surface); border: 2px solid var(--line);
+  color: var(--ink); text-decoration: none; transition: transform .12s, border-color .12s;
+}
+.tile:hover, .tile:focus-visible { border-color: var(--primary); transform: translateY(-2px); }
+.tile-emoji { font-size: 1.7rem; line-height: 1.1; }
+.tile-name { font-size: .78rem; font-weight: 700; line-height: 1.2; overflow-wrap: break-word; hyphens: auto; }
+.tile-swatch.theme-swatch { width: 3.4rem; height: 3.4rem; flex: none; }
+.tile-swatch .theme-icon { width: 2.4rem; height: 1.8rem; }
+.home-sec { padding: .5rem 1rem; }
+.home-sec h2 { font-size: 1.35rem; margin: .4rem 0 .5rem; }
+@media (max-width: 480px) {
+  .home-hero { padding-top: .6rem; }
+  .home-crest svg { width: 3rem; height: 2.2rem; }
+  .home-hero .site-lead { font-size: 1.02rem; }
+  .tile-emoji { font-size: 1.45rem; }
+  .tile-name { font-size: .72rem; }
+}
 .my-walls { display: grid; gap: .6rem; max-width: 40rem; margin: 0 auto; }
 .my-wall { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; background: var(--surface); border: 2px solid var(--line); border-radius: 18px; padding: .7rem .9rem; }
 .my-wall-name { flex: 1 1 10rem; font-weight: 700; color: var(--heading); word-break: break-word; }

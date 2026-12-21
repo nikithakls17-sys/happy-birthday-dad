@@ -20,6 +20,11 @@ const s = {
   theme: 'lotus', palette: 'maroon', flower: 'lotus', mode: 'light',
   title: '', subtitle: '', host: '', lang: 'en',
 };
+// Tapping an occasion or design on the front page opens this page with it already chosen.
+if (!EDIT) {
+  if (EVENTS.some((e) => e.id === params.get('event'))) s.event = params.get('event');
+  if (THEMES.some((th) => th.id === params.get('theme'))) s.theme = params.get('theme');
+}
 let cover = null;          // { blob, url } of a new photo
 let coverUrl = null;       // existing cover when editing
 let removeCover = false;

@@ -3,7 +3,7 @@ import { t, initI18n, applyI18n, fillLangSelect } from './i18n.js';
 import { EVENTS, THEMES } from './config.js';
 import { injectArt, icon } from './art.js';
 import { myWalls } from './site.js';
-import { wallUrl, manageUrl } from './routes.js';
+import { wallUrl, manageUrl, createUrl } from './routes.js';
 
 const $ = (sel) => document.querySelector(sel);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -13,22 +13,28 @@ function render() {
   document.title = `${t('appName')} · ${t('tagline')}`;
   $('#home-crest').replaceChildren(icon('lotus', 'c-pink'), icon('diya', 'c-gold'), icon('rose', 'c-red'), icon('candle', 'c-white'), icon('marigold', 'c-gold'));
 
+  // Small tiles: tap one to start a wall with it already chosen.
+  $('#occasions').replaceChildren(...EVENTS.filter((e) => e.id !== 'custom').map((e) => {
+    const a = el('a', 'tile');
+    a.href = createUrl(`?event=${e.id}`);
+    a.append(el('span', 'tile-emoji', e.emoji), el('span', 'tile-name', t(`ev_${e.id}`)));
+    return a;
+  }));
+
   $('#designs').replaceChildren(...THEMES.map((th) => {
-    const card = el('div', 'theme-card');
-    const sw = el('span', 'theme-swatch');
+    const card = el('a', 'tile');
+    card.href = createUrl(`?theme=${th.id}`);
+    card.title = t(`th_${th.id}_d`);
+    const sw = el('span', 'theme-swatch tile-swatch');
     const [bg, a, c] = th.swatch;
     sw.style.background = th.id === 'velvet'
       ? `radial-gradient(ellipse at 30% 0%, rgba(255,255,255,.18), transparent 60%), ${bg}`
       : `linear-gradient(135deg, ${bg} 0 60%, ${c} 60% 75%, ${a} 75%)`;
     sw.style.borderColor = th.id === 'velvet' ? '#d4af37' : a;
     sw.append(icon(th.token || 'jasmine', 'theme-icon c-pink'));
-    const txt = el('span', 'theme-text');
-    txt.append(el('span', 'theme-name', t(`th_${th.id}`)), el('span', 'theme-desc', t(`th_${th.id}_d`)));
-    card.append(sw, txt);
+    card.append(sw, el('span', 'tile-name', t(`th_${th.id}`)));
     return card;
   }));
-
-  $('#occasions').replaceChildren(...EVENTS.filter((e) => e.id !== 'custom').map((e) => el('span', '', `${e.emoji} ${t(`ev_${e.id}`)}`)));
 
   const mine = myWalls();
   $('#mine-sec').hidden = !mine.length;

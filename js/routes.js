@@ -10,6 +10,7 @@ export const wallUrl = (slug) => (DEMO ? abs(`wall.html?w=${enc(slug)}`) : `${lo
 export const manageUrl = (slug, key) => (DEMO
   ? abs(`manage.html?w=${enc(slug)}#k=${enc(key)}`)
   : `${location.origin}/w/${slug}/manage#k=${enc(key)}`);
+export const createUrl = (query = '') => (DEMO ? abs(`create.html${query}`) : `/create${query}`);
 export const editUrl = (slug, key) => (DEMO
   ? abs(`create.html?edit=${enc(slug)}#k=${enc(key)}`)
   : `/create?edit=${enc(slug)}#k=${enc(key)}`);
