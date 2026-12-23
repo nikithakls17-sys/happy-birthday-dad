@@ -3,7 +3,7 @@ import * as api from './api.js';
 import { injectArt, icon } from './art.js';
 import { applyTheme, tokenFor, GARDEN_KEY, colorsFor } from './themes.js';
 import { displayNames, pickLocalized, eventById } from './config.js';
-import { DEMO, wallUrl, pageSlug } from './routes.js';
+import { DEMO, wallUrl, pageSlug, adminManageUrl } from './routes.js';
 import { toast } from './site.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -23,28 +23,26 @@ const PREVIEW = !WALL;
 let wall = WALL || { slug: '_preview', settings: { event: 'birthday', people: [{ name: '…' }], theme: 'lotus', mode: 'light' }, cover: null };
 let token = 'lotus';
 
-/* ---------- private walls ----------
- * Guests see a flower for everyone but can open only their own message. The host (#k=…, the manage
- * key) and the family (#f=…, a read-only link) see everything. The server enforces this; here we
- * only pass the right secret along and show locked flowers. */
+/* ---------- who is looking ----------
+ * Guests sign in with a name and a 4-digit PIN (new user / existing user) before they write.
+ * On a private wall a guest sees a flower for everyone but can open only their own messages; the host
+ * (#k=…, the manage key) and admins see everything. Opening the admin link (#a=…) and signing in makes
+ * someone an admin. The server enforces all of this; here we only pass the right secret along. */
 const isPrivate = () => wall.settings.privacy === 'private';
 const OWN_KEY = `own:${wall.slug}`;
 function ownMap() { try { return JSON.parse(localStorage.getItem(OWN_KEY) || '{}'); } catch { return {}; } }
-function rememberOwn(id, secret) {
-  const map = ownMap();
-  map[id] = secret;
-  localStorage.setItem(OWN_KEY, JSON.stringify(map));
-  api.setAuth({ own: Object.values(map) });
-}
+const PERSON_KEY = `person:${wall.slug}`;
+/** The signed-in person on this phone: { token, name, admin } or null. */
+function myself() { try { return JSON.parse(localStorage.getItem(PERSON_KEY) || 'null'); } catch { return null; } }
+let invite = ''; // the admin link's secret, until the person signs in
 if (!PREVIEW) {
   const hash = new URLSearchParams(location.hash.slice(1));
-  const famKey = `family:${wall.slug}`;
-  if (hash.get('f')) localStorage.setItem(famKey, hash.get('f'));
-  api.setAuth({ key: hash.get('k') || '', family: hash.get('f') || localStorage.getItem(famKey) || '', own: Object.values(ownMap()) });
+  invite = hash.get('a') || hash.get('f') || '';
+  api.setAuth({ key: hash.get('k') || '', person: myself()?.token || '', own: Object.values(ownMap()) });
 }
 
 const state = {
-  access: 'guest', // host | family | guest (the server says which, with the first page of messages)
+  access: 'guest', // host | admin | guest (the server says which, with the first page of messages)
   messages: [],
   offset: 0,
   total: null,
@@ -151,6 +149,7 @@ function renderHero() {
   renderPrivacyNote();
 }
 
+/** Who can read what: small print at the very end of the page, never up top. */
 function renderPrivacyNote() {
   const note = $('#privacy-note');
   note.hidden = !isPrivate();
@@ -181,6 +180,7 @@ function refreshLanguage() {
   updateCount();
   updatePhotoUi();
   updateInviteLinks();
+  renderMe();
   // Re-draw cards so dates and labels switch language too.
   assignLotusColors(state.messages);
   $('#wall').replaceChildren(...state.messages.map(renderLotus));
@@ -447,7 +447,7 @@ $('#mv-prev').addEventListener('click', () => stepMessage(-1));
 $('#mv-next').addEventListener('click', () => stepMessage(1));
 
 function syncScrollLock() {
-  const open = !$('#form-view').hidden || !msgView.hidden || !$('#lightbox').hidden;
+  const open = !$('#form-view').hidden || !msgView.hidden || !$('#lightbox').hidden || !$('#auth-view').hidden;
   document.body.classList.toggle('no-scroll', open);
 }
 
@@ -457,8 +457,11 @@ async function loadMore() {
   $('#load-more').hidden = true;
   if (!state.messages.length) setStatus(t('loading'));
   try {
-    const { rows, total, access } = await api.fetchMessages(wall.slug, state.offset, PAGE_SIZE);
+    const first = state.offset === 0;
+    const { rows, total, access, me } = await api.fetchMessages(wall.slug, state.offset, PAGE_SIZE);
     if (access && access !== state.access) { state.access = access; renderPrivacyNote(); }
+    // The server says who this phone is signed in as (null if that sign-in is no longer valid).
+    if (first && myself()) setMyself(me ? { ...myself(), ...me } : null, { reload: false });
     state.offset += rows.length;
     if (total != null) state.total = total;
     for (const m of rows) {
@@ -548,7 +551,13 @@ lightbox.addEventListener('touchend', (e) => {
 const formView = $('#form-view');
 const form = $('#tribute-form');
 
-function openForm() {
+/** The share button: sign in first (new or existing user), then the form. */
+function wantForm() {
+  if (!PREVIEW && !myself()) { openAuth({ then: 'form' }); return; }
+  openForm();
+}
+
+function openForm({ replace = false } = {}) {
   formView.hidden = false;
   form.hidden = false;
   $('#thanks').hidden = true;
@@ -556,11 +565,11 @@ function openForm() {
   syncScrollLock();
   formView.scrollTop = 0;
   const nameInput = $('#f-name');
-  if (!nameInput.value) nameInput.value = localStorage.getItem('myName') || '';
+  if (!nameInput.value) nameInput.value = myself()?.name || localStorage.getItem('myName') || '';
   const relInput = $('#f-relation');
   if (!relInput.value) relInput.value = localStorage.getItem('myRelation') || '';
   syncChips();
-  history.pushState({ view: 'form' }, '');
+  if (replace) history.replaceState({ view: 'form' }, ''); else history.pushState({ view: 'form' }, '');
   $('#form-title').focus({ preventScroll: true });
   showPrompt(false);
 }
@@ -573,8 +582,8 @@ function hideForm() {
   // Form contents are kept, so nothing is lost if someone taps Back by mistake.
 }
 
-$('#open-form').addEventListener('click', openForm);
-$('#fab').addEventListener('click', openForm);
+$('#open-form').addEventListener('click', wantForm);
+$('#fab').addEventListener('click', wantForm);
 $('#close-form').addEventListener('click', () => history.back());
 $('#see-wall').addEventListener('click', () => {
   history.back();
@@ -587,6 +596,7 @@ window.addEventListener('popstate', (e) => {
   if (view !== 'photo') hideLightbox();
   if (view !== 'message' && view !== 'photo') hideMessage();
   if (view !== 'form') hideForm();
+  if (view !== 'auth') hideAuth();
 });
 
 document.addEventListener('keydown', (e) => {
@@ -594,7 +604,7 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') history.back();
     if (e.key === 'ArrowLeft') stepLightbox(-1);
     if (e.key === 'ArrowRight') stepLightbox(1);
-  } else if ((!formView.hidden || !msgView.hidden) && e.key === 'Escape') {
+  } else if ((!formView.hidden || !msgView.hidden || !authView.hidden) && e.key === 'Escape') {
     history.back();
   }
 });
@@ -886,7 +896,7 @@ form.addEventListener('submit', async (e) => {
     const saved = PREVIEW
       ? { id: uuid(), created_at: new Date().toISOString(), name, relation, message, photos: [], voice_path: null, mine: isPrivate() }
       : await api.createMessage(wall.slug, fd, (p) => progress(p >= 99 ? t('saving') : t('uploadProgress', { p })));
-    if (saved.token) rememberOwn(saved.id, saved.token);
+    // Reading it again goes by the name + PIN sign-in, not by this phone (phones get shared).
     delete saved.token;
 
     localStorage.setItem('myName', name);
@@ -909,12 +919,138 @@ form.addEventListener('submit', async (e) => {
     $('#thanks-title').focus({ preventScroll: true });
   } catch (err) {
     console.error(err);
+    if (err.status === 401) { setMyself(null); hideForm(); history.replaceState({ view: 'wall' }, ''); openAuth({ then: 'form' }); return; }
     formError('errSend');
   } finally {
     state.sending = false;
     btn.disabled = false;
     setText($('#submit-text'), 'send');
     progress('');
+  }
+});
+
+/* ================= sign in: new user / existing user ================= */
+
+const authView = $('#auth-view');
+const authForm = $('#auth-form');
+let authMode = 'new';   // new | old
+let authThen = null;    // 'form' to open the share form afterwards
+
+function renderMe() {
+  const me = myself();
+  const btn = $('#me-btn');
+  btn.hidden = PREVIEW;
+  btn.textContent = `👤 ${me ? me.name : t('signIn')}`;
+  const link = $('#manage-link');
+  link.hidden = PREVIEW || !me?.admin;
+  link.href = adminManageUrl(wall.slug);
+}
+
+/** Save (or forget) who is signed in on this phone, and show the wall as they may see it. */
+function setMyself(me, { reload = true } = {}) {
+  const before = JSON.stringify(myself());
+  if (me) localStorage.setItem(PERSON_KEY, JSON.stringify({ token: me.token, name: me.name, admin: Boolean(me.admin) }));
+  else localStorage.removeItem(PERSON_KEY);
+  if (!me) localStorage.removeItem(OWN_KEY); // signing out leaves nothing readable for the next person
+  api.setAuth({ person: me?.token || '', ...(me ? {} : { own: [] }) });
+  renderMe();
+  if (reload && before !== JSON.stringify(myself())) reloadWall();
+}
+
+function reloadWall() {
+  Object.assign(state, { messages: [], offset: 0, total: null, done: false });
+  Object.assign(gallery, { items: [], cursor: 0, done: false });
+  pond.replaceChildren();
+  $('#gallery').replaceChildren();
+  loadMore();
+  loadGallery();
+}
+
+function authError(key, vars) { $('#auth-error').textContent = key ? t(key, vars) : ''; }
+
+function showAuthStep(step) {
+  const me = myself();
+  $('#auth-choose').hidden = step !== 'choose';
+  authForm.hidden = step !== 'new' && step !== 'old';
+  $('#auth-me').hidden = step !== 'me';
+  $('#auth-invite').hidden = !invite || step === 'me';
+  authError(null);
+  if (step === 'new' || step === 'old') {
+    authMode = step;
+    setText($('#auth-form-title'), step === 'new' ? 'authNew' : 'authOld');
+    setText($('#auth-hint'), step === 'new' ? 'authPinHint' : 'authForgot');
+    setText($('#auth-submit'), step === 'new' ? 'authCreate' : 'signIn');
+    setText($('#auth-switch'), step === 'new' ? 'authSwitchOld' : 'authSwitchNew');
+    $('#a-pin').value = '';
+    if (!$('#a-name').value) $('#a-name').value = localStorage.getItem('myName') || '';
+    $('#a-name').focus({ preventScroll: true });
+  }
+  if (step === 'me') $('#auth-me-text').textContent = t('signedInAs', { name: me?.name || '' });
+}
+
+function openAuth({ then = null } = {}) {
+  authThen = then;
+  authView.hidden = false;
+  authView.scrollTop = 0;
+  syncScrollLock();
+  showAuthStep(myself() ? 'me' : 'choose');
+  history.pushState({ view: 'auth' }, '');
+  if (!myself()) $('#auth-title').focus({ preventScroll: true });
+}
+
+function hideAuth() {
+  if (authView.hidden) return;
+  authView.hidden = true;
+  syncScrollLock();
+}
+
+$('#me-btn').addEventListener('click', () => openAuth());
+$('#auth-close').addEventListener('click', () => {
+  // From the name + PIN step, Back goes to the two choices first.
+  if (!authForm.hidden) { showAuthStep('choose'); return; }
+  history.back();
+});
+$('#auth-new').addEventListener('click', () => showAuthStep('new'));
+$('#auth-old').addEventListener('click', () => showAuthStep('old'));
+$('#auth-switch').addEventListener('click', () => showAuthStep(authMode === 'new' ? 'old' : 'new'));
+$('#a-pin').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
+$('#auth-signout').addEventListener('click', () => {
+  setMyself(null);
+  history.back();
+  toast(t('signedOut'));
+});
+
+const AUTH_ERRORS = { taken: 'errTaken', unknown: 'errUnknownName', wrong: 'errWrongPin', locked: 'errLocked', pin: 'errPin', name: 'errName', busy: 'errLocked' };
+
+authForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = $('#a-name').value.trim();
+  const pin = $('#a-pin').value.trim();
+  if (!name) { authError('errName'); $('#a-name').focus(); return; }
+  if (!/^\d{4}$/.test(pin)) { authError('errPin'); $('#a-pin').focus(); return; }
+  const btn = $('#auth-submit');
+  btn.disabled = true;
+  authError(null);
+  try {
+    const me = await (authMode === 'new' ? api.register : api.login)(wall.slug, { name, pin, invite });
+    localStorage.setItem('myName', me.name);
+    setMyself(me);
+    if (invite && me.admin) {
+      // Open the wall afresh, without the admin link's secret in the address, as an admin.
+      sessionStorage.setItem('justAdmin', '1');
+      location.replace(location.pathname + location.search);
+      return;
+    }
+    toast(t('welcomeName', { name: me.name }));
+    if (authThen === 'form') {
+      hideAuth();
+      openForm({ replace: true });
+    } else history.back();
+  } catch (err) {
+    const code = err.code || err.message;
+    authError(AUTH_ERRORS[code] || 'errSend', { name });
+  } finally {
+    btn.disabled = false;
   }
 });
 
@@ -1012,4 +1148,16 @@ if (PREVIEW) {
   applyDesign();
   refreshLanguage();
   start();
+  // Someone opened the admin link: ask them to sign in (or join) to become an admin.
+  // Pasting the admin link while already on the wall only changes the # part: start afresh to read it.
+  window.addEventListener('hashchange', () => { if (/(^|[#&])(a|f|k)=/.test(location.hash)) location.reload(); });
+  if (sessionStorage.getItem('justAdmin')) { sessionStorage.removeItem('justAdmin'); toast(t('nowAdmin')); }
+  if (invite && myself()?.admin) {
+    invite = '';
+    history.replaceState(history.state, '', location.pathname + location.search);
+  } else if (invite) {
+    // Already signed in as a guest: sign in once more (with the PIN) to take up the admin power.
+    if (myself()) setMyself(null, { reload: false });
+    openAuth();
+  }
 }

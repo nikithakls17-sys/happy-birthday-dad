@@ -20,7 +20,7 @@
     <a class="pill-btn site-home" href="index.html"><span aria-hidden="true">🪔</span> Shubh Sandesh</a>
   </div>
   <main class="manage">
-    <p class="home-kicker">Manage your wall</p>
+    <p id="kicker" class="home-kicker">Manage your wall</p>
     <h1 id="title" class="site-title" dir="auto">Loading…</h1>
     <p id="stats" class="stats"></p>
     <p id="error" class="form-error boxed" role="alert"></p>
@@ -43,18 +43,23 @@
           </button>
           <button type="button" class="priv-btn" data-privacy="private" role="radio">
             <span class="priv-icon" aria-hidden="true">🔒</span>
-            <span><span class="priv-name">Only the family</span><span class="priv-desc">Guests see the flowers and only their own message. The family link below shows everything.</span></span>
+            <span><span class="priv-name">Only the family</span><span class="priv-desc">Guests see the flowers and only their own message. Admins read everything.</span></span>
           </button>
         </div>
-        <div id="family-box" hidden>
-          <p class="field-label" style="margin-top:1rem">👪 Link for the family (read every message)</p>
-          <p class="hint">Send this only to the people being celebrated. Anyone with it can read every message, but cannot delete anything.</p>
-          <p id="family-url" class="link-box"></p>
-          <div class="row">
-            <button id="copy-family" type="button" class="btn btn-ghost">📋 Copy link</button>
-            <a id="share-family" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener">💬 Send on WhatsApp</a>
-          </div>
+      </div>
+      <div class="step">
+        <p class="field-label">👑 Admin link for the person being celebrated</p>
+        <p class="hint">Whoever opens this link and signs in (name + PIN) becomes an admin: they can read every message, see everyone's name and PIN, delete messages and make others admins. Send it only to them.</p>
+        <p id="admin-url" class="link-box"></p>
+        <div class="row">
+          <button id="copy-admin" type="button" class="btn btn-ghost">📋 Copy link</button>
+          <a id="share-admin" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener">💬 Send on WhatsApp</a>
         </div>
+      </div>
+      <div class="step">
+        <p class="field-label">🙋 People who signed in <span id="people-count" class="hint"></span></p>
+        <p class="hint">Everyone picks a name and a 4-digit PIN. If someone forgets their PIN, you can tell them from here. Tap “Make admin” to give someone the same powers as you.</p>
+        <div id="people" class="people"></div>
       </div>
       <div class="bar">
         <a id="open-wall" class="btn btn-primary" href="#">🪔 Open the wall</a>
@@ -68,7 +73,7 @@
       <h2 class="preview-title" style="margin-top:1.5rem">Messages</h2>
       <div id="list"></div>
 
-      <div class="danger-zone">
+      <div id="danger-zone" class="danger-zone">
         <p class="field-label">Delete this whole wall</p>
         <p class="hint">Removes every message, photo and voice note for good. Download the ZIP first if you want to keep them.</p>
         <button id="delete-wall" type="button" class="btn btn-danger">🗑️ Delete wall</button>

@@ -4,7 +4,7 @@ import { EVENTS, THEMES, PALETTES, FLOWERS, LANGS, eventById } from './config.js
 import { injectArt, icon } from './art.js';
 import { velvetVars } from './themes.js';
 import * as api from './api.js';
-import { wallUrl, manageUrl, familyUrl } from './routes.js';
+import { wallUrl, manageUrl, adminUrl } from './routes.js';
 import { rememberWall, copyText, toast } from './site.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -295,10 +295,10 @@ $('#create-form').addEventListener('submit', async (e) => {
       ? await api.updateWall(EDIT, KEY, fd, (p) => { $('#create-progress').textContent = `${p}%`; })
       : await api.createWall(fd, (p) => { $('#create-progress').textContent = `${p}%`; });
     const key = wall.key || KEY;
-    let familyKey = wall.familyKey;
-    if (!familyKey && out.privacy === 'private') { try { familyKey = (await api.manageData(wall.slug, key)).familyKey; } catch { /* shown on the manage page */ } }
+    let familyKey = wall.adminKey;
+    if (!familyKey) { try { familyKey = (await api.manageData(wall.slug, key)).adminKey; } catch { /* shown on the manage page */ } }
     rememberWall({ slug: wall.slug, key, title: out.title || out.people.map((p) => p.name).join(' & '), event: out.event });
-    showDone(wall.slug, key, out.privacy === 'private' ? familyKey : null);
+    showDone(wall.slug, key, familyKey);
   } catch (err) {
     console.error(err);
     showError('errCreate');
@@ -326,7 +326,7 @@ function showDone(slug, key, familyKey) {
   $('#copy-manage').onclick = async () => { await copyText(manage); toast(t('copied')); };
   $('#family-box').hidden = !familyKey;
   if (familyKey) {
-    const fam = familyUrl(slug, familyKey);
+    const fam = adminUrl(slug, familyKey);
     $('#family-url').textContent = fam;
     $('#share-family').href = `https://wa.me/?text=${encodeURIComponent(fam)}`;
     $('#copy-family').onclick = async () => { await copyText(fam); toast(t('copied')); };

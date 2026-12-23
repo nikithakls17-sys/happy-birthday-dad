@@ -2,8 +2,9 @@
 import { t, initI18n, applyI18n, fillLangSelect } from './i18n.js';
 import { EVENTS, THEMES } from './config.js';
 import { injectArt, icon } from './art.js';
-import { myWalls } from './site.js';
-import { wallUrl, manageUrl, createUrl } from './routes.js';
+import { myWalls, rememberWall } from './site.js';
+import { DEMO, wallUrl, manageUrl, createUrl } from './routes.js';
+import { seedSample } from './api.js';
 
 const $ = (sel) => document.querySelector(sel);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -48,6 +49,17 @@ function render() {
     row.append(open, manage);
     return row;
   }));
+}
+
+// Demo only: a ready-made wall with made-up guests to try sign-in, private messages and admins.
+if (DEMO && seedSample) {
+  $('#sample-box').hidden = false;
+  $('#sample-btn').addEventListener('click', async (e) => {
+    e.currentTarget.disabled = true;
+    const made = await seedSample();
+    rememberWall({ slug: made.slug, key: made.key, title: 'Sample · Ravi Sharma 60', event: 'birthday' });
+    location.href = manageUrl(made.slug, made.key);
+  });
 }
 
 injectArt();

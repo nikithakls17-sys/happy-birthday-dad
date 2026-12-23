@@ -2,15 +2,15 @@
 // except the host's own secret key on the manage page.
 
 /**
- * Who is looking at a wall: the host's manage key, the family's read-only key, and the
- * secrets of messages this guest sent (so they can read their own on a private wall).
+ * Who is looking at a wall: the host's manage key, the signed-in person's secret (name + PIN), and
+ * the secrets of messages sent from this phone before sign-in existed.
  */
-let auth = { key: '', family: '', own: [] };
+let auth = { key: '', person: '', own: [] };
 export function setAuth(next) { auth = { ...auth, ...next }; }
 function authHeaders() {
   const h = {};
   if (auth.key) h['X-Wall-Key'] = auth.key;
-  if (auth.family) h['X-Family-Key'] = auth.family;
+  if (auth.person) h['X-Person'] = auth.person;
   if (auth.own?.length) h['X-Own'] = auth.own.join(',');
   return h;
 }
@@ -79,10 +79,22 @@ export function send(method, url, formData, { onProgress, headers = {} } = {}) {
 }
 
 /** Send the whole message (text + photos + voice) in one go. */
-export const createMessage = (slug, formData, onProgress) => send('POST', `${w(slug)}/messages`, formData, { onProgress });
+export const createMessage = (slug, formData, onProgress) => send('POST', `${w(slug)}/messages`, formData, { onProgress, headers: authHeaders() });
 
-/* ---------- host only (secret key) ---------- */
-const keyed = (key) => ({ 'X-Wall-Key': key });
+async function postJson(url, body, method = 'POST', headers = {}) {
+  const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(data.error || `Failed: ${r.status}`), { status: r.status, code: data.error });
+  return data;
+}
+/** New user: { name, pin, invite? } → { token, name, admin }. */
+export const register = (slug, body) => postJson(`${w(slug)}/people`, body);
+/** Existing user: { name, pin, invite? } → { token, name, admin }. */
+export const login = (slug, body) => postJson(`${w(slug)}/login`, body);
+
+/* ---------- host (secret key) and admins (signed in) ---------- */
+const keyed = (key) => ({ ...authHeaders(), ...(key ? { 'X-Wall-Key': key } : {}) });
+export const setAdmin = (slug, key, id, admin) => postJson(`${w(slug)}/people/${encodeURIComponent(id)}`, { admin }, 'PUT', keyed(key));
 export const manageData = (slug, key) => getJson(`${w(slug)}/manage`, { headers: keyed(key) });
 export async function deleteMessage(slug, key, id) {
   const r = await fetch(`${w(slug)}/messages/${encodeURIComponent(id)}`, { method: 'DELETE', headers: keyed(key) });
@@ -94,4 +106,4 @@ export async function deleteWall(slug, key) {
 }
 export const createWall = (fd, onProgress) => send('POST', '/api/walls', fd, { onProgress });
 export const updateWall = (slug, key, fd, onProgress) => send('PUT', w(slug), fd, { onProgress, headers: keyed(key) });
-export const exportUrl = (slug, key) => `${w(slug)}/export.zip?k=${encodeURIComponent(key)}`;
+export const exportUrl = (slug, key) => `${w(slug)}/export.zip?${key ? `k=${encodeURIComponent(key)}` : `p=${encodeURIComponent(auth.person)}`}`;

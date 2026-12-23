@@ -528,11 +528,8 @@ legend {
 }
 
 /* ===== Private walls ===== */
-.privacy-note {
-  max-width: 34rem; margin: .2rem auto .8rem; padding: .5rem .9rem; border-radius: 14px; text-align: center;
-  font-size: .98rem; font-weight: 600; line-height: 1.4; color: var(--ink);
-  background: color-mix(in srgb, var(--surface) 85%, var(--accent)); border: 2px dashed var(--accent);
-}
+/* Small print at the very end of the page (e.g. who can read messages on a private wall). */
+.fine-print, .footer .fine-print { max-width: 30rem; margin: 1.2rem auto 0; font-size: .8rem; line-height: 1.45; color: var(--ink-soft); opacity: .85; }
 .lotus.locked .lotus-head svg { filter: saturate(.55) opacity(.7); }
 .lotus.locked .lotus-label { opacity: .8; }
 .lotus.mine .lotus-label { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); }
@@ -540,3 +537,27 @@ legend {
   display: block; margin-top: .1rem; font-size: .7rem; font-weight: 800; letter-spacing: .02em;
   color: var(--primary); text-transform: uppercase;
 }
+
+/* ===== Sign in: name + 4-digit PIN ===== */
+.me-btn { font-weight: 700; max-width: 11rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; }
+.auth-invite {
+  margin: 0 0 1rem; padding: .8rem 1rem; border-radius: 16px; font-weight: 700; line-height: 1.4;
+  background: color-mix(in srgb, var(--surface) 80%, var(--accent)); border: 2px solid var(--accent); color: var(--ink);
+}
+.auth-choose { display: grid; gap: .9rem; }
+.auth-btn {
+  display: flex; align-items: center; gap: 1rem; width: 100%; text-align: start; cursor: pointer;
+  padding: 1.1rem 1.2rem; border-radius: 22px; border: 3px solid var(--line); background: var(--surface); color: var(--ink);
+  font: inherit; box-shadow: 0 4px 0 var(--line);
+}
+.auth-btn:hover, .auth-btn:focus-visible { border-color: var(--primary); }
+.auth-icon { font-size: 2.2rem; line-height: 1; }
+.auth-name { display: block; font-size: 1.3rem; font-weight: 800; color: var(--heading); }
+.auth-desc { display: block; font-size: 1rem; color: var(--ink-soft); }
+.auth-form-title { margin: 0 0 .3rem; font-size: 1.3rem; color: var(--heading); }
+.pin-input { font-size: 1.8rem; letter-spacing: .6em; text-align: center; max-width: 12rem; font-variant-numeric: tabular-nums; }
+.link-btn {
+  display: block; margin: .9rem auto 0; padding: .3rem; border: 0; background: none; cursor: pointer;
+  font: inherit; font-weight: 700; color: var(--primary); text-decoration: underline;
+}
+.auth-me-text { font-size: 1.2rem; font-weight: 700; margin: 0 0 1rem; }

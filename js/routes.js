@@ -10,8 +10,10 @@ export const wallUrl = (slug) => (DEMO ? abs(`wall.html?w=${enc(slug)}`) : `${lo
 export const manageUrl = (slug, key) => (DEMO
   ? abs(`manage.html?w=${enc(slug)}#k=${enc(key)}`)
   : `${location.origin}/w/${slug}/manage#k=${enc(key)}`);
-/** The family's read-only link for a private wall: it shows every message. */
-export const familyUrl = (slug, familyKey) => `${wallUrl(slug)}#f=${enc(familyKey)}`;
+/** The admin invite link: whoever opens it sets a name + PIN and becomes an admin of the wall. */
+export const adminUrl = (slug, adminKey) => `${wallUrl(slug)}#a=${enc(adminKey)}`;
+/** The manage page for a signed-in admin (no secret key in the address). */
+export const adminManageUrl = (slug) => (DEMO ? abs(`manage.html?w=${enc(slug)}`) : `${location.origin}/w/${slug}/manage`);
 export const createUrl = (query = '') => (DEMO ? abs(`create.html${query}`) : `/create${query}`);
 export const editUrl = (slug, key) => (DEMO
   ? abs(`create.html?edit=${enc(slug)}#k=${enc(key)}`)

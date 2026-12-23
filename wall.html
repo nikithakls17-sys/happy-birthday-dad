@@ -61,6 +61,8 @@
     <div class="topbar-group">
       <select id="lang-select" class="lang-select" data-i18n-aria="langLabel"></select>
       <button id="mode-btn" class="pill-btn mode-btn" type="button" data-i18n-aria="modeToggle">🌙</button>
+      <button id="me-btn" class="pill-btn me-btn" type="button" hidden></button>
+      <a id="manage-link" class="pill-btn me-btn" href="#" hidden><span aria-hidden="true">⚙️</span> <span data-i18n="manageLink">Manage</span></a>
     </div>
     <div class="size-ctl" role="group" aria-labelledby="size-label">
       <span id="size-label" class="size-label" data-i18n="textSize">Text size</span>
@@ -112,7 +114,6 @@
         <section class="scroll-sec" aria-labelledby="pond-title">
           <h3 id="pond-title" class="scroll-heading"><span aria-hidden="true">❁</span> <span id="garden-title"></span> <span aria-hidden="true">❁</span></h3>
           <p class="scroll-hint" data-i18n="gardenHint"></p>
-          <p id="privacy-note" class="privacy-note" hidden></p>
           <div id="wall" class="pond"></div>
           <p id="wall-status" class="wall-status" role="status" aria-live="polite"></p>
           <div class="wall-more">
@@ -134,6 +135,7 @@
       <span aria-hidden="true">💬</span> <span data-i18n="inviteWhatsApp">Invite family on WhatsApp</span>
     </a>
     <a class="footer-make" href="index.html" data-i18n="makeYourOwn"></a>
+    <p id="privacy-note" class="fine-print" hidden></p>
   </footer>
 
   <!-- Floating "share" button once the big one scrolls away -->
@@ -232,6 +234,47 @@
         <a class="btn btn-whatsapp btn-block js-invite" href="#" target="_blank" rel="noopener">
           <span aria-hidden="true">💬</span> <span data-i18n="inviteWhatsApp">Invite family on WhatsApp</span>
         </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Sign in: new user or existing user (name + 4-digit PIN) ============ -->
+  <section id="auth-view" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="sheet-bar">
+      <button id="auth-close" class="btn-back" type="button">
+        <span aria-hidden="true">←</span> <span data-i18n="back">Back</span>
+      </button>
+      <h2 id="auth-title" class="sheet-title" tabindex="-1" data-i18n="authTitle">Who are you?</h2>
+    </div>
+    <div class="sheet-body">
+      <p id="auth-invite" class="auth-invite" hidden data-i18n="authInvite"></p>
+
+      <div id="auth-choose" class="auth-choose">
+        <button id="auth-new" class="auth-btn" type="button">
+          <span class="auth-icon" aria-hidden="true">🙋</span>
+          <span><span class="auth-name" data-i18n="authNew">I'm new here</span><span class="auth-desc" data-i18n="authNewD"></span></span>
+        </button>
+        <button id="auth-old" class="auth-btn" type="button">
+          <span class="auth-icon" aria-hidden="true">🔑</span>
+          <span><span class="auth-name" data-i18n="authOld">I've been here before</span><span class="auth-desc" data-i18n="authOldD"></span></span>
+        </button>
+      </div>
+
+      <form id="auth-form" class="step" hidden novalidate>
+        <h3 id="auth-form-title" class="auth-form-title"></h3>
+        <label class="field-label" for="a-name" data-i18n="nameLabel">Your name</label>
+        <input id="a-name" class="input" type="text" autocomplete="name" maxlength="60" dir="auto" required>
+        <label class="field-label" for="a-pin" data-i18n="authPin">4-digit PIN</label>
+        <input id="a-pin" class="input pin-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" required>
+        <p id="auth-hint" class="hint"></p>
+        <p id="auth-error" class="form-error" role="alert"></p>
+        <button id="auth-submit" class="btn btn-primary btn-xl btn-block" type="submit"></button>
+        <button id="auth-switch" class="link-btn" type="button"></button>
+      </form>
+
+      <div id="auth-me" class="step" hidden>
+        <p id="auth-me-text" class="auth-me-text"></p>
+        <button id="auth-signout" class="btn btn-secondary btn-block" type="button" data-i18n="signOut">Sign out</button>
       </div>
     </div>
   </section>

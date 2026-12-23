@@ -1,8 +1,9 @@
-// The host's page: /w/<slug>/manage#k=<secret key>
+// The host's page: /w/<slug>/manage#k=<secret key>. Admins (signed in on the wall with name + PIN)
+// open /w/<slug>/manage with no key: their sign-in on this phone is enough.
 import * as api from './api.js';
 import { displayNames, pickLocalized } from './config.js';
 import { rememberWall, forgetWall, copyText, toast } from './site.js';
-import { DEMO, wallUrl, editUrl, home, pageSlug, familyUrl } from './routes.js';
+import { wallUrl, editUrl, home, pageSlug, adminUrl } from './routes.js';
 
 const $ = (sel) => document.querySelector(sel);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -11,6 +12,9 @@ const fmtDate = (d) => new Intl.DateTimeFormat('en-IN', { day: 'numeric', month:
 
 const slug = pageSlug();
 const key = new URLSearchParams(location.hash.slice(1)).get('k') || '';
+let person = null;
+try { person = JSON.parse(localStorage.getItem(`person:${slug}`) || 'null'); } catch { /* none */ }
+api.setAuth({ person: person?.token || '' });
 
 function fail(text) {
   $('#title').textContent = 'Could not open';
@@ -24,21 +28,28 @@ async function load() {
     data = await api.manageData(slug, key);
   } catch (err) {
     fail(err.status === 403 || err.status === 404
-      ? 'This manage link is not right. Please open the full link you saved when you made the wall.'
+      ? (key ? 'This manage link is not right. Please open the full link you saved when you made the wall.' : 'You are not an admin of this wall. Ask the host to make you one.')
       : 'Could not load. Please check your internet and refresh.');
     return;
   }
-  const { wall, messages, stats, familyKey } = data;
-  renderPrivacy(wall, familyKey);
+  const { wall, messages, stats, adminKey, people, role, me } = data;
+  const isHost = role === 'host';
+  renderPrivacy(wall);
+  renderAdminLink(adminKey);
+  renderPeople(people, me, isHost);
   const title = pickLocalized(wall.settings.title, wall.settings.lang) || displayNames(wall.settings);
-  rememberWall({ slug, key, title, event: wall.settings.event });
+  if (isHost && key) rememberWall({ slug, key, title, event: wall.settings.event });
+  $('#kicker').textContent = isHost ? 'Manage your wall' : `👑 You are an admin${person?.name ? ` · ${person.name}` : ''}`;
+  // The design, words and deleting the whole wall stay with the person who made it.
+  $('#edit').hidden = !isHost || !key;
+  $('#danger-zone').hidden = !isHost || !key;
   document.title = `Manage · ${title}`;
   $('#title').textContent = title;
   $('#stats').textContent = `${stats.messages} messages · ${stats.photos} photos · ${stats.voices} voice notes · ${fmtBytes(stats.bytes)}`;
   const url = wallUrl(slug);
   $('#wall-url').textContent = url;
   // The host opens the wall with their key, so they see every message even when it's private.
-  $('#open-wall').href = `${url}#k=${encodeURIComponent(key)}`;
+  $('#open-wall').href = key ? `${url}#k=${encodeURIComponent(key)}` : url;
   $('#share-wa').href = `https://wa.me/?text=${encodeURIComponent(url)}`;
   $('#copy-link').onclick = async () => { await copyText(url); toast('Copied!'); };
   $('#edit').href = editUrl(slug, key);
@@ -79,7 +90,7 @@ async function load() {
   }));
 }
 
-function renderPrivacy(wall, familyKey) {
+function renderPrivacy(wall) {
   const privacy = wall.settings.privacy || 'public';
   document.querySelectorAll('[data-privacy]').forEach((b) => {
     b.setAttribute('aria-checked', String(b.dataset.privacy === privacy));
@@ -94,13 +105,45 @@ function renderPrivacy(wall, familyKey) {
       } catch { toast('Could not change it. Please try again.'); }
     };
   });
-  $('#family-box').hidden = privacy !== 'private' || !familyKey;
-  if (familyKey) {
-    const fam = familyUrl(slug, familyKey);
-    $('#family-url').textContent = fam;
-    $('#share-family').href = `https://wa.me/?text=${encodeURIComponent(fam)}`;
-    $('#copy-family').onclick = async () => { await copyText(fam); toast('Copied!'); };
-  }
+}
+
+function renderAdminLink(adminKey) {
+  const link = adminUrl(slug, adminKey);
+  $('#admin-url').textContent = link;
+  $('#share-admin').href = `https://wa.me/?text=${encodeURIComponent(link)}`;
+  $('#copy-admin').onclick = async () => { await copyText(link); toast('Copied!'); };
+}
+
+/** Everyone who signed in: name, PIN, how many messages, and the admin switch. */
+function renderPeople(people, me, isHost) {
+  $('#people-count').textContent = people.length ? `(${people.length})` : '';
+  const box = $('#people');
+  if (!people.length) { box.replaceChildren(el('p', 'hint', 'Nobody has signed in yet.')); return; }
+  box.replaceChildren(...people.map((p) => {
+    const row = el('div', `person-row${p.admin ? ' is-admin' : ''}`);
+    const who = el('div', 'person-who');
+    who.append(el('span', 'who', `${p.admin ? '👑 ' : ''}${p.name}`));
+    if (p.id === me) who.append(el('span', 'person-you', ' (you)'));
+    who.append(el('div', 'meta', `${p.messages} message(s) · joined ${fmtDate(p.created_at)}`));
+    const pin = el('span', 'person-pin', p.pin);
+    pin.title = 'PIN';
+    row.append(who, pin);
+    if (p.id !== me || isHost) {
+      const b = el('button', p.admin ? 'btn btn-ghost' : 'btn btn-secondary', p.admin ? 'Remove admin' : '👑 Make admin');
+      b.type = 'button';
+      b.addEventListener('click', async () => {
+        if (!p.admin && !confirm(`Make ${p.name} an admin? They will be able to read every message, see everyone's PIN, delete messages and make others admins.`)) return;
+        b.disabled = true;
+        try {
+          await api.setAdmin(slug, key, p.id, !p.admin);
+          toast(p.admin ? `${p.name} is no longer an admin` : `${p.name} is now an admin 👑`);
+          load();
+        } catch { toast('Could not change it. Please try again.'); b.disabled = false; }
+      });
+      row.append(b);
+    } else row.append(el('span'));
+    return row;
+  }));
 }
 
 $('#delete-wall').addEventListener('click', async () => {
@@ -113,5 +156,5 @@ $('#delete-wall').addEventListener('click', async () => {
   } catch { toast('Delete failed'); }
 });
 
-if (!key) fail('This link is missing its secret part. Please open the full manage link you saved.');
+if (!key && !person) fail('Please open the full manage link you saved. If you are an admin, sign in on the wall first, then tap “Manage”.');
 else load();

@@ -169,3 +169,23 @@ select.input { appearance: auto; }
 .priv-icon { font-size: 1.6rem; line-height: 1; }
 .priv-name { display: block; font-weight: 700; color: var(--heading); }
 .priv-desc { display: block; font-size: .92rem; color: var(--ink-soft); line-height: 1.35; }
+
+/* Manage page: people who signed in */
+.people { display: grid; gap: .5rem; }
+.person-row {
+  display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: .7rem;
+  padding: .6rem .8rem; border: 2px solid var(--line); border-radius: 14px; background: var(--surface);
+}
+.person-row.is-admin { border-color: var(--accent); }
+.person-row .btn { padding: .4rem .8rem; min-height: 0; font-size: .95rem; }
+.person-pin {
+  font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.15rem; font-weight: 700; letter-spacing: .15em;
+  padding: .15rem .5rem; border-radius: 8px; background: var(--soft); color: var(--soft-ink);
+}
+.person-you { color: var(--ink-soft); font-weight: 600; }
+@media (max-width: 480px) {
+  .person-row { grid-template-columns: 1fr auto; }
+  .person-row .btn { grid-column: 1 / -1; }
+}
+.sample-box { margin: 1rem auto 0; max-width: 26rem; }
+.sample-box .hint { font-size: .9rem; margin-top: .4rem; }

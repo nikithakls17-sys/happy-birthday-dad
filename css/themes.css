@@ -161,8 +161,8 @@ html[data-theme="rajwada"][data-mode="dark"] {
    =================================================================== */
 html[data-theme="mughal"] {
   --jaali: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23b8902a' stroke-opacity='.22' stroke-width='1.4'%3E%3Cpath d='M24 4l6 14 14 6-14 6-6 14-6-14-14-6 14-6z'/%3E%3Crect x='14' y='14' width='20' height='20' transform='rotate(45 24 24)'/%3E%3C/g%3E%3C/svg%3E");
-  --bg: #f6f2e7;
-  --bg-art: var(--jaali), radial-gradient(circle at 50% 0%, #fffdf5 0, transparent 60%);
+  --bg: #e9dfc6;
+  --bg-art: var(--jaali), radial-gradient(circle at 50% 0%, #f6efdc 0, transparent 60%);
   --surface: #fffdf7; --ink: #1d2420; --ink-soft: #4f5a52;
   --primary: #0e5a4a; --primary-hover: #12705c; --primary-dark: #093f34; --on-primary: #fff;
   --secondary: #7a1f3d; --secondary-hover: #8f2648; --secondary-dark: #561529; --on-secondary: #fff;
@@ -170,7 +170,7 @@ html[data-theme="mughal"] {
   --accent: #c9a227; --on-accent: #1d2420; --heading: #0b4a3d; --kicker: #8a5a00;
   --line: #e3d8bd; --field-border: #b8a983; --soft: #e6f1ec; --soft-ink: #0b4a3d;
   --bar-bg: rgba(246, 242, 231, .97); --bar-line: #e3cf8f;
-  --paper-bg: #fbf8ef; --rule: #b8902a;
+  --paper-bg: #fffdf8; --rule: #b8902a;
   --garden-bg: linear-gradient(90deg, transparent calc(50% - 6px), #9fd0d6 calc(50% - 6px), #9fd0d6 calc(50% + 6px), transparent calc(50% + 6px)), linear-gradient(180deg, #e2ecd8, #cfe0c2);
   --garden-border: #b8902a; --label-bg: #fffdf7; --label-border: #b8902a;
   --frame-a: linear-gradient(135deg, #d8b54a, #9a7a14); --frame-b: linear-gradient(135deg, #12705c, #093f34); --frame-c: linear-gradient(135deg, #8f2648, #561529);
@@ -195,11 +195,16 @@ html[data-theme="mughal"] .toran {
 .hero-moon { position: absolute; top: .3rem; right: 22%; width: 54px; height: 44px; display: none; }
 @media (min-width: 720px) { .hero-moon { right: 18%; top: 1rem; width: 80px; height: 64px; } }
 html[data-mode="dark"] .hero-moon { display: block; }
-html[data-theme="mughal"] .scroll-paper { background-image: var(--jaali); }
+/* The jaali pattern is for the page only; the scroll is plain marble with a gold frame, so it stands out. */
+html[data-theme="mughal"] .scroll-paper {
+  background: var(--paper-bg);
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 0 5px var(--paper-bg), 0 0 0 7px var(--primary), 0 12px 28px rgba(0, 0, 0, .22);
+}
 
 html[data-theme="mughal"][data-mode="dark"] {
   --jaali: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23d8b54a' stroke-opacity='.16' stroke-width='1.4'%3E%3Cpath d='M24 4l6 14 14 6-14 6-6 14-6-14-14-6 14-6z'/%3E%3Crect x='14' y='14' width='20' height='20' transform='rotate(45 24 24)'/%3E%3C/g%3E%3C/svg%3E");
-  --bg: #0a201c;
+  --bg: #061512;
   --bg-art: var(--jaali), radial-gradient(circle at 80% 0%, rgba(216, 181, 74, .2) 0, transparent 35%);
   --surface: #12302a; --ink: #f2ecdc; --ink-soft: #c6c0aa;
   --primary: #d8b54a; --primary-hover: #e6c45c; --primary-dark: #8a6f1a; --on-primary: #0a201c;
@@ -208,7 +213,7 @@ html[data-theme="mughal"][data-mode="dark"] {
   --heading: #e8c766; --kicker: #f0a3b6; --line: #24493f; --field-bg: #0d2521; --field-border: #4d7a6c;
   --soft: #163a33; --soft-ink: #e8c766; --bar-bg: rgba(10, 32, 28, .97); --bar-line: #24493f;
   --danger: #ff6b81; --danger-soft: #3a1520;
-  --paper-bg: #0f2924; --rule: #c9a227;
+  --paper-bg: #183f37; --rule: #c9a227;
   --garden-bg: linear-gradient(90deg, transparent calc(50% - 6px), #1f5560 calc(50% - 6px), #1f5560 calc(50% + 6px), transparent calc(50% + 6px)), linear-gradient(180deg, #14352d, #0d2621);
   --label-bg: #12302a; --d2: #061612;
   color-scheme: dark;

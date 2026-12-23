@@ -6,5 +6,8 @@ import { DEMO } from './routes.js';
 
 export const {
   setAuth, ping, publicUrl, fetchWall, fetchMessages, fetchPhotos, fetchMessage, createMessage,
-  manageData, deleteMessage, deleteWall, createWall, updateWall, exportUrl,
+  manageData, deleteMessage, deleteWall, createWall, updateWall, exportUrl, register, login, setAdmin,
 } = DEMO ? demo : server;
+
+/** Demo only: a wall full of made-up people and messages, for trying things out. */
+export const seedSample = DEMO ? demo.seedSample : null;
