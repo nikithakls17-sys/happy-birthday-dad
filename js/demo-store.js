@@ -78,6 +78,23 @@ const clean = (v, max) => {
   return s ? s.slice(0, max) : null;
 };
 
+/* ---------- private walls (same rules as the server) ---------- */
+
+let auth = { key: '', family: '', own: [] };
+export function setAuth(next) { auth = { ...auth, ...next }; }
+const isPrivate = (w) => w.settings?.privacy === 'private';
+function accessOf(w) {
+  if (auth.key && auth.key === w.key) return 'host';
+  if (auth.family && auth.family === w.familyKey) return 'family';
+  return 'guest';
+}
+const lockedMessage = (m) => ({ id: m.id, created_at: m.created_at, name: m.name, relation: m.relation, message: null, photos: [], voice_path: null, locked: true });
+async function shapeFor(w, m) {
+  if (!isPrivate(w) || accessOf(w) !== 'guest') return shapeMessage(m);
+  if (m.ownerToken && auth.own?.includes(m.ownerToken)) return { ...(await shapeMessage(m)), mine: true };
+  return lockedMessage(m);
+}
+
 /* ---------- same functions as api.js ---------- */
 
 export const ping = async () => true;
@@ -88,13 +105,16 @@ export async function fetchWall(slug) {
 }
 
 export async function fetchMessages(slug, offset, limit) {
+  const w = await wallOr404(slug);
   const all = await messagesOf(slug);
   const rows = [];
-  for (const m of all.slice(offset, offset + limit)) rows.push(await shapeMessage(m));
-  return { rows, total: all.length };
+  for (const m of all.slice(offset, offset + limit)) rows.push(await shapeFor(w, m));
+  return { rows, total: all.length, access: accessOf(w) };
 }
 
 export async function fetchPhotos(slug, cursor, limit) {
+  const w = await wallOr404(slug);
+  if (isPrivate(w) && accessOf(w) === 'guest') return { items: [], nextCursor: null };
   const items = [];
   for (const m of await messagesOf(slug)) {
     m.photos.forEach((p, index) => items.push({ m, p, index }));
@@ -109,11 +129,13 @@ export async function fetchPhotos(slug, cursor, limit) {
 
 export async function fetchMessage(id) {
   const m = await get('messages', id);
-  return m ? shapeMessage(m) : null;
+  if (!m) return null;
+  const shaped = await shapeFor(await wallOr404(m.slug), m);
+  if (shaped.locked) throw fail(403, 'This message is private.');
+  return shaped;
 }
 
 export async function createMessage(slug, fd, onProgress) {
-  await wallOr404(slug);
   const name = clean(fd.get('name'), 80);
   const message = clean(fd.get('message'), 5000);
   const photos = fd.getAll('photo');
@@ -124,8 +146,10 @@ export async function createMessage(slug, fd, onProgress) {
   let meta = [];
   try { meta = JSON.parse(fd.get('photoMeta') || '[]'); } catch { /* ignore */ }
   onProgress?.(50);
+  const w = await wallOr404(slug);
+  const token = randomText(22, 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789');
   const m = {
-    id: crypto.randomUUID(), slug, created_at: new Date().toISOString(),
+    id: crypto.randomUUID(), slug, created_at: new Date().toISOString(), ownerToken: token,
     name, relation: clean(fd.get('relation'), 80), message, photos: [], voice: null, bytes: 0,
   };
   for (let i = 0; i < photos.length; i += 1) {
@@ -137,7 +161,7 @@ export async function createMessage(slug, fd, onProgress) {
   if (voice && voice.size) { m.voice = await addBlob(voice); m.bytes += voice.size; }
   await put('messages', m);
   onProgress?.(100);
-  return shapeMessage(m);
+  return { ...(await shapeMessage(m)), token, ...(isPrivate(w) ? { mine: true } : {}) };
 }
 
 /* ---------- host only ---------- */
@@ -150,10 +174,11 @@ export async function createWall(fd, onProgress) {
   const slug = `${slugBase(settings)}-${randomText(5, 'abcdefghjkmnpqrstuvwxyz23456789')}`;
   const key = randomText(24, 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789');
   const cover = fd.get('cover');
-  const w = { slug, key, settings, created_at: new Date().toISOString(), coverId: cover && cover.size ? await addBlob(cover) : null };
+  const familyKey = randomText(24, 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789');
+  const w = { slug, key, familyKey, settings, created_at: new Date().toISOString(), coverId: cover && cover.size ? await addBlob(cover) : null };
   await put('walls', w);
   onProgress?.(100);
-  return { ...(await publicWall(w)), key };
+  return { ...(await publicWall(w)), key, familyKey };
 }
 
 export async function updateWall(slug, key, fd, onProgress) {
@@ -176,6 +201,7 @@ export async function manageData(slug, key) {
   for (const m of list) messages.push(await shapeMessage(m));
   return {
     wall: await publicWall(w),
+    familyKey: w.familyKey,
     messages,
     stats: {
       messages: list.length,

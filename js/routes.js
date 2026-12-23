@@ -10,6 +10,8 @@ export const wallUrl = (slug) => (DEMO ? abs(`wall.html?w=${enc(slug)}`) : `${lo
 export const manageUrl = (slug, key) => (DEMO
   ? abs(`manage.html?w=${enc(slug)}#k=${enc(key)}`)
   : `${location.origin}/w/${slug}/manage#k=${enc(key)}`);
+/** The family's read-only link for a private wall: it shows every message. */
+export const familyUrl = (slug, familyKey) => `${wallUrl(slug)}#f=${enc(familyKey)}`;
 export const createUrl = (query = '') => (DEMO ? abs(`create.html${query}`) : `/create${query}`);
 export const editUrl = (slug, key) => (DEMO
   ? abs(`create.html?edit=${enc(slug)}#k=${enc(key)}`)

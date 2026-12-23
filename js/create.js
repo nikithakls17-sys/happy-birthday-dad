@@ -4,7 +4,7 @@ import { EVENTS, THEMES, PALETTES, FLOWERS, LANGS, eventById } from './config.js
 import { injectArt, icon } from './art.js';
 import { velvetVars } from './themes.js';
 import * as api from './api.js';
-import { wallUrl, manageUrl } from './routes.js';
+import { wallUrl, manageUrl, familyUrl } from './routes.js';
 import { rememberWall, copyText, toast } from './site.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -17,7 +17,7 @@ const KEY = new URLSearchParams(location.hash.slice(1)).get('k') || '';
 const s = {
   event: 'birthday', eventLabel: '', milestone: '', date: '',
   people: [{ name: '' }], groupName: '', count: 1,
-  theme: 'lotus', palette: 'maroon', flower: 'lotus', mode: 'light',
+  theme: 'lotus', palette: 'maroon', flower: 'lotus', mode: 'light', privacy: 'public',
   title: '', subtitle: '', host: '', lang: 'en',
 };
 // Tapping an occasion or design on the front page opens this page with it already chosen.
@@ -144,6 +144,7 @@ $('#add-person').addEventListener('click', () => {
   $(`#c-person-${s.people.length - 1}`).focus();
 });
 document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => { s.mode = b.dataset.mode; sync(); }));
+document.querySelectorAll('[data-privacy]').forEach((b) => b.addEventListener('click', () => { s.privacy = b.dataset.privacy; sync(); }));
 
 /* ---------- keep everything in step ---------- */
 
@@ -163,6 +164,7 @@ function sync() {
   choose($('#palettes'), 'data-palette', s.palette);
   choose($('#flowers'), 'data-flower', s.flower);
   document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mode === s.mode)));
+  document.querySelectorAll('[data-privacy]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.privacy === s.privacy)));
   queuePreview();
 }
 
@@ -180,7 +182,7 @@ function settingsOut() {
     date: s.date || null,
     people: s.people.map((p) => ({ name: p.name.trim() })).filter((p) => p.name),
     groupName: s.people.length > 2 ? s.groupName.trim() : '',
-    theme: s.theme, palette: s.palette, flower: s.flower, mode: s.mode,
+    theme: s.theme, palette: s.palette, flower: s.flower, mode: s.mode, privacy: s.privacy,
     title: s.title.trim(), subtitle: s.subtitle.trim(), host: s.host.trim(), lang: s.lang,
   };
 }
@@ -293,8 +295,10 @@ $('#create-form').addEventListener('submit', async (e) => {
       ? await api.updateWall(EDIT, KEY, fd, (p) => { $('#create-progress').textContent = `${p}%`; })
       : await api.createWall(fd, (p) => { $('#create-progress').textContent = `${p}%`; });
     const key = wall.key || KEY;
+    let familyKey = wall.familyKey;
+    if (!familyKey && out.privacy === 'private') { try { familyKey = (await api.manageData(wall.slug, key)).familyKey; } catch { /* shown on the manage page */ } }
     rememberWall({ slug: wall.slug, key, title: out.title || out.people.map((p) => p.name).join(' & '), event: out.event });
-    showDone(wall.slug, key);
+    showDone(wall.slug, key, out.privacy === 'private' ? familyKey : null);
   } catch (err) {
     console.error(err);
     showError('errCreate');
@@ -306,7 +310,7 @@ $('#create-form').addEventListener('submit', async (e) => {
   }
 });
 
-function showDone(slug, key) {
+function showDone(slug, key, familyKey) {
   const url = wallUrl(slug);
   const manage = manageUrl(slug, key);
   $('#create-form').hidden = true;
@@ -320,6 +324,13 @@ function showDone(slug, key) {
   $('#share-wa').href = `https://wa.me/?text=${encodeURIComponent(url)}`;
   $('#copy-link').onclick = async () => { await copyText(url); toast(t('copied')); };
   $('#copy-manage').onclick = async () => { await copyText(manage); toast(t('copied')); };
+  $('#family-box').hidden = !familyKey;
+  if (familyKey) {
+    const fam = familyUrl(slug, familyKey);
+    $('#family-url').textContent = fam;
+    $('#share-family').href = `https://wa.me/?text=${encodeURIComponent(fam)}`;
+    $('#copy-family').onclick = async () => { await copyText(fam); toast(t('copied')); };
+  }
   window.scrollTo(0, 0);
   $('#done-title').focus();
 }
@@ -352,7 +363,7 @@ async function loadForEdit() {
   Object.assign(s, {
     event: w.event, eventLabel: w.eventLabel || '', milestone: w.milestone || '', date: w.date || '',
     people: w.people.map((p) => ({ name: p.name })), groupName: w.groupName || '',
-    theme: w.theme, palette: w.palette || 'maroon', flower: w.flower || 'lotus', mode: w.mode,
+    theme: w.theme, palette: w.palette || 'maroon', flower: w.flower || 'lotus', mode: w.mode, privacy: w.privacy || 'public',
     title: str(w.title), subtitle: str(w.subtitle), host: w.host || '', lang: w.lang || 'en',
   });
   s.count = Math.min(s.people.length, 3);

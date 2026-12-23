@@ -55,6 +55,9 @@ export function normalizeSettings(input = {}) {
     palette: oneOf(input.palette, PALETTE_IDS, 'maroon'),
     flower: oneOf(input.flower, FLOWERS, 'lotus'),
     lang: oneOf(input.lang, LANG_IDS, 'en'),
+    // public: everyone with the link reads every message. private: guests see only their own;
+    // the host and the family link see everything.
+    privacy: oneOf(input.privacy, ['public', 'private'], 'public'),
   };
 }
 

@@ -4,6 +4,7 @@ import { injectArt, icon } from './art.js';
 import { applyTheme, tokenFor, GARDEN_KEY, colorsFor } from './themes.js';
 import { displayNames, pickLocalized, eventById } from './config.js';
 import { DEMO, wallUrl, pageSlug } from './routes.js';
+import { toast } from './site.js';
 
 const $ = (sel) => document.querySelector(sel);
 const PAGE_SIZE = 12;
@@ -22,7 +23,28 @@ const PREVIEW = !WALL;
 let wall = WALL || { slug: '_preview', settings: { event: 'birthday', people: [{ name: '…' }], theme: 'lotus', mode: 'light' }, cover: null };
 let token = 'lotus';
 
+/* ---------- private walls ----------
+ * Guests see a flower for everyone but can open only their own message. The host (#k=…, the manage
+ * key) and the family (#f=…, a read-only link) see everything. The server enforces this; here we
+ * only pass the right secret along and show locked flowers. */
+const isPrivate = () => wall.settings.privacy === 'private';
+const OWN_KEY = `own:${wall.slug}`;
+function ownMap() { try { return JSON.parse(localStorage.getItem(OWN_KEY) || '{}'); } catch { return {}; } }
+function rememberOwn(id, secret) {
+  const map = ownMap();
+  map[id] = secret;
+  localStorage.setItem(OWN_KEY, JSON.stringify(map));
+  api.setAuth({ own: Object.values(map) });
+}
+if (!PREVIEW) {
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const famKey = `family:${wall.slug}`;
+  if (hash.get('f')) localStorage.setItem(famKey, hash.get('f'));
+  api.setAuth({ key: hash.get('k') || '', family: hash.get('f') || localStorage.getItem(famKey) || '', own: Object.values(ownMap()) });
+}
+
 const state = {
+  access: 'guest', // host | family | guest (the server says which, with the first page of messages)
   messages: [],
   offset: 0,
   total: null,
@@ -126,6 +148,14 @@ function renderHero() {
   $('#hero-sub').textContent = pickLocalized(s.subtitle, lang) || t('subtitle');
   $('#hero-host').textContent = s.host ? t('hostedBy', { host: s.host }) : '';
   setText($('#garden-title'), GARDEN_KEY[token] || 'gardenLotus');
+  renderPrivacyNote();
+}
+
+function renderPrivacyNote() {
+  const note = $('#privacy-note');
+  note.hidden = !isPrivate();
+  if (isPrivate()) note.textContent = t(state.access === 'guest' ? 'privNoteGuest' : 'privNoteFamily');
+  setText($('#thanks-body'), isPrivate() ? 'privThanks' : 'thanksBody');
 }
 
 function applyDesign() {
@@ -212,7 +242,9 @@ function renderLotus(m) {
 
   const head = el('span', `lotus-head c-${m.lotusColor || lotusColorFor(m)}`);
   head.append(icon(token));
-  const icons = `${photosOf(m).length ? '📷' : ''}${m.voice_path ? '🎙️' : ''}`;
+  if (m.locked) btn.classList.add('locked');
+  if (m.mine) btn.classList.add('mine');
+  const icons = m.locked ? '🔒' : `${photosOf(m).length ? '📷' : ''}${m.voice_path ? '🎙️' : ''}`;
   if (icons) head.append(el('span', 'lotus-icons', icons));
 
   const label = el('span', 'lotus-label');
@@ -224,6 +256,7 @@ function renderLotus(m) {
     rel.dir = 'auto';
     label.append(rel);
   }
+  if (m.mine) label.append(el('span', 'lotus-mine', t('yours')));
   btn.append(head, label, el('span', 'lotus-stem'), el('span', 'lotus-pad'));
   btn.addEventListener('click', () => openMessage(m.id));
   return btn;
@@ -334,8 +367,13 @@ function fillMessage(m) {
   $('#mv-voice').hidden = !m.voice_path;
 
   const inList = currentMsgIndex >= 0;
-  $('#mv-prev').disabled = !inList || currentMsgIndex <= 0;
-  $('#mv-next').disabled = !inList || (currentMsgIndex >= state.messages.length - 1 && state.done);
+  // Is there another message this person may read in that direction? (Private walls lock the rest.)
+  const readable = (dir) => {
+    for (let i = currentMsgIndex + dir; i >= 0 && i < state.messages.length; i += dir) if (!state.messages[i].locked) return true;
+    return false;
+  };
+  $('#mv-prev').disabled = !inList || !readable(-1);
+  $('#mv-next').disabled = !inList || (!readable(1) && (state.done || state.access === 'guest' && isPrivate()));
 }
 
 function updatePhotoCount() {
@@ -353,6 +391,7 @@ $('#mv-photo-prev').addEventListener('click', () => stepPhoto(-1));
 $('#mv-photo-next').addEventListener('click', () => stepPhoto(1));
 
 async function openMessage(id, photoIndex = 0) {
+  if (state.messages.find((x) => x.id === id)?.locked) { toast(t('lockedMsg')); return; }
   currentMsgIndex = state.messages.findIndex((x) => x.id === id);
   let m = state.messages[currentMsgIndex];
   if (!m) {
@@ -389,7 +428,12 @@ function hideMessage() {
 
 async function stepMessage(dir) {
   let next = currentMsgIndex + dir;
-  if (next >= state.messages.length && !state.done) await loadMore();
+  // Skip the messages this person may not read (private walls).
+  for (;;) {
+    if (next >= state.messages.length && !state.done) await loadMore();
+    if (next < 0 || next >= state.messages.length || !state.messages[next].locked) break;
+    next += dir;
+  }
   if (next < 0 || next >= state.messages.length) return;
   currentMsgIndex = next;
   currentMsg = state.messages[next];
@@ -413,7 +457,8 @@ async function loadMore() {
   $('#load-more').hidden = true;
   if (!state.messages.length) setStatus(t('loading'));
   try {
-    const { rows, total } = await api.fetchMessages(wall.slug, state.offset, PAGE_SIZE);
+    const { rows, total, access } = await api.fetchMessages(wall.slug, state.offset, PAGE_SIZE);
+    if (access && access !== state.access) { state.access = access; renderPrivacyNote(); }
     state.offset += rows.length;
     if (total != null) state.total = total;
     for (const m of rows) {
@@ -839,8 +884,10 @@ form.addEventListener('submit', async (e) => {
     }
     progress(t('uploadProgress', { p: 0 }));
     const saved = PREVIEW
-      ? { id: uuid(), created_at: new Date().toISOString(), name, relation, message, photos: [], voice_path: null }
+      ? { id: uuid(), created_at: new Date().toISOString(), name, relation, message, photos: [], voice_path: null, mine: isPrivate() }
       : await api.createMessage(wall.slug, fd, (p) => progress(p >= 99 ? t('saving') : t('uploadProgress', { p })));
+    if (saved.token) rememberOwn(saved.id, saved.token);
+    delete saved.token;
 
     localStorage.setItem('myName', name);
     if (relation) localStorage.setItem('myRelation', relation);
@@ -850,7 +897,7 @@ form.addEventListener('submit', async (e) => {
     state.offset += 1;
     state.total = (state.total ?? state.messages.length - 1) + 1;
     pond.prepend(renderLotus(saved));
-    prependPhotos(saved);
+    if (!isPrivate() || state.access !== 'guest') prependPhotos(saved);
     updateCount();
     setStatus('');
 
@@ -922,10 +969,15 @@ const SAMPLE = [
   ['Lakshmi', 'Relative'], ['Maria', 'Neighbour'], ['Arjun', 'Nephew'], ['Sunita', 'Friend'],
 ];
 function showSamples() {
+  // On a private wall the preview shows what a guest sees: their own message, the rest locked.
+  const priv = isPrivate();
+  state.access = 'guest';
   state.messages = SAMPLE.map(([name, relation], i) => ({
     id: `sample-${i}`, created_at: new Date(Date.now() - i * 3600e3).toISOString(),
-    name, relation, message: t('sampleMessage'), photos: [], voice_path: null,
+    name, relation, message: priv && i ? null : t('sampleMessage'), photos: [], voice_path: null,
+    ...(priv ? (i ? { locked: true } : { mine: true }) : {}),
   }));
+  renderPrivacyNote();
   state.total = state.messages.length;
   state.done = true;
   assignLotusColors(state.messages);

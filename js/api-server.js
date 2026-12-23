@@ -1,11 +1,25 @@
 // Talks to our own server (server/index.js). Everything is same-origin, so no keys are needed
 // except the host's own secret key on the manage page.
 
+/**
+ * Who is looking at a wall: the host's manage key, the family's read-only key, and the
+ * secrets of messages this guest sent (so they can read their own on a private wall).
+ */
+let auth = { key: '', family: '', own: [] };
+export function setAuth(next) { auth = { ...auth, ...next }; }
+function authHeaders() {
+  const h = {};
+  if (auth.key) h['X-Wall-Key'] = auth.key;
+  if (auth.family) h['X-Family-Key'] = auth.family;
+  if (auth.own?.length) h['X-Own'] = auth.own.join(',');
+  return h;
+}
+
 async function getJson(url, { timeout = 30000, headers } = {}) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeout);
   try {
-    const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store', headers });
+    const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store', headers: { ...authHeaders(), ...headers } });
     if (!res.ok) throw Object.assign(new Error(`${url} → ${res.status}`), { status: res.status });
     return await res.json();
   } finally {

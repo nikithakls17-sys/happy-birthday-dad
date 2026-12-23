@@ -212,4 +212,18 @@ export default {
   myWalls: 'Your walls on this phone',
   manage: 'Manage',
   view: 'Open',
+  // Private walls
+  privacyLabel: 'Who can read the messages?',
+  privPublic: 'Everyone with the link',
+  privPublicD: 'Guests can read all the wishes and see all the photos.',
+  privPrivate: 'Only the family',
+  privPrivateD: 'Guests see the flowers and only their own message. The family reads everything.',
+  privacyHint: 'You can change this any time from your manage page.',
+  privNoteGuest: '🔒 This wall is private. Only the family can read the messages. You can always read your own.',
+  privNoteFamily: '🔒 This wall is private. You can read every message; guests see only their own.',
+  lockedMsg: '🔒 Only the family can read this message.',
+  yours: 'Yours',
+  privThanks: 'Your message is saved. Only the family can read it, and you can read it again from this phone.',
+  familyTitle: 'Link for the family',
+  familyHint: 'Send this only to the people being celebrated. With it they can read every message, but cannot delete anything.',
 };

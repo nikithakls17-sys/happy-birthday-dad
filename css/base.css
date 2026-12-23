@@ -526,3 +526,17 @@ legend {
   text-align: center; font-size: .85rem; font-weight: 700; line-height: 1.3;
   padding: .35rem .8rem; background: #2a1a0c; color: #ffe7a8;
 }
+
+/* ===== Private walls ===== */
+.privacy-note {
+  max-width: 34rem; margin: .2rem auto .8rem; padding: .5rem .9rem; border-radius: 14px; text-align: center;
+  font-size: .98rem; font-weight: 600; line-height: 1.4; color: var(--ink);
+  background: color-mix(in srgb, var(--surface) 85%, var(--accent)); border: 2px dashed var(--accent);
+}
+.lotus.locked .lotus-head svg { filter: saturate(.55) opacity(.7); }
+.lotus.locked .lotus-label { opacity: .8; }
+.lotus.mine .lotus-label { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); }
+.lotus-mine {
+  display: block; margin-top: .1rem; font-size: .7rem; font-weight: 800; letter-spacing: .02em;
+  color: var(--primary); text-transform: uppercase;
+}

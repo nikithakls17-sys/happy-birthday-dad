@@ -5,6 +5,6 @@ import * as demo from './demo-store.js';
 import { DEMO } from './routes.js';
 
 export const {
-  ping, publicUrl, fetchWall, fetchMessages, fetchPhotos, fetchMessage, createMessage,
+  setAuth, ping, publicUrl, fetchWall, fetchMessages, fetchPhotos, fetchMessage, createMessage,
   manageData, deleteMessage, deleteWall, createWall, updateWall, exportUrl,
 } = DEMO ? demo : server;

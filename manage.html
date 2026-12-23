@@ -34,6 +34,28 @@
           <a id="share-wa" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener">💬 Share on WhatsApp</a>
         </div>
       </div>
+      <div class="step">
+        <p class="field-label" id="privacy-label">Who can read the messages?</p>
+        <div class="priv-opts" role="radiogroup" aria-labelledby="privacy-label">
+          <button type="button" class="priv-btn" data-privacy="public" role="radio">
+            <span class="priv-icon" aria-hidden="true">🌍</span>
+            <span><span class="priv-name">Everyone with the link</span><span class="priv-desc">Guests can read all the wishes and see all the photos.</span></span>
+          </button>
+          <button type="button" class="priv-btn" data-privacy="private" role="radio">
+            <span class="priv-icon" aria-hidden="true">🔒</span>
+            <span><span class="priv-name">Only the family</span><span class="priv-desc">Guests see the flowers and only their own message. The family link below shows everything.</span></span>
+          </button>
+        </div>
+        <div id="family-box" hidden>
+          <p class="field-label" style="margin-top:1rem">👪 Link for the family (read every message)</p>
+          <p class="hint">Send this only to the people being celebrated. Anyone with it can read every message, but cannot delete anything.</p>
+          <p id="family-url" class="link-box"></p>
+          <div class="row">
+            <button id="copy-family" type="button" class="btn btn-ghost">📋 Copy link</button>
+            <a id="share-family" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener">💬 Send on WhatsApp</a>
+          </div>
+        </div>
+      </div>
       <div class="bar">
         <a id="open-wall" class="btn btn-primary" href="#">🪔 Open the wall</a>
         <a id="edit" class="btn btn-secondary" href="#">🎨 Change design and words</a>

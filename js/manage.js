@@ -2,7 +2,7 @@
 import * as api from './api.js';
 import { displayNames, pickLocalized } from './config.js';
 import { rememberWall, forgetWall, copyText, toast } from './site.js';
-import { DEMO, wallUrl, editUrl, home, pageSlug } from './routes.js';
+import { DEMO, wallUrl, editUrl, home, pageSlug, familyUrl } from './routes.js';
 
 const $ = (sel) => document.querySelector(sel);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -28,7 +28,8 @@ async function load() {
       : 'Could not load. Please check your internet and refresh.');
     return;
   }
-  const { wall, messages, stats } = data;
+  const { wall, messages, stats, familyKey } = data;
+  renderPrivacy(wall, familyKey);
   const title = pickLocalized(wall.settings.title, wall.settings.lang) || displayNames(wall.settings);
   rememberWall({ slug, key, title, event: wall.settings.event });
   document.title = `Manage · ${title}`;
@@ -36,7 +37,8 @@ async function load() {
   $('#stats').textContent = `${stats.messages} messages · ${stats.photos} photos · ${stats.voices} voice notes · ${fmtBytes(stats.bytes)}`;
   const url = wallUrl(slug);
   $('#wall-url').textContent = url;
-  $('#open-wall').href = url;
+  // The host opens the wall with their key, so they see every message even when it's private.
+  $('#open-wall').href = `${url}#k=${encodeURIComponent(key)}`;
   $('#share-wa').href = `https://wa.me/?text=${encodeURIComponent(url)}`;
   $('#copy-link').onclick = async () => { await copyText(url); toast('Copied!'); };
   $('#edit').href = editUrl(slug, key);
@@ -75,6 +77,30 @@ async function load() {
     row.append(thumb, body, del);
     return row;
   }));
+}
+
+function renderPrivacy(wall, familyKey) {
+  const privacy = wall.settings.privacy || 'public';
+  document.querySelectorAll('[data-privacy]').forEach((b) => {
+    b.setAttribute('aria-checked', String(b.dataset.privacy === privacy));
+    b.onclick = async () => {
+      if (b.dataset.privacy === privacy) return;
+      const fd = new FormData();
+      fd.append('settings', JSON.stringify({ ...wall.settings, privacy: b.dataset.privacy }));
+      try {
+        await api.updateWall(slug, key, fd);
+        toast(b.dataset.privacy === 'private' ? 'Now private 🔒' : 'Now open to everyone 🌍');
+        load();
+      } catch { toast('Could not change it. Please try again.'); }
+    };
+  });
+  $('#family-box').hidden = privacy !== 'private' || !familyKey;
+  if (familyKey) {
+    const fam = familyUrl(slug, familyKey);
+    $('#family-url').textContent = fam;
+    $('#share-family').href = `https://wa.me/?text=${encodeURIComponent(fam)}`;
+    $('#copy-family').onclick = async () => { await copyText(fam); toast('Copied!'); };
+  }
 }
 
 $('#delete-wall').addEventListener('click', async () => {

@@ -117,6 +117,19 @@
         <input id="c-host" class="input" type="text" maxlength="80" dir="auto" data-i18n-placeholder="hostPh">
         <label class="field-label" for="c-lang" data-i18n="langDefault"></label>
         <select id="c-lang" class="input"></select>
+
+        <p class="field-label" id="privacy-label" data-i18n="privacyLabel"></p>
+        <div class="priv-opts" role="radiogroup" aria-labelledby="privacy-label">
+          <button type="button" class="priv-btn" data-privacy="public" role="radio">
+            <span class="priv-icon" aria-hidden="true">🌍</span>
+            <span><span class="priv-name" data-i18n="privPublic"></span><span class="priv-desc" data-i18n="privPublicD"></span></span>
+          </button>
+          <button type="button" class="priv-btn" data-privacy="private" role="radio">
+            <span class="priv-icon" aria-hidden="true">🔒</span>
+            <span><span class="priv-name" data-i18n="privPrivate"></span><span class="priv-desc" data-i18n="privPrivateD"></span></span>
+          </button>
+        </div>
+        <p class="hint" data-i18n="privacyHint"></p>
       </fieldset>
 
       <div class="create-submit">
@@ -146,6 +159,15 @@
         <p class="hint" data-i18n="manageHint"></p>
         <p id="manage-url" class="link-box"></p>
         <button id="copy-manage" type="button" class="btn btn-ghost btn-block"><span aria-hidden="true">📋</span> <span data-i18n="copyManage"></span></button>
+      </div>
+      <div id="family-box" class="step step-secret" hidden>
+        <p class="field-label"><span aria-hidden="true">👪</span> <span data-i18n="familyTitle"></span></p>
+        <p class="hint" data-i18n="familyHint"></p>
+        <p id="family-url" class="link-box"></p>
+        <div class="row">
+          <button id="copy-family" type="button" class="btn btn-ghost"><span aria-hidden="true">📋</span> <span data-i18n="copyLink"></span></button>
+          <a id="share-family" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener"><span aria-hidden="true">💬</span> <span data-i18n="shareWhatsApp"></span></a>
+        </div>
       </div>
     </section>
   </main>
