@@ -250,4 +250,6 @@ export default {
   errLocked: 'Too many tries. Please wait 15 minutes, or ask the host for your PIN.',
   nowAdmin: '👑 You\'re an admin now',
   welcomeName: 'Welcome, {name}!',
+  makeTitle: 'Celebrating someone soon?',
+  makeSub: 'Ready in 2 minutes · in your language',
 };

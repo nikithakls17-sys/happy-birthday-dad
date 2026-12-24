@@ -18,8 +18,8 @@
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Baloo comes in one face per Indian script; the display faces are for each design's headings. -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700&family=Baloo+Da+2:wght@400;600;700&family=Baloo+Tammudu+2:wght@400;600;700&family=Baloo+Thambi+2:wght@400;600;700&family=Baloo+Tamma+2:wght@400;600;700&family=Baloo+Chettan+2:wght@400;600;700&family=Yatra+One&family=Amiri:wght@700&family=Cinzel+Decorative:wght@700&family=Playfair+Display:wght@700&display=swap">
+  <!-- Noto Sans has a matching face for every Indian script; the display faces are for each design's headings. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Yatra+One&family=Amiri:wght@700&family=Cinzel+Decorative:wght@700&family=Playfair+Display:wght@700&display=swap">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/themes.css">
 
@@ -61,14 +61,16 @@
     <div class="topbar-group">
       <select id="lang-select" class="lang-select" data-i18n-aria="langLabel"></select>
       <button id="mode-btn" class="pill-btn mode-btn" type="button" data-i18n-aria="modeToggle">🌙</button>
-      <button id="me-btn" class="pill-btn me-btn" type="button" hidden></button>
-      <a id="manage-link" class="pill-btn me-btn" href="#" hidden><span aria-hidden="true">⚙️</span> <span data-i18n="manageLink">Manage</span></a>
     </div>
     <div class="size-ctl" role="group" aria-labelledby="size-label">
       <span id="size-label" class="size-label" data-i18n="textSize">Text size</span>
       <button type="button" class="size-btn" data-size="m" aria-pressed="true" aria-label="Normal text">A</button>
       <button type="button" class="size-btn" data-size="l" aria-pressed="false" aria-label="Large text">A<sup>+</sup></button>
       <button type="button" class="size-btn" data-size="xl" aria-pressed="false" aria-label="Extra large text">A<sup>++</sup></button>
+    </div>
+    <div class="topbar-group">
+      <button id="me-btn" class="pill-btn me-btn" type="button" hidden></button>
+      <a id="manage-link" class="pill-btn me-btn" href="#" hidden><span aria-hidden="true">⚙️</span> <span data-i18n="manageLink">Manage</span></a>
     </div>
   </div>
 
@@ -134,7 +136,11 @@
     <a class="btn btn-whatsapp js-invite" href="#" target="_blank" rel="noopener">
       <span aria-hidden="true">💬</span> <span data-i18n="inviteWhatsApp">Invite family on WhatsApp</span>
     </a>
-    <a class="footer-make" href="index.html" data-i18n="makeYourOwn"></a>
+    <div class="make-card">
+      <p class="make-card-title" data-i18n="makeTitle">Celebrating someone soon?</p>
+      <a class="btn btn-primary make-btn" href="index.html"><span aria-hidden="true">✨</span> <span data-i18n="makeYourOwn"></span></a>
+      <p class="make-card-sub" data-i18n="makeSub">Ready in 2 minutes · in your language</p>
+    </div>
     <p id="privacy-note" class="fine-print" hidden></p>
   </footer>
 

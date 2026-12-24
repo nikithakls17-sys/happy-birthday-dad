@@ -49,7 +49,8 @@
   --d2: #1f5e2c;
   --d3: #ff9800;
   --radius: 18px;
-  --font: 'Baloo 2', 'Baloo Da 2', 'Baloo Tammudu 2', 'Baloo Thambi 2', 'Baloo Tamma 2', 'Baloo Chettan 2', 'Nirmala UI', system-ui, sans-serif;
+  /* Noto Sans: one calm, readable family drawn for every Indian script we offer. */
+  --font: 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Kannada', 'Noto Sans Malayalam', 'Nirmala UI', system-ui, sans-serif;
   --head-font: var(--font);
   color-scheme: light;
 }
@@ -269,8 +270,8 @@ a { color: var(--primary); }
 /* ===== The garden: one token per guest ===== */
 .pond {
   display: grid; align-items: end; column-gap: 0; row-gap: .2rem;
-  /* 3.7rem ≈ 67px at normal size → 4 per row even on 360px phones, 3 at A+/A++, more on wide screens */
-  grid-template-columns: repeat(auto-fill, minmax(3.7rem, 1fr));
+  /* 4.6rem ≈ 74px at normal size → 3 per row on phones (each name tag has room for a whole word), more on wide screens */
+  grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr));
   padding: .8rem .2rem .6rem; border-radius: 28px;
   background: var(--garden-bg);
   border: 3px solid var(--garden-border); box-shadow: inset 0 4px 14px rgba(0, 0, 0, .14);
@@ -296,15 +297,18 @@ a { color: var(--primary); }
 .c-blue   { --l-outer: #c5e1fb; --l-mid: #90caf9; --l-center: #42a5f5; --l-stroke: #1565c0; }
 .c-orange { --l-outer: #ffcc80; --l-mid: #ffa726; --l-center: #ef6c00; --l-stroke: #a84300; }
 .c-gold   { --l-outer: #fff3a3; --l-mid: #ffe082; --l-center: #ffc107; --l-stroke: #b26a00; }
-.lotus-icons { position: absolute; top: -.35rem; right: -.45rem; font-size: .75rem; line-height: 1; }
+.lotus-icons { position: absolute; top: -.3rem; right: -.1rem; font-size: .75rem; line-height: 1; }
+/* Every name tag is the same size: room for a two-line name and one line for how they know them
+   (anything longer ends in …; the full name is on the message itself). */
 .lotus-label {
-  position: relative; z-index: 1; max-width: 100%; margin-top: -.25rem; padding: .1rem .3rem;
+  position: relative; z-index: 1; box-sizing: border-box; width: min(100%, 5.6rem); height: 3.25rem; margin-top: -.25rem; padding: .15rem .25rem;
+  display: flex; flex-direction: column; justify-content: center;
   background: var(--label-bg); border: 2px solid var(--label-border); border-radius: 8px; box-shadow: 0 1px 3px rgba(0, 0, 0, .15);
   text-align: center; color: var(--ink);
 }
-.lotus-name, .lotus-rel { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
-.lotus-name { font-weight: 700; font-size: .9rem; line-height: 1.25; -webkit-line-clamp: 2; }
-.lotus-rel { font-weight: 600; font-size: .75rem; line-height: 1.25; color: var(--secondary-ink); -webkit-line-clamp: 1; }
+.lotus-name, .lotus-rel { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: break-word; }
+.lotus-name { font-weight: 700; font-size: .8rem; line-height: 1.2; -webkit-line-clamp: 2; }
+.lotus-rel { font-weight: 600; font-size: .7rem; line-height: 1.25; color: var(--secondary-ink); -webkit-line-clamp: 1; }
 .lotus-stem {
   position: relative; width: 4px; height: var(--stem, 1.4rem); border-radius: 2px;
   background: linear-gradient(90deg, #4e8a3a, #86c167);
@@ -371,7 +375,15 @@ html.script-indic .mv-text { line-height: 1.85; }
 .footer { text-align: center; padding: 1.5rem 1rem 7rem; color: var(--ink-soft); position: relative; }
 .footer-token { width: 70px; height: 50px; margin: 0 auto; }
 .footer p { margin: .3rem 0 1rem; }
-.footer-make { display: block; margin-top: 1.4rem; font-weight: 700; font-size: 1rem; }
+/* "Make a wall like this": a warm invitation card at the end of every wall */
+.make-card {
+  max-width: 26rem; margin: 2rem auto 0; padding: 1.1rem 1.2rem 1rem; border-radius: 22px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--surface) 88%, var(--accent)), var(--surface));
+  border: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); box-shadow: 0 8px 22px rgba(0, 0, 0, .12);
+}
+.footer .make-card-title { margin: 0 0 .7rem; font-family: var(--head-font, var(--font)); font-size: 1.3rem; font-weight: 700; color: var(--heading); }
+.make-btn { display: inline-flex; gap: .45rem; white-space: normal; text-decoration: none; }
+.footer .make-card-sub { margin: .6rem 0 0; font-size: .9rem; color: var(--ink-soft); }
 
 /* ===== Floating share button ===== */
 .fab {
@@ -533,9 +545,10 @@ legend {
 .lotus.locked .lotus-head svg { filter: saturate(.55) opacity(.7); }
 .lotus.locked .lotus-label { opacity: .8; }
 .lotus.mine .lotus-label { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); }
-.lotus-mine {
-  display: block; margin-top: .1rem; font-size: .7rem; font-weight: 800; letter-spacing: .02em;
-  color: var(--primary); text-transform: uppercase;
+.lotus-mine { /* "Yours": a small tag under the name box, so that box stays the same size */
+  position: absolute; left: 50%; bottom: -.62rem; transform: translateX(-50%); z-index: 2;
+  padding: 0 .35rem; border-radius: 6px; font-size: .6rem; font-weight: 800; line-height: 1.3; letter-spacing: .03em;
+  text-transform: uppercase; white-space: nowrap; background: var(--primary); color: var(--on-primary);
 }
 
 /* ===== Sign in: name + 4-digit PIN ===== */

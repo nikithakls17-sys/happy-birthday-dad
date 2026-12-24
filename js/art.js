@@ -55,14 +55,19 @@ const SYMBOLS = {
     ${[24, 36, 48, 60, 72, 84, 96].map((x, i) => `<circle cx="${x}" cy="${58 + (i % 2) * 4}" r="2.6" style="fill:${CEN}"/>`).join('')}
     <path d="M30 66q30 10 60 0" fill="none" style="stroke:${CEN}" stroke-width="2"/>`,
 
-  rose: `${LEAVES}
-    <g style="stroke:${STK}" stroke-width="1.5">
-      <path d="M28 40c0-20 14-34 32-34s32 14 32 34c0 18-14 32-32 32S28 58 28 40z" style="fill:${OUT}"/>
-      <path d="M36 42c-2-14 8-26 22-27 15-1 26 10 25 24-1 13-11 23-24 23S38 54 36 42z" style="fill:${MID}"/>
-      <path d="M44 40c0-9 7-15 15-15 9 0 15 6 15 14 0 7-6 13-14 13-9 0-16-5-16-12z" style="fill:${CEN}"/>
+  // A rose bud from the side: dark inner cup with a swirl, two curled front petals, pointed leaves.
+  rose: `<path d="M58 70C46 62 28 62 16 72c12 8 30 9 42-2z" fill="#4e8a3a"/><path d="M58 70C44 69 30 70 18 72" stroke="#2f5e22" stroke-width="1.2" fill="none"/>
+    <path d="M62 70c12-8 30-8 42 2-12 8-30 9-42-2z" fill="#5c9b47"/><path d="M62 70c14-1 28 0 40 2" stroke="#2f5e22" stroke-width="1.2" fill="none"/>
+    <path d="M60 67 44 72l9-11zM60 67l16 5-9-11z" fill="#3f7a30"/>
+    <g style="stroke:${STK}" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M28 18c7 1 12 5 14 10 6-12 30-12 36 0 2-5 7-9 14-10 2 26-11 47-32 47S26 44 28 18z" style="fill:${CEN}"/>
+      <path d="M42 28c3-11 33-11 36 0-5 7-31 7-36 0z" style="fill:${MID}"/>
+      <path d="M51 27c1-6 17-7 18-1 1 5-9 6-9 2" fill="none" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M28 18c0 22 12 36 34 38-6 9-15 11-22 7-11-6-15-25-12-45z" style="fill:${MID}"/>
+      <path d="M92 18c0 22-12 36-34 38 6 9 15 11 22 7 11-6 15-25 12-45z" style="fill:${MID}"/>
+      <path d="M46 40c6 6 22 6 28 0" fill="none" stroke-width="1.3" opacity=".7"/>
     </g>
-    <path d="M52 38c1-6 7-8 11-6 5 2 5 8 1 10-4 2-7-1-6-4" fill="none" style="stroke:${STK}" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="M32 52c10 8 26 10 38 6M88 48c-4 8-12 13-22 15" fill="none" style="stroke:${STK}" stroke-width="1.5"/>`,
+    <path d="M33 26c1 12 6 21 14 27M87 26c-1 12-6 21-14 27" fill="none" style="stroke:${OUT}" stroke-width="2.2" stroke-linecap="round" opacity=".9"/>`,
 
   candle: `${GLOW}${FLAME(2)}
     <path d="M60 34v5" stroke="#3e2723" stroke-width="2"/>
