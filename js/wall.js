@@ -4,7 +4,7 @@ import { injectArt, icon } from './art.js';
 import { applyTheme, tokenFor, GARDEN_KEY, colorsFor } from './themes.js';
 import { displayNames, pickLocalized, eventById } from './config.js';
 import { DEMO, wallUrl, pageSlug, adminManageUrl } from './routes.js';
-import { toast } from './site.js';
+import { toast, myWalls } from './site.js';
 
 const $ = (sel) => document.querySelector(sel);
 const PAGE_SIZE = 12;
@@ -935,6 +935,9 @@ const authView = $('#auth-view');
 const authForm = $('#auth-form');
 let authMode = 'new';   // new | old
 let authThen = null;    // 'form' to open the share form afterwards
+// True when this person joined on this visit: greet with "Hi" rather than "Welcome back".
+let greetNew = sessionStorage.getItem('greetNew') === wall?.slug;
+sessionStorage.removeItem('greetNew');
 
 function renderMe() {
   const me = myself();
@@ -944,6 +947,12 @@ function renderMe() {
   const link = $('#manage-link');
   link.hidden = PREVIEW || !me?.admin;
   link.href = adminManageUrl(wall.slug);
+  // Say hello by name, so everyone can see who this phone is signed in as.
+  const greet = $('#greet');
+  greet.hidden = PREVIEW || !me;
+  if (me) greet.textContent = t(greetNew ? 'greetHi' : 'greetBack', { name: me.name });
+  // People who already made a wall, or help run this one, don't need the "make your own" invitation.
+  $('#make-card').hidden = Boolean(myWalls().length || me?.admin);
 }
 
 /** Save (or forget) who is signed in on this phone, and show the wall as they may see it. */
@@ -1034,10 +1043,12 @@ authForm.addEventListener('submit', async (e) => {
   try {
     const me = await (authMode === 'new' ? api.register : api.login)(wall.slug, { name, pin, invite });
     localStorage.setItem('myName', me.name);
+    greetNew = authMode === 'new';
     setMyself(me);
     if (invite && me.admin) {
       // Open the wall afresh, without the admin link's secret in the address, as an admin.
       sessionStorage.setItem('justAdmin', '1');
+      if (greetNew) sessionStorage.setItem('greetNew', wall.slug); // still a first visit after this reload
       location.replace(location.pathname + location.search);
       return;
     }

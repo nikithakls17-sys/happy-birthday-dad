@@ -6,8 +6,27 @@ html[data-theme="site"] {
   --bg-art: radial-gradient(circle at 0% 0%, #fde9c9 0, transparent 35%), radial-gradient(circle at 100% 10%, #f8dde6 0, transparent 30%), radial-gradient(circle at 50% 100%, #e7f1df 0, transparent 40%);
   --primary: #7a1230; --primary-hover: #8f1739; --primary-dark: #560c21;
   --heading: #6a0f29; --gold: #c9a227; --accent: #e8a317;
-  --head-font: 'Playfair Display', Georgia, var(--font);
+  --head-font: 'Rozha One', 'Playfair Display', Georgia, var(--font);
 }
+/* A thin gold flourish under big headings: royal, but quiet. */
+.site-title::after, .home-sec h2::after {
+  content: ''; display: block; width: 7rem; height: 10px; margin: .35rem auto 0;
+  background: radial-gradient(circle, var(--gold) 0 3px, transparent 3.5px) center / 10px 10px no-repeat,
+    linear-gradient(90deg, transparent, var(--gold) 30%, transparent 46%, transparent 54%, var(--gold) 70%, transparent) center / 100% 1.5px no-repeat;
+}
+.site-title, .home-sec h2, .preview-title { font-weight: 400; letter-spacing: .01em; }
+
+/* Text style picker */
+.font-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .5rem; }
+.font-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; min-height: 5.4rem;
+  padding: .5rem .5rem; border-radius: 16px; border: 3px solid var(--line); background: var(--field-bg);
+  cursor: pointer; text-align: center; -webkit-tap-highlight-color: transparent; min-width: 0;
+}
+.font-sample { font-size: 1.3rem; line-height: 1.25; color: var(--heading); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.font-name { font-size: .85rem; font-weight: 600; color: var(--ink-soft); }
+.font-card[aria-checked="true"] { border-color: var(--primary); background: #fff4f6; box-shadow: 0 0 0 3px rgba(122, 18, 48, .18); }
+.font-card[aria-checked="true"] .font-name { color: var(--primary); }
 
 .site-toran {
   height: 18px;

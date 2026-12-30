@@ -1,6 +1,6 @@
 // "Create your wall" (and, with ?edit=<slug>#k=<key>, "Edit your wall").
 import { t, initI18n, applyI18n, fillLangSelect, getLang } from './i18n.js';
-import { EVENTS, THEMES, PALETTES, FLOWERS, LANGS, eventById } from './config.js';
+import { EVENTS, THEMES, PALETTES, FLOWERS, FONTS, LANGS, eventById, fontsCss } from './config.js';
 import { injectArt, icon } from './art.js';
 import { velvetVars } from './themes.js';
 import * as api from './api.js';
@@ -17,7 +17,7 @@ const KEY = new URLSearchParams(location.hash.slice(1)).get('k') || '';
 const s = {
   event: 'birthday', eventLabel: '', milestone: '', date: '',
   people: [{ name: '' }], groupName: '', count: 1,
-  theme: 'lotus', palette: 'maroon', flower: 'lotus', mode: 'light', privacy: 'public',
+  theme: 'lotus', palette: 'maroon', flower: 'lotus', font: 'theme', mode: 'light', privacy: 'public',
   title: '', subtitle: '', host: '', lang: 'en',
 };
 // Tapping an occasion or design on the front page opens this page with it already chosen.
@@ -96,6 +96,25 @@ function renderVelvetOpts() {
   }));
 }
 
+function renderFonts() {
+  if (!document.getElementById('font-css')) {
+    document.head.append(Object.assign(document.createElement('link'), { id: 'font-css', rel: 'stylesheet', href: fontsCss() }));
+  }
+  const names = s.people.map((p) => p.name).filter(Boolean).slice(0, 2).join(' & ') || t('fontSample');
+  $('#fonts').replaceChildren(...FONTS.map((f) => {
+    const b = el('button', 'font-card');
+    b.type = 'button';
+    b.setAttribute('role', 'radio');
+    b.dataset.font = f.id;
+    const sample = el('span', 'font-sample', names);
+    if (f.family) sample.style.fontFamily = `${f.family}, var(--font)`;
+    else sample.style.fontFamily = 'var(--font)';
+    b.append(sample, el('span', 'font-name', f.family ? f.name : t('fontTheme')));
+    b.addEventListener('click', () => { s.font = f.id; sync(); });
+    return b;
+  }));
+}
+
 function renderPeople() {
   const box = $('#people');
   box.replaceChildren(...s.people.map((p, i) => {
@@ -163,6 +182,9 @@ function sync() {
   $('#velvet-opts').hidden = s.theme !== 'velvet';
   choose($('#palettes'), 'data-palette', s.palette);
   choose($('#flowers'), 'data-flower', s.flower);
+  choose($('#fonts'), 'data-font', s.font);
+  const names = s.people.map((p) => p.name).filter(Boolean).slice(0, 2).join(' & ') || t('fontSample');
+  document.querySelectorAll('.font-sample').forEach((n) => { n.textContent = names; });
   document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mode === s.mode)));
   document.querySelectorAll('[data-privacy]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.privacy === s.privacy)));
   queuePreview();
@@ -182,7 +204,7 @@ function settingsOut() {
     date: s.date || null,
     people: s.people.map((p) => ({ name: p.name.trim() })).filter((p) => p.name),
     groupName: s.people.length > 2 ? s.groupName.trim() : '',
-    theme: s.theme, palette: s.palette, flower: s.flower, mode: s.mode, privacy: s.privacy,
+    theme: s.theme, palette: s.palette, flower: s.flower, font: s.font, mode: s.mode, privacy: s.privacy,
     title: s.title.trim(), subtitle: s.subtitle.trim(), host: s.host.trim(), lang: s.lang,
   };
 }
@@ -342,6 +364,7 @@ function renderAll() {
   renderEvents();
   renderThemes();
   renderVelvetOpts();
+  renderFonts();
   renderPeople();
   const langSel = $('#c-lang');
   langSel.replaceChildren(...LANGS.map((l) => { const o = el('option', '', l.name); o.value = l.id; return o; }));
@@ -363,7 +386,7 @@ async function loadForEdit() {
   Object.assign(s, {
     event: w.event, eventLabel: w.eventLabel || '', milestone: w.milestone || '', date: w.date || '',
     people: w.people.map((p) => ({ name: p.name })), groupName: w.groupName || '',
-    theme: w.theme, palette: w.palette || 'maroon', flower: w.flower || 'lotus', mode: w.mode, privacy: w.privacy || 'public',
+    theme: w.theme, palette: w.palette || 'maroon', flower: w.flower || 'lotus', font: w.font || 'theme', mode: w.mode, privacy: w.privacy || 'public',
     title: str(w.title), subtitle: str(w.subtitle), host: w.host || '', lang: w.lang || 'en',
   });
   s.count = Math.min(s.people.length, 3);

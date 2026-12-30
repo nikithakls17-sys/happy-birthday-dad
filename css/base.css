@@ -179,6 +179,8 @@ a { color: var(--primary); }
 .hero-sub { margin: 0 auto .5rem; color: var(--ink-soft); font-size: 1.15rem; max-width: 30rem; white-space: pre-line; }
 .hero-host { margin: 0 auto 1.2rem; color: var(--secondary-ink); font-weight: 700; font-size: 1.05rem; font-style: italic; }
 .hero-host:empty { display: none; margin-bottom: .7rem; }
+.greet { display: inline-block; margin: 0 auto 1rem; padding: .35rem 1rem; border-radius: 999px; background: color-mix(in srgb, var(--accent, #c2185b) 14%, transparent); color: var(--heading); font-weight: 700; font-size: 1.05rem; max-width: 100%; overflow-wrap: anywhere; }
+.greet[hidden] { display: none; }
 
 /* ===== Buttons ===== */
 .btn {
@@ -307,7 +309,7 @@ a { color: var(--primary); }
   text-align: center; color: var(--ink);
 }
 .lotus-name, .lotus-rel { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: break-word; }
-.lotus-name { font-weight: 700; font-size: .8rem; line-height: 1.2; -webkit-line-clamp: 2; }
+.lotus-name { font-family: var(--card-font, inherit); font-weight: 700; font-size: .8rem; line-height: 1.2; -webkit-line-clamp: 2; }
 .lotus-rel { font-weight: 600; font-size: .7rem; line-height: 1.25; color: var(--secondary-ink); -webkit-line-clamp: 1; }
 .lotus-stem {
   position: relative; width: 4px; height: var(--stem, 1.4rem); border-radius: 2px;
@@ -340,7 +342,7 @@ audio { width: 100%; height: 54px; }
 }
 .mv-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .mv-who { min-width: 0; }
-.mv-name { font-size: 1.8rem; color: var(--heading); word-break: break-word; outline: none; }
+.mv-name { font-family: var(--card-font, var(--head-font)); font-size: 1.8rem; color: var(--heading); word-break: break-word; outline: none; }
 .mv-rel { margin: 0; color: var(--secondary-ink); font-weight: 700; font-size: 1.2rem; word-break: break-word; }
 .mv-date { margin: 0; color: var(--ink-soft); font-size: 1rem; }
 .mv-text {

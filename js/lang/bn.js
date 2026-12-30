@@ -164,6 +164,9 @@ export default {
   designPlain: 'অথবা দুই রঙের রাজকীয় ভেলভেট',
   paletteLabel: 'রং',
   flowerLabel: 'ফুল',
+  fontLabel: 'লেখার ধরন',
+  fontTheme: 'ডিজাইনের নিজের',
+  fontSample: 'শুভ জন্মদিন',
   modeLabel: 'আলো না অন্ধকার',
   stepDetails: 'আমন্ত্রণের কথা',
   titleLabel: 'শিরোনাম (চাইলে)',
@@ -247,4 +250,6 @@ export default {
   welcomeName: 'স্বাগতম, {name}!',
   makeTitle: 'শিগগিরই কারও উৎসব?',
   makeSub: '২ মিনিটে তৈরি · আপনার ভাষায়',
+  greetHi: 'নমস্কার, {name}! 👋',
+  greetBack: 'আবার স্বাগতম, {name}! 👋',
 };

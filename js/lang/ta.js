@@ -164,6 +164,9 @@ export default {
   designPlain: 'அல்லது இரு வண்ண அரச வெல்வெட்',
   paletteLabel: 'வண்ணங்கள்',
   flowerLabel: 'பூ',
+  fontLabel: 'எழுத்து நடை',
+  fontTheme: 'வடிவமைப்பின் சொந்தம்',
+  fontSample: 'பிறந்தநாள் வாழ்த்துகள்',
   modeLabel: 'வெளிச்சம் அல்லது இருள்',
   stepDetails: 'அழைப்பிதழ் வார்த்தைகள்',
   titleLabel: 'தலைப்பு (விரும்பினால்)',
@@ -247,4 +250,6 @@ export default {
   welcomeName: 'வரவேற்கிறோம், {name}!',
   makeTitle: 'விரைவில் யாருக்காவது கொண்டாட்டமா?',
   makeSub: '2 நிமிடத்தில் தயார் · உங்கள் மொழியில்',
+  greetHi: 'வணக்கம், {name}! 👋',
+  greetBack: 'மீண்டும் வருக, {name}! 👋',
 };

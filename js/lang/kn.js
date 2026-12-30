@@ -164,6 +164,9 @@ export default {
   designPlain: 'ಅಥವಾ ಎರಡು ಬಣ್ಣಗಳ ರಾಜ ವೆಲ್ವೆಟ್',
   paletteLabel: 'ಬಣ್ಣಗಳು',
   flowerLabel: 'ಹೂವು',
+  fontLabel: 'ಅಕ್ಷರ ಶೈಲಿ',
+  fontTheme: 'ವಿನ್ಯಾಸದ್ದೇ',
+  fontSample: 'ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯ',
   modeLabel: 'ಬೆಳಕು ಅಥವಾ ಕತ್ತಲು',
   stepDetails: 'ಆಹ್ವಾನದ ಮಾತುಗಳು',
   titleLabel: 'ಶೀರ್ಷಿಕೆ (ಬೇಕಿದ್ದರೆ)',
@@ -247,4 +250,6 @@ export default {
   welcomeName: 'ಸ್ವಾಗತ, {name}!',
   makeTitle: 'ಶೀಘ್ರದಲ್ಲೇ ಯಾರದಾದರೂ ಸಂಭ್ರಮವಿದೆಯೇ?',
   makeSub: '2 ನಿಮಿಷದಲ್ಲಿ ಸಿದ್ಧ · ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ',
+  greetHi: 'ನಮಸ್ಕಾರ, {name}! 👋',
+  greetBack: 'ಮತ್ತೆ ಸ್ವಾಗತ, {name}! 👋',
 };

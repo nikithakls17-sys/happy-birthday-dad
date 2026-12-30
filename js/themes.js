@@ -1,6 +1,6 @@
 // Puts a design on the page: data attributes for themes.css, velvet colours,
 // and the theme's illustrations in the hero, crest and the wall's borders.
-import { THEMES, PALETTES } from './config.js';
+import { THEMES, PALETTES, fontById, fontsCss } from './config.js';
 import { icon } from './art.js';
 
 /** Which little thing each guest gets, for a wall's settings. */
@@ -94,6 +94,27 @@ function draw([name, cls], token, i = 0) {
 }
 
 /** Apply a wall's design to the page. Safe to call again when settings change (live preview). */
+/** Use the chosen text style for headings, names and message cards (or the design's own). */
+export function applyFont(id) {
+  const root = document.documentElement;
+  const f = fontById(id);
+  if (!f.family) {
+    root.style.removeProperty('--head-font');
+    root.style.removeProperty('--card-font');
+    return;
+  }
+  let link = document.getElementById('font-css');
+  if (!link) {
+    link = Object.assign(document.createElement('link'), { id: 'font-css', rel: 'stylesheet' });
+    document.head.append(link);
+  }
+  const href = fontsCss([f]);
+  if (link.href !== href) link.href = href;
+  const stack = `${f.family}, var(--font)`;
+  root.style.setProperty('--head-font', stack);
+  root.style.setProperty('--card-font', stack);
+}
+
 export function applyTheme(settings, { mode } = {}) {
   const root = document.documentElement;
   const token = tokenFor(settings);
@@ -105,6 +126,7 @@ export function applyTheme(settings, { mode } = {}) {
     if (settings.theme === 'velvet') root.style.setProperty(k, v);
     else root.style.removeProperty(k);
   }
+  applyFont(settings.font);
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
     requestAnimationFrame(() => { meta.content = getComputedStyle(root).getPropertyValue('--bg').trim() || '#fff8ec'; });

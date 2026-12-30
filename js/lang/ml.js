@@ -164,6 +164,9 @@ export default {
   designPlain: 'അല്ലെങ്കിൽ രണ്ട് നിറങ്ങളിൽ രാജകീയ വെൽവെറ്റ്',
   paletteLabel: 'നിറങ്ങൾ',
   flowerLabel: 'പൂവ്',
+  fontLabel: 'അക്ഷര ശൈലി',
+  fontTheme: 'ഡിസൈനിന്റേത്',
+  fontSample: 'ജന്മദിനാശംസകൾ',
   modeLabel: 'വെളിച്ചം അല്ലെങ്കിൽ ഇരുട്ട്',
   stepDetails: 'ക്ഷണത്തിലെ വാക്കുകൾ',
   titleLabel: 'തലക്കെട്ട് (വേണമെങ്കിൽ)',
@@ -247,4 +250,6 @@ export default {
   welcomeName: 'സ്വാഗതം, {name}!',
   makeTitle: 'ഉടൻ ആരുടെയെങ്കിലും ആഘോഷമുണ്ടോ?',
   makeSub: '2 മിനിറ്റിൽ തയ്യാർ · നിങ്ങളുടെ ഭാഷയിൽ',
+  greetHi: 'നമസ്കാരം, {name}! 👋',
+  greetBack: 'വീണ്ടും സ്വാഗതം, {name}! 👋',
 };

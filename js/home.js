@@ -39,6 +39,9 @@ function render() {
 
   const mine = myWalls();
   $('#mine-sec').hidden = !mine.length;
+  const name = localStorage.getItem('myName');
+  $('#home-greet').hidden = !(mine.length && name);
+  if (name) $('#home-greet').textContent = t('greetBack', { name });
   $('#mine').replaceChildren(...mine.map((w) => {
     const row = el('div', 'my-wall');
     row.append(el('span', 'my-wall-name', w.title || w.slug));
@@ -52,7 +55,7 @@ function render() {
 }
 
 // Demo only: a ready-made wall with made-up guests to try sign-in, private messages and admins.
-if (DEMO && seedSample) {
+if (DEMO && seedSample && !myWalls().length) {
   $('#sample-box').hidden = false;
   $('#sample-btn').addEventListener('click', async (e) => {
     e.currentTarget.disabled = true;

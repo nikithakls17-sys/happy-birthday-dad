@@ -1,7 +1,7 @@
 // Cleaning up a wall's settings. Shared by the server (server/walls.js) and the demo version
 // that runs without a server, so both accept exactly the same things.
 import {
-  EVENT_IDS, THEME_IDS, PALETTE_IDS, FLOWERS, LANG_IDS, LIMITS, eventById,
+  EVENT_IDS, THEME_IDS, PALETTE_IDS, FLOWERS, FONT_IDS, LANG_IDS, LIMITS, eventById,
 } from './config.js';
 
 const str = (v, max) => {
@@ -54,6 +54,7 @@ export function normalizeSettings(input = {}) {
     mode: oneOf(input.mode, ['light', 'dark'], 'light'),
     palette: oneOf(input.palette, PALETTE_IDS, 'maroon'),
     flower: oneOf(input.flower, FLOWERS, 'lotus'),
+    font: oneOf(input.font, FONT_IDS, 'theme'),
     lang: oneOf(input.lang, LANG_IDS, 'en'),
     // public: everyone with the link reads every message. private: guests see only their own;
     // the host and the family link see everything.

@@ -164,6 +164,9 @@ export default {
   designPlain: 'లేదా రెండు రంగుల రాజ వెల్వెట్',
   paletteLabel: 'రంగులు',
   flowerLabel: 'పువ్వు',
+  fontLabel: 'అక్షరాల శైలి',
+  fontTheme: 'డిజైన్‌దే',
+  fontSample: 'జన్మదిన శుభాకాంక్షలు',
   modeLabel: 'వెలుగు లేదా చీకటి',
   stepDetails: 'ఆహ్వానంపై మాటలు',
   titleLabel: 'శీర్షిక (కావాలంటే)',
@@ -247,4 +250,6 @@ export default {
   welcomeName: 'స్వాగతం, {name}!',
   makeTitle: 'త్వరలో ఎవరిదైనా వేడుక ఉందా?',
   makeSub: '2 నిమిషాల్లో సిద్ధం · మీ భాషలో',
+  greetHi: 'నమస్తే, {name}! 👋',
+  greetBack: 'మళ్ళీ స్వాగతం, {name}! 👋',
 };

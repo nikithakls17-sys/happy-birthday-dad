@@ -47,6 +47,22 @@ export const PALETTES = [
 ];
 export const PALETTE_IDS = PALETTES.map((p) => p.id);
 
+/** Text styles for headings, names and message cards. All free (SIL Open Font License) Google fonts.
+ *  'theme' keeps each design's own heading font. Body text stays Noto for easy reading in every script. */
+export const FONTS = [
+  { id: 'theme' },
+  { id: 'rozha',  name: 'Rozha One',   family: "'Rozha One'", g: 'Rozha+One' },
+  { id: 'tiro',   name: 'Tiro',        family: "'Tiro Devanagari Hindi'", g: 'Tiro+Devanagari+Hindi' },
+  { id: 'yatra',  name: 'Yatra One',   family: "'Yatra One'", g: 'Yatra+One' },
+  { id: 'amita',  name: 'Amita',       family: "'Amita'", g: 'Amita:wght@700' },
+  { id: 'cinzel', name: 'Cinzel',      family: "'Cinzel'", g: 'Cinzel:wght@600;700' },
+  { id: 'gotu',   name: 'Gotu',        family: "'Gotu'", g: 'Gotu' },
+  { id: 'kalam',  name: 'Kalam',       family: "'Kalam'", g: 'Kalam:wght@400;700' },
+];
+export const FONT_IDS = FONTS.map((f) => f.id);
+export const fontById = (id) => FONTS.find((f) => f.id === id) || FONTS[0];
+export const fontsCss = (list = FONTS) => `https://fonts.googleapis.com/css2?${list.filter((f) => f.g).map((f) => `family=${f.g}`).join('&')}&display=swap`;
+
 /** Flowers for the velvet designs (also used as each guest's token there). */
 export const FLOWERS = ['lotus', 'rose', 'marigold', 'jasmine', 'lily', 'hibiscus'];
 

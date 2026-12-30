@@ -164,6 +164,9 @@ export default {
   designPlain: 'किंवा दोन रंगांतील शाही मखमल',
   paletteLabel: 'रंग',
   flowerLabel: 'फूल',
+  fontLabel: 'अक्षरांची शैली',
+  fontTheme: 'डिझाइनची',
+  fontSample: 'वाढदिवसाच्या शुभेच्छा',
   modeLabel: 'प्रकाश की अंधार',
   stepDetails: 'निमंत्रणावरील शब्द',
   titleLabel: 'शीर्षक (हवे असल्यास)',
@@ -247,4 +250,6 @@ export default {
   welcomeName: 'स्वागत आहे, {name}!',
   makeTitle: 'लवकरच कोणाचा सोहळा आहे?',
   makeSub: '2 मिनिटांत तयार · तुमच्या भाषेत',
+  greetHi: 'नमस्कार, {name}! 👋',
+  greetBack: 'पुन्हा स्वागत आहे, {name}! 👋',
 };

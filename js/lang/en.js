@@ -168,6 +168,9 @@ export default {
   designPlain: 'Or royal velvet in two colours',
   paletteLabel: 'Colours',
   flowerLabel: 'Flower',
+  fontLabel: 'Text style',
+  fontTheme: 'Design’s own',
+  fontSample: 'Happy Birthday',
   modeLabel: 'Light or dark',
   stepDetails: 'Words on the invitation',
   titleLabel: 'Heading (if you like)',
@@ -252,4 +255,6 @@ export default {
   welcomeName: 'Welcome, {name}!',
   makeTitle: 'Celebrating someone soon?',
   makeSub: 'Ready in 2 minutes · in your language',
+  greetHi: 'Hi, {name}! 👋',
+  greetBack: 'Welcome back, {name}! 👋',
 };
