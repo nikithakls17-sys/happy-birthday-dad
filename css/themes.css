@@ -479,3 +479,63 @@ html[data-theme="motifs"] { --d4: #f2b8cf; --tiger: #e07a1f; }
   .stage > .wall-view { padding-top: 1rem; }
   .stage .scroll { max-width: none; padding: 0; }
 }
+
+/* ===== Motif Studio: motifs placed freely on the invitation ===== */
+.pm { position: absolute; display: block; pointer-events: none; transform-origin: 50% 50%; }
+.pm .pm-svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 3px 5px rgba(40, 15, 5, .12)); }
+.hero.has-placed .hero-deco { z-index: 1; }
+.hero .hero-deco:has(.pm-front) { z-index: 3; }
+.hero.has-placed .hero-deco .pm:not(.pm-front) { z-index: 1; }
+/* While designing: every motif can be picked up, even the ones behind the card */
+html.is-studio .pm { pointer-events: auto; cursor: grab; touch-action: none; }
+html.is-studio .pm:not(.pm-front) { opacity: .85; }
+html.is-studio .pm:active { cursor: grabbing; }
+html.is-studio .pm.is-sel { outline: 2px dashed #e0457b; outline-offset: 4px; border-radius: 6px; }
+.pm-h { display: none; position: absolute; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 2px solid #e0457b; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
+html.is-studio .pm.is-sel .pm-h { display: block; }
+.pm-resize { right: -14px; bottom: -14px; cursor: nwse-resize; }
+.pm-rotate { left: 50%; top: -34px; margin-left: -11px; cursor: grab; }
+.pm-rotate::after { content: ''; position: absolute; left: 50%; top: 20px; width: 2px; height: 12px; margin-left: -1px; background: #e0457b; }
+html.is-studio .hero { outline: 2px dashed rgba(224, 69, 123, .35); outline-offset: -2px; }
+.hero.has-placed { padding-top: 2.6rem; padding-bottom: 7rem; }
+.hero.has-placed .invite { margin-top: 3.4rem; }
+
+/* ===== Motif Studio v2: a motif in each fixed spot, all matched in size ===== */
+.card-slots { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.cs { position: absolute; display: grid; place-items: center; width: calc(var(--cs, 19.5%) * var(--k, 1)); aspect-ratio: 1; }
+.cs--tl { left: 0; top: 0; transform: translate(-26%, -30%); }
+.cs--tr { right: 0; top: 0; transform: translate(26%, -30%); }
+.cs--ml { left: 0; top: 50%; transform: translate(-34%, -50%); }
+.cs--mr { right: 0; top: 50%; transform: translate(34%, -50%); }
+.cs--bl { left: 0; bottom: 0; transform: translate(-26%, 34%); }
+.cs--br { right: 0; bottom: 0; transform: translate(26%, 34%); }
+.cs--bc { left: 50%; top: 100%; transform: translate(-50%, 10%); }
+.slot-svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 3px 5px rgba(40, 15, 5, .14)); transition: transform .25s ease; }
+.is-flip > .slot-svg { transform: scaleX(-1); }
+.hero.has-studio { padding-bottom: 8.5rem; }
+.hero.has-studio .invite { margin-top: 1.4rem; }
+.st-crest { display: grid; place-items: center; width: calc(6.2rem * var(--k, 1)); aspect-ratio: 1; margin: 0 auto; }
+.st-crest > svg.crest-token, .st-crest > .slot-svg { width: 100%; height: 100%; }
+.scroll-band { --bs: 58px; }
+@media (min-width: 600px) { .scroll-band { --bs: 80px; } }
+.st-band { display: grid; place-items: center; width: calc(var(--bs) * var(--k, 1)); aspect-ratio: 1; flex: none; }
+.st-foot { display: grid; place-items: center; width: calc(34px * var(--k, 1)); aspect-ratio: 1; flex: none; }
+@media (min-width: 600px) { .st-foot { width: calc(46px * var(--k, 1)); } }
+/* Gentle life on the wall */
+.cs .slot-svg { animation: drift-soft 9s ease-in-out infinite; }
+.cs:nth-child(2n) .slot-svg { animation-delay: -3s; }
+.is-flip.cs .slot-svg { animation: none; }
+@media (prefers-reduced-motion: reduce) { .cs .slot-svg { animation: none; } }
+
+/* Studio editing (inside the preview) */
+html.is-studio .card-slots { pointer-events: none; }
+html.is-studio [data-slot] { pointer-events: auto; cursor: grab; touch-action: none; border-radius: 14px; transition: box-shadow .15s ease, background .15s ease, opacity .15s ease; }
+html.is-studio [data-slot]:hover { box-shadow: 0 0 0 2px rgba(224, 69, 123, .45); background: rgba(255, 255, 255, .35); }
+html.is-studio [data-slot].is-sel { box-shadow: 0 0 0 3px #e0457b, 0 0 0 7px rgba(224, 69, 123, .2); background: rgba(255, 255, 255, .45); }
+html.is-studio [data-slot].is-over { box-shadow: 0 0 0 3px #1f9d6a, 0 0 0 8px rgba(31, 157, 106, .2); background: rgba(31, 157, 106, .12); }
+html.is-studio [data-slot].is-empty { border: 2px dashed rgba(224, 69, 123, .65); background: rgba(255, 255, 255, .55); cursor: pointer; }
+html.is-studio .is-lifted { opacity: .3; }
+.slot-plus { font: 600 1.4rem/1 system-ui, sans-serif; color: #e0457b; }
+.slot-ghost { position: fixed; left: 0; top: 0; z-index: 999; pointer-events: none; margin: 0 !important; box-shadow: 0 14px 30px rgba(0, 0, 0, .25) !important; background: rgba(255, 255, 255, .6); border-radius: 14px; }
+html.is-dragging, html.is-dragging * { cursor: grabbing !important; }
+html.is-studio .st-band.is-empty, html.is-studio .st-foot.is-empty { height: auto; }

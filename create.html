@@ -28,9 +28,20 @@
       <p class="site-lead" data-i18n="createIntro"></p>
     </header>
 
+
     <form id="create-form" class="create-grid" novalidate>
+      <div class="wizard">
+        <nav id="steps-nav" class="steps-nav" aria-label="Steps">
+          <ol>
+            <li><a href="#step-occasion"><span class="sn-num">1</span> <span data-i18n="stepOccasion">The occasion</span></a></li>
+            <li><a href="#step-people"><span class="sn-num">2</span> <span data-i18n="stepPeople">Who is it for?</span></a></li>
+            <li><a href="#step-design"><span class="sn-num">3</span> <span data-i18n="stepDesign">Choose a design</span></a></li>
+            <li><a href="#step-details"><span class="sn-num">4</span> <span data-i18n="stepDetails">Words on the invitation</span></a></li>
+          </ol>
+        </nav>
+        <div id="wizard" class="wizard-track">
       <!-- 1. Occasion -->
-      <fieldset class="step">
+      <fieldset class="step" id="step-occasion">
         <legend><span class="step-num">1</span> <span data-i18n="stepOccasion">The occasion</span></legend>
         <p class="field-label" id="occasion-q" data-i18n="occasionQ"></p>
         <div id="events" class="pick-grid" role="radiogroup" aria-labelledby="occasion-q"></div>
@@ -49,7 +60,7 @@
       </fieldset>
 
       <!-- 2. People -->
-      <fieldset class="step">
+      <fieldset class="step" id="step-people">
         <legend><span class="step-num">2</span> <span data-i18n="stepPeople">Who is it for?</span></legend>
         <p class="field-label" id="howmany" data-i18n="howMany"></p>
         <div class="seg" role="radiogroup" aria-labelledby="howmany">
@@ -66,13 +77,16 @@
       </fieldset>
 
       <!-- 3. Design -->
-      <fieldset class="step">
+      <fieldset class="step" id="step-design">
         <legend><span class="step-num">3</span> <span data-i18n="stepDesign">Choose a design</span></legend>
         <p class="field-label" data-i18n="designRich"></p>
         <div id="themes" class="theme-grid" role="radiogroup"></div>
-        <div id="motif-opts" hidden>
-          <p class="field-label" id="motif-label" data-i18n="motifLabel">Motifs (pick up to 3)</p>
-          <div id="motifs" class="pick-grid pick-grid--motif" role="group" aria-labelledby="motif-label"></div>
+        <div id="motif-opts" class="studio-cta" hidden>
+          <div class="studio-cta-text">
+            <p class="studio-cta-title"><span data-i18n="studioTitle">Motif Studio</span> <span class="badge-premium" data-i18n="premium">Premium</span></p>
+            <p class="hint" data-i18n="studioHint">Choose every motif on the invitation, the flower on top and the border, and borrow any design's background.</p>
+          </div>
+          <button id="open-studio" class="btn btn-primary" type="button"><i class="ic" data-icon="sparkle" aria-hidden="true"></i> <span data-i18n="studioOpen">Open Motif Studio</span></button>
         </div>
         <div id="velvet-card" class="theme-grid"></div>
         <div id="velvet-opts" hidden>
@@ -83,6 +97,8 @@
         </div>
         <p class="field-label" id="colors-label" data-i18n="colorsLabel"></p>
         <div id="colorways" class="chip-grid" role="radiogroup" aria-labelledby="colors-label"></div>
+        <details class="more-style" id="more-style">
+        <summary><i class="ic" data-icon="palette" aria-hidden="true"></i> <span data-i18n="moreStyle">More styling</span> <span class="more-sub" data-i18n="moreStyleSub">texture, text style, light or dark, animation</span><i class="ic more-chev" data-icon="chevron" aria-hidden="true"></i></summary>
         <p class="field-label" id="tex-label" data-i18n="texLabel"></p>
         <div id="textures" class="chip-grid" role="radiogroup" aria-labelledby="tex-label"></div>
         <div id="tex-place" class="seg seg--small" role="radiogroup" aria-labelledby="tex-place-label" hidden>
@@ -98,19 +114,18 @@
           <button type="button" class="seg-btn" data-mode="light" role="radio"><i class="ic" data-icon="sun" aria-hidden="true"></i> <span data-i18n="modeLight"></span></button>
           <button type="button" class="seg-btn" data-mode="dark" role="radio"><i class="ic" data-icon="moon" aria-hidden="true"></i> <span data-i18n="modeDark"></span></button>
         </div>
+        <p class="field-label" id="anim-label" data-i18n="animLabel">Animation on the wall</p>
+        <div class="seg" role="radiogroup" aria-labelledby="anim-label">
+          <button type="button" class="seg-btn" data-anim="design" role="radio"><i class="ic" data-icon="sparkle" aria-hidden="true"></i> <span data-i18n="animDesign">The design's own</span></button>
+          <button type="button" class="seg-btn" data-anim="petals" role="radio"><i class="ic" data-icon="flower" aria-hidden="true"></i> <span data-i18n="animPetals">Falling petals</span></button>
+          <button type="button" class="seg-btn" data-anim="none" role="radio"><i class="ic" data-icon="x" aria-hidden="true"></i> <span data-i18n="animNone">None</span></button>
+        </div>
+        </details>
       </fieldset>
 
-      <!-- Live preview: beside the form on wide screens, here on phones -->
-      <section class="preview-box" aria-labelledby="preview-title">
-        <h2 id="preview-title" class="preview-title"><i class="ic" data-icon="eye" aria-hidden="true"></i> <span data-i18n="previewTitle">Preview</span></h2>
-        <p class="hint" data-i18n="previewHint"></p>
-        <div class="phone"><div class="phone-screen">
-          <iframe id="preview" title="Preview" src="wall.html" loading="eager"></iframe>
-        </div></div>
-      </section>
 
       <!-- 4. Words -->
-      <fieldset class="step">
+      <fieldset class="step" id="step-details">
         <legend><span class="step-num">4</span> <span data-i18n="stepDetails">Words on the invitation</span></legend>
         <p class="field-label" data-i18n="coverLabel"></p>
         <p class="hint" data-i18n="coverHint"></p>
@@ -145,9 +160,7 @@
           </button>
         </div>
         <p class="hint" data-i18n="privacyHint"></p>
-      </fieldset>
-
-      <div class="create-submit">
+        <div class="create-submit">
         <div class="hp" aria-hidden="true"><label>Leave empty <input id="c-website" type="text" tabindex="-1" autocomplete="off"></label></div>
         <p id="create-error" class="form-error boxed" role="alert"></p>
         <button id="create-btn" class="btn btn-primary btn-xl btn-block" type="submit">
@@ -155,6 +168,24 @@
         </button>
         <p id="create-progress" class="status-line center" aria-live="polite"></p>
       </div>
+      </fieldset>
+
+        </div>
+        <div class="wizard-foot">
+          <button id="wiz-back" type="button" class="btn btn-ghost"><i class="ic" data-icon="back" aria-hidden="true"></i> <span data-i18n="wizBack">Back</span></button>
+          <span id="wiz-count" class="wiz-count" aria-live="polite"></span>
+          <button id="wiz-next" type="button" class="btn btn-primary"><span data-i18n="wizNext">Next</span> <i class="ic" data-icon="chevron" aria-hidden="true"></i></button>
+        </div>
+      </div>
+      <!-- Live preview: beside the form on wide screens, here on phones -->
+      <section class="preview-box is-page" aria-labelledby="preview-title">
+        <h2 id="preview-title" class="preview-title"><i class="ic" data-icon="eye" aria-hidden="true"></i> <span data-i18n="previewTitle">Preview</span>
+          <button id="view-phone" class="btn btn-primary btn-small preview-big" type="button" aria-pressed="false"><i class="ic" data-icon="phone" aria-hidden="true"></i> <span id="view-phone-text" data-i18n="viewPhone">See it on a phone</span></button>
+          <button id="open-big" class="icon-btn" type="button" data-i18n-title="bigPreview" title="Big preview"><i class="ic" data-icon="expand" aria-hidden="true"></i><span class="visually-hidden" data-i18n="bigPreview">Big preview</span></button></h2>
+        <div class="phone phone--tall"><div class="phone-screen" data-fill>
+          <iframe id="preview" title="Preview" src="wall.html" loading="eager"></iframe>
+        </div></div>
+      </section>
     </form>
 
     <!-- Done -->
@@ -186,5 +217,62 @@
       </div>
     </section>
   </main>
+  <!-- Motif Studio (premium): a motif in each fixed spot -->
+  <div id="studio" class="studio" hidden role="dialog" aria-modal="true" aria-labelledby="studio-title">
+    <header class="studio-head">
+      <button id="studio-menu" class="pill-btn studio-menu" type="button"><i class="ic" data-icon="menu" aria-hidden="true"></i> <span data-i18n="navMenu">Menu</span></button>
+      <h2 id="studio-title"><span data-i18n="studioTitle">Motif Studio</span> <span class="badge-premium" data-i18n="premium">Premium</span></h2>
+      <div class="studio-history">
+        <button id="st-undo" class="icon-btn" type="button" data-i18n-title="studioUndo" title="Undo"><i class="ic" data-icon="undo" aria-hidden="true"></i><span class="visually-hidden" data-i18n="studioUndo">Undo</span></button>
+        <button id="st-redo" class="icon-btn" type="button" data-i18n-title="studioRedo" title="Redo"><i class="ic" data-icon="redo-arrow" aria-hidden="true"></i><span class="visually-hidden" data-i18n="studioRedo">Redo</span></button>
+        <button id="st-reset" class="btn btn-ghost btn-small" type="button"><i class="ic" data-icon="back" aria-hidden="true"></i> <span data-i18n="studioReset">Back to the start</span></button>
+      </div>
+      <button id="studio-done" class="btn btn-primary" type="button"><i class="ic" data-icon="check" aria-hidden="true"></i> <span data-i18n="studioDone">Done</span></button>
+    </header>
+    <div class="studio-body">
+      <aside class="studio-palette">
+        <p class="field-label" data-i18n="studioLook">Background</p>
+        <div id="studio-bases" class="studio-bases" role="radiogroup"></div>
+        <p class="field-label" data-i18n="studioAdd">Motifs</p>
+        <div id="studio-art" class="studio-art"></div>
+      </aside>
+      <div class="studio-stage">
+        <div class="phone phone--studio"><div class="phone-screen" data-fill><iframe id="studio-frame" title="Motif Studio" src="wall.html"></iframe></div></div>
+      </div>
+      <aside class="studio-tools">
+        <div id="studio-none" class="studio-none"><i class="ic" data-icon="hand" aria-hidden="true"></i> <span data-i18n="studioPick">Tap a spot on the invitation, then tap a motif to put it there. Drag a motif to move it to another spot.</span></div>
+        <div id="studio-sel" class="studio-sel" hidden>
+          <p class="studio-sel-name" id="studio-sel-name"></p>
+          <p class="studio-sel-art" id="studio-sel-art"></p>
+          <div class="studio-btns">
+            <button type="button" class="btn btn-ghost" id="st-flip"><i class="ic" data-icon="flip" aria-hidden="true"></i> <span data-i18n="studioFlip">Flip</span></button>
+            <button type="button" class="btn btn-ghost" id="st-del"><i class="ic" data-icon="trash" aria-hidden="true"></i> <span data-i18n="studioDelete">Empty spot</span></button>
+          </div>
+        </div>
+        <label class="studio-range"><span data-i18n="studioSize">Size of the card motifs</span>
+          <input id="st-size" type="range" min="1" max="5" step="1">
+          <span class="studio-range-ends"><span data-i18n="sizeSmall">Small</span><span data-i18n="sizeBig">Big</span></span>
+        </label>
+        <p class="hint" data-i18n="studioSync">Every motif on the card is the same size, so they always look even.</p>
+        <button type="button" class="btn btn-ghost btn-small" id="st-clear"><span data-i18n="studioClear">Empty every spot</span></button>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Big preview: see the design at full size, on a phone or a laptop -->
+  <div id="bigview" class="bigview" hidden role="dialog" aria-modal="true" aria-labelledby="bigview-title">
+    <header class="studio-head">
+      <h2 id="bigview-title" data-i18n="bigPreview">Big preview</h2>
+      <div class="seg seg--small" role="radiogroup">
+        <button type="button" class="seg-btn" data-device="phone" role="radio" aria-checked="true" data-i18n="devPhone">Phone</button>
+        <button type="button" class="seg-btn" data-device="laptop" role="radio" aria-checked="false" data-i18n="devLaptop">Laptop</button>
+      </div>
+      <button id="bigview-close" class="btn btn-primary" type="button"><i class="ic" data-icon="x" aria-hidden="true"></i> <span data-i18n="close">Close</span></button>
+    </header>
+    <div class="bigview-stage">
+      <div class="phone phone--big"><div class="phone-screen"><iframe id="big-phone" title="Phone preview" src="wall.html"></iframe></div></div>
+      <div class="laptop" hidden><div class="laptop-screen phone-screen" data-w="1280"><iframe id="big-laptop" title="Laptop preview" src="wall.html"></iframe></div><div class="laptop-base"></div></div>
+    </div>
+  </div>
 </body>
 </html>

@@ -1,7 +1,7 @@
 // Cleaning up a wall's settings. Shared by the server (server/walls.js) and the demo version
 // that runs without a server, so both accept exactly the same things.
 import {
-  EVENT_IDS, THEME_IDS, PALETTE_IDS, FLOWERS, FONT_IDS, COLORWAY_IDS, TEXTURES, TEXTURE_PLACES, MOTIFS, LANG_IDS, LIMITS, eventById,
+  EVENT_IDS, THEME_IDS, PALETTE_IDS, FLOWERS, FONT_IDS, COLORWAY_IDS, TEXTURES, TEXTURE_PLACES, MOTIFS, STUDIO_ART, CARD_SLOTS, BAND_SLOTS, STUDIO_BASES, STUDIO_SIZES, ANIMATIONS, LANG_IDS, LIMITS, eventById,
 } from './config.js';
 
 const str = (v, max) => {
@@ -13,6 +13,22 @@ const longStr = (v, max) => {
   return s ? s.slice(0, max) : null;
 };
 const oneOf = (v, list, def) => (list.includes(v) ? v : def);
+const num = (v, lo, hi, def) => { const n = Number(v); return Number.isFinite(n) ? Math.round(Math.min(hi, Math.max(lo, n)) * 10) / 10 : def; };
+/** Motif Studio: which motif sits in each fixed spot (see CARD_SLOTS in config.js). */
+function studioOf(v) {
+  if (!v || typeof v !== 'object') return null;
+  const art = (x) => (STUDIO_ART.includes(x) ? x : null);
+  const cell = (c) => (c && art(c.m) ? { m: c.m, f: Boolean(c.f) } : null);
+  const card = {};
+  for (const k of CARD_SLOTS) { const c = cell(v.card?.[k]); if (c) card[k] = c; }
+  const band = Array.from({ length: BAND_SLOTS }, (_, i) => cell(Array.isArray(v.band) ? v.band[i] : null));
+  return {
+    base: oneOf(v.base, STUDIO_BASES, 'motifs'),
+    crest: art(v.crest), foot: art(v.foot),
+    size: Math.round(num(v.size, 1, STUDIO_SIZES, 3)),
+    card, band,
+  };
+}
 
 /** A title / subtitle may be a single string or one string per language. */
 function localized(v, max) {
@@ -58,6 +74,8 @@ export function normalizeSettings(input = {}) {
     colors: oneOf(input.colors, COLORWAY_IDS, 'theme'),
     texture: oneOf(input.texture, TEXTURES, 'theme'),
     motifs: [...new Set((Array.isArray(input.motifs) ? input.motifs : []).filter((m) => MOTIFS.includes(m)))].slice(0, 3),
+    studio: studioOf(input.studio),
+    animation: oneOf(input.animation, ANIMATIONS, 'design'),
     texturePlace: oneOf(input.texturePlace, TEXTURE_PLACES, 'page'),
     lang: oneOf(input.lang, LANG_IDS, 'en'),
     // public: everyone with the link reads every message. private: guests see only their own;

@@ -305,6 +305,16 @@ export async function setAdmin(slug, key, personId, admin) {
   await put('walls', stripWho(w));
 }
 
+export async function resetPin(slug, key, personId) {
+  const w = await hostWall(slug, key, { hostOnly: true });
+  const person = (w.people || []).find((p) => p.id === personId);
+  if (!person) throw fail(404, 'not found');
+  person.pin = String(Math.floor(Math.random() * 10000)).padStart(4, '0');
+  person.fails = 0; person.lockedUntil = null;
+  await put('walls', stripWho(w));
+  return { pin: person.pin };
+}
+
 export async function deleteWall(slug, key) {
   const w = await hostWall(slug, key, { hostOnly: true });
   for (const m of await messagesOf(slug)) await dropMessage(m);

@@ -30,7 +30,7 @@ export const THEMES = [
   { id: 'mughal',    token: 'rose',     swatch: ['#f3efe2', '#0e5a4a', '#c9a227'] },
   { id: 'cathedral', token: 'candle',   hidden: true, swatch: ['#f4f1ea', '#1d2f6f', '#c9a227'] },
   { id: 'kolam',     token: 'marigold', swatch: ['#fbf3dc', '#9b1c1c', '#2e7d32'] },
-  { id: 'motifs',    token: 'lotus',    swatch: ['#f6e7dc', '#a8455a', '#9fb4c3'] },
+  { id: 'motifs',    token: 'lotus', motif: 'tiger', swatch: ['#f6e7dc', '#a8455a', '#9fb4c3'] },
   { id: 'velvet',    token: null,       hidden: true, swatch: ['#4a0d1a', '#d4af37', '#4a0d1a'] },
 ];
 export const THEME_IDS = THEMES.map((t) => t.id);
@@ -56,6 +56,26 @@ export const TEXTURES = ['theme', 'none', 'buti', 'bandhani', 'shisha', 'banjara
 export const MOTIFS = ['tiger', 'elephant', 'peacock', 'cow', 'paisley', 'fish', 'bird', 'tree', 'jhumka', 'mandala', 'shisha'];
 export const WIDE_MOTIFS = ['tiger', 'elephant', 'cow', 'fish'];
 export const DEFAULT_MOTIFS = ['tiger', 'peacock', 'elephant'];
+/** Motif Studio (premium, the whole Motifs of India design): what can go in each spot.
+ *  '@' is the design's own flower, drawn in its colours. */
+export const STUDIO_ART = ['@', ...MOTIFS, 'lotus', 'marigold', 'rose', 'hibiscus', 'diya', 'lamp', 'lantern', 'jharokha', 'palm', 'banana-leaf', 'crescent'];
+/** Fixed spots: four corners and two sides of the invitation card, one under it, the flower on top,
+ *  five along the wall's top border and the repeating motif along its bottom border. */
+export const CARD_SLOTS = ['tl', 'tr', 'ml', 'mr', 'bl', 'br', 'bc'];
+export const BAND_SLOTS = 5;
+/** The look a Motifs of India wall borrows: its own, or the background of any other design. */
+export const STUDIO_BASES = ['motifs', 'lotus', 'rajwada', 'mughal', 'kolam'];
+export const STUDIO_SIZES = 5;
+export const defaultStudio = (motifs = DEFAULT_MOTIFS) => {
+  const [a = 'tiger', b = 'peacock', c = 'elephant'] = motifs;
+  return {
+    base: 'motifs', crest: '@', size: 3, foot: '@',
+    card: { bc: { m: a, f: false } },
+    band: [{ m: b, f: false }, { m: '@', f: false }, { m: a, f: false }, { m: '@', f: false }, { m: c, f: true }],
+  };
+};
+/** The gentle animation on a wall: the design's own (ripples, sparks, stars…), falling petals, or none. */
+export const ANIMATIONS = ['design', 'petals', 'none'];
 /** Where a texture goes: the page behind everything, the wall's panel, or both. */
 export const TEXTURE_PLACES = ['page', 'panel', 'both'];
 

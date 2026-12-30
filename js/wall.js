@@ -6,6 +6,8 @@ import { displayNames, pickLocalized, eventById } from './config.js';
 import { DEMO, wallUrl, pageSlug, adminManageUrl } from './routes.js';
 import { toast, myWalls } from './site.js';
 import { iconEl } from './icons.js';
+import { chime } from './sound.js';
+import { mountNav } from './nav.js';
 
 const $ = (sel) => document.querySelector(sel);
 const PAGE_SIZE = 12;
@@ -158,9 +160,30 @@ function renderPrivacyNote() {
   setText($('#thanks-body'), isPrivate() ? 'privThanks' : 'thanksBody');
 }
 
+/** A gentle animation that suits each design: ripples on the lotus pond, sparks rising from the
+ *  Rajwada diyas, stars over the Mughal garden, rangoli dots blooming in the Kolam courtyard and
+ *  paper kites over Motifs of India. Only a few, slowly, and none for people who turn motion off. */
+const FX = { lotus: ['ripples', 7], rajwada: ['sparks', 10], mughal: ['stars', 12], kolam: ['rangoli', 7], motifs: ['kites', 4], cathedral: ['stars', 10], velvet: ['stars', 10] };
+function addAmbient() {
+  const root = document.documentElement;
+  const choice = wall.settings.animation || 'design';
+  let box = document.querySelector('.wall-fx');
+  if (choice === 'none') { box?.remove(); return; }
+  const [kind, n] = choice === 'petals' ? ['petals', 9] : root.dataset.custom === 'motifs' ? FX.motifs : (FX[root.dataset.theme] || FX.lotus);
+  if (box?.dataset.fx === kind) return;
+  box?.remove();
+  box = document.createElement('div');
+  box.className = 'wall-fx';
+  box.dataset.fx = kind;
+  box.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < n; i += 1) box.append(document.createElement('i'));
+  document.body.prepend(box);
+}
+
 function applyDesign() {
   const mode = PREVIEW ? wall.settings.mode : (localStorage.getItem(`mode:${wall.slug}`) || wall.settings.mode);
   token = applyTheme(wall.settings, { mode });
+  addAmbient();
   $('#mode-btn').replaceChildren(iconEl(document.documentElement.dataset.mode === 'dark' ? 'sun' : 'moon'));
 }
 
@@ -397,6 +420,7 @@ $('#mv-photo-next').addEventListener('click', () => stepPhoto(1));
 
 async function openMessage(id, photoIndex = 0) {
   if (state.messages.find((x) => x.id === id)?.locked) { toast(t('lockedMsg')); return; }
+  if (!PREVIEW && msgView.hidden) chime(0.4); // a soft sparkle when a message opens (not when paging through)
   currentMsgIndex = state.messages.findIndex((x) => x.id === id);
   let m = state.messages[currentMsgIndex];
   if (!m) {
@@ -563,6 +587,7 @@ function wantForm() {
 }
 
 function openForm({ replace = false } = {}) {
+  if (!PREVIEW) chime(0.55);
   formView.hidden = false;
   form.hidden = false;
   $('#thanks').hidden = true;
@@ -921,6 +946,7 @@ form.addEventListener('submit', async (e) => {
     form.hidden = true;
     $('#thanks').hidden = false;
     $('#thanks-title').textContent = t('thanksTitle', { name });
+    chime();
     showFeedback();
     formView.scrollTop = 0;
     $('#thanks-title').focus({ preventScroll: true });
@@ -1183,12 +1209,69 @@ async function previewUpdate(data) {
   showSamples();
 }
 
+/* ================= Motif Studio: tap a spot to choose it, drag a motif to another spot (preview only) ================= */
+if (PREVIEW) {
+  const tell = (msg) => window.parent?.postMessage(msg, location.origin);
+  const on = () => document.documentElement.classList.contains('is-studio');
+  let act = null;
+  addEventListener('pointerdown', (e) => {
+    if (!on()) return;
+    const slot = e.target.closest('[data-slot]');
+    if (!slot) { if (!e.target.closest('button, a, select')) tell({ type: 'studio-select', slot: '' }); return; }
+    e.preventDefault();
+    act = { slot, from: slot.dataset.slot, x0: e.clientX, y0: e.clientY, ghost: null, filled: !slot.classList.contains('is-empty') };
+  });
+  addEventListener('pointermove', (e) => {
+    if (!act || !act.filled) return;
+    if (!act.ghost && Math.hypot(e.clientX - act.x0, e.clientY - act.y0) < 6) return;
+    if (!act.ghost) {
+      const r = act.slot.getBoundingClientRect();
+      act.ghost = act.slot.cloneNode(true);
+      act.ghost.className = `${act.slot.className} slot-ghost`;
+      Object.assign(act.ghost.style, { width: `${r.width}px`, height: `${r.height}px` });
+      document.body.append(act.ghost);
+      act.slot.classList.add('is-lifted');
+      document.documentElement.classList.add('is-dragging');
+    }
+    act.ghost.style.transform = `translate(${e.clientX}px, ${e.clientY}px) translate(-50%, -50%) scale(1.08)`;
+    const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-slot]');
+    document.querySelectorAll('[data-slot].is-over').forEach((n) => n !== over && n.classList.remove('is-over'));
+    if (over && over !== act.slot) over.classList.add('is-over');
+  });
+  const end = (e) => {
+    if (!act) return;
+    const { ghost, from, slot } = act;
+    act = null;
+    document.documentElement.classList.remove('is-dragging');
+    slot.classList.remove('is-lifted');
+    document.querySelectorAll('[data-slot].is-over').forEach((n) => n.classList.remove('is-over'));
+    if (ghost) {
+      ghost.remove();
+      const to = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-slot]')?.dataset.slot;
+      if (to && to !== from) tell({ type: 'studio-move', from, to });
+      return;
+    }
+    tell({ type: 'studio-select', slot: from });
+  };
+  addEventListener('pointerup', end);
+  addEventListener('pointercancel', () => { if (act?.ghost) act.ghost.remove(); act = null; document.documentElement.classList.remove('is-dragging'); });
+  addEventListener('keydown', (e) => {
+    if (!on()) return;
+    if (e.key === 'Delete' || e.key === 'Backspace') tell({ type: 'studio-key', key: 'delete' });
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); tell({ type: 'studio-key', key: e.shiftKey ? 'redo' : 'undo' }); }
+  });
+}
+
 if (PREVIEW) {
   document.documentElement.classList.add('is-preview');
   $('#preview-banner').hidden = false;
   window.addEventListener('message', (e) => {
     if (e.origin !== location.origin || e.data?.type !== 'preview') return;
     if (e.data.showcase) $('#preview-banner').hidden = true; // the example on the front page
+    const root = document.documentElement;
+    root.classList.toggle('is-studio', Boolean(e.data.studio));
+    root.dataset.studioSel = e.data.studioSel || '';
+    if (e.data.studio) $('#preview-banner').hidden = true;
     previewUpdate(e.data);
   });
   await initI18n(new URLSearchParams(location.search).get('lang') || 'en');
@@ -1200,6 +1283,7 @@ if (PREVIEW) {
   await initI18n(wall.settings.lang);
   applyDesign();
   refreshLanguage();
+  mountNav({ current: 'wall', slot: '.topbar-group', dockable: false });
   start();
   // Someone opened the admin link: ask them to sign in (or join) to become an admin.
   // Pasting the admin link while already on the wall only changes the # part: start afresh to read it.

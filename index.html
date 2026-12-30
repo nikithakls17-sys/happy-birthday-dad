@@ -27,15 +27,18 @@
   </div>
 
   <header class="home-hero">
+    <div class="petals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="hero-copy">
       <p id="home-greet" class="greet" hidden></p>
-      <p class="home-kicker" data-i18n="tagline"></p>
-      <h1 class="site-title" data-i18n="appName">Shubh Sandesh</h1>
-      <p class="site-lead" data-i18n="homeLead"></p>
-      <div class="hero-actions">
-        <a class="btn btn-primary btn-xl" href="create.html"><i class="ic" data-icon="sparkle" aria-hidden="true"></i> <span data-i18n="startBtn">Create a wall</span></a>
+      <p class="home-kicker rise" data-i18n="tagline"></p>
+      <h1 class="site-title hero-big rise" data-i18n="heroTitle">Every blessing, in one beautiful wall</h1>
+      <p class="hero-for rise"><span data-i18n="heroFor">Made for</span> <span id="hero-for-word" class="hero-for-word"></span></p>
+      <p class="site-lead rise" data-i18n="homeLead"></p>
+      <div class="hero-actions rise">
+        <a class="btn btn-primary btn-xl btn-glow" href="create.html"><i class="ic" data-icon="sparkle" aria-hidden="true"></i> <span data-i18n="startBtn">Create a wall</span></a>
+        <a class="btn btn-ghost" href="#designs-title"><i class="ic" data-icon="palette" aria-hidden="true"></i> <span data-i18n="heroCta2">See the designs</span></a>
       </div>
-      <ul class="feats">
+      <ul class="feats rise">
         <li><i class="ic" data-icon="camera" aria-hidden="true"></i> <span data-i18n="feat1"></span></li>
         <li><i class="ic" data-icon="globe" aria-hidden="true"></i> <span data-i18n="feat2"></span></li>
         <li><i class="ic" data-icon="lock" aria-hidden="true"></i> <span data-i18n="feat3"></span></li>
@@ -45,36 +48,69 @@
         <p class="hint">Makes a private 60th-birthday wall with 5 made-up guests, their PINs, messages and photos, and opens its manage page. Only on this phone.</p>
       </div>
     </div>
-    <div class="hero-show" aria-hidden="true">
-      <div class="phone phone--hero"><div class="phone-screen"><iframe id="hero-preview" title="Example wall" src="wall.html" loading="lazy" tabindex="-1"></iframe></div></div>
+    <div class="hero-show">
+      <div class="hero-orbit" aria-hidden="true">
+        <span class="orb orb-1 js-art" data-art="tiger"></span>
+        <span class="orb orb-2 js-art" data-art="peacock"></span>
+        <span class="orb orb-3 js-art" data-art="diya"></span>
+        <span class="orb orb-4 js-art" data-art="lotus"></span>
+        <span class="orb orb-5 js-art" data-art="elephant"></span>
+        <span class="orb orb-6 js-art" data-art="marigold"></span>
+      </div>
+      <div class="phone phone--hero" aria-hidden="true"><div class="phone-screen"><iframe id="hero-preview" title="Example wall" src="wall.html" loading="lazy" tabindex="-1"></iframe></div></div>
+      <div class="show-cap">
+        <p id="show-name" class="show-name" aria-live="polite"></p>
+        <div id="show-dots" class="show-dots" role="group" data-i18n-aria="designsTitle"></div>
+      </div>
     </div>
   </header>
+
+  <div class="marquee" aria-hidden="true"><div id="marquee" class="marquee-track"></div></div>
 
   <section id="mine-sec" class="home-sec" hidden aria-labelledby="mine-title">
     <h2 id="mine-title" data-i18n="myWalls"></h2>
     <div id="mine" class="my-walls"></div>
   </section>
 
-  <section class="home-sec" aria-labelledby="occ-title">
+  <section class="home-sec sec-why reveal" aria-labelledby="why-title">
+    <h2 id="why-title" data-i18n="whyTitle">Why families love it</h2>
+    <div class="why">
+      <article class="why-card"><span class="why-ic"><i class="ic" data-icon="whatsapp" aria-hidden="true"></i></span><h3 data-i18n="why1t"></h3><p data-i18n="why1d"></p></article>
+      <article class="why-card"><span class="why-ic"><i class="ic" data-icon="mic" aria-hidden="true"></i></span><h3 data-i18n="why2t"></h3><p data-i18n="why2d"></p></article>
+      <article class="why-card"><span class="why-ic"><i class="ic" data-icon="globe" aria-hidden="true"></i></span><h3 data-i18n="why3t"></h3><p data-i18n="why3d"></p></article>
+      <article class="why-card"><span class="why-ic"><i class="ic" data-icon="lock" aria-hidden="true"></i></span><h3 data-i18n="why4t"></h3><p data-i18n="why4d"></p></article>
+      <article class="why-card"><span class="why-ic"><i class="ic" data-icon="download" aria-hidden="true"></i></span><h3 data-i18n="why5t"></h3><p data-i18n="why5d"></p></article>
+      <article class="why-card"><span class="why-ic"><i class="ic" data-icon="palette" aria-hidden="true"></i></span><h3 data-i18n="why6t"></h3><p data-i18n="why6d"></p></article>
+    </div>
+  </section>
+
+  <section class="home-sec sec-occ reveal" aria-labelledby="occ-title">
     <h2 id="occ-title" data-i18n="occasionsTitle"></h2>
     <div id="occasions" class="tiles"></div>
   </section>
 
-  <section class="home-sec" aria-labelledby="designs-title">
+  <section class="home-sec sec-designs reveal" aria-labelledby="designs-title">
     <h2 id="designs-title" data-i18n="designsTitle"></h2>
     <div id="designs" class="tiles tiles-designs"></div>
   </section>
 
-  <section class="home-sec" aria-labelledby="how-title">
+  <section class="home-sec sec-how reveal" aria-labelledby="how-title">
     <h2 id="how-title" data-i18n="howTitle"></h2>
     <ol class="how">
       <li><span class="how-num">1</span><i class="ic how-ic" data-icon="palette" aria-hidden="true"></i><span data-i18n="how1"></span></li>
       <li><span class="how-num">2</span><i class="ic how-ic" data-icon="whatsapp" aria-hidden="true"></i><span data-i18n="how2"></span></li>
       <li><span class="how-num">3</span><i class="ic how-ic" data-icon="heart" aria-hidden="true"></i><span data-i18n="how3"></span></li>
     </ol>
-    <div class="home-cta">
-      <a class="btn btn-primary btn-xl" href="create.html"><i class="ic" data-icon="sparkle" aria-hidden="true"></i> <span data-i18n="startBtn">Create a wall</span></a>
+  </section>
+
+  <section class="cta-band reveal" aria-labelledby="cta-title">
+    <div class="cta-inner">
+      <span class="cta-art js-art" data-art="diya" aria-hidden="true"></span>
+      <h2 id="cta-title" data-i18n="ctaTitle">Some days come only once. Keep every blessing.</h2>
+      <p data-i18n="ctaSub">Ready in two minutes. Free. In your language.</p>
+      <a class="btn btn-xl cta-btn" href="create.html"><i class="ic" data-icon="sparkle" aria-hidden="true"></i> <span data-i18n="startBtn">Create a wall</span></a>
     </div>
   </section>
+  <footer class="site-foot"><span data-i18n="appName">Shubh Sandesh</span> · <span data-i18n="footMade">Made with love in India</span></footer>
 </body>
 </html>

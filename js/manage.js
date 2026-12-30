@@ -2,10 +2,12 @@
 // open /w/<slug>/manage with no key: their sign-in on this phone is enough.
 import * as api from './api.js';
 import { hydrateIcons, iconEl } from './icons.js';
+import { mountNav } from './nav.js';
 import { displayNames, pickLocalized } from './config.js';
 import { rememberWall, forgetWall, copyText, toast } from './site.js';
 import { wallUrl, editUrl, home, pageSlug, adminUrl } from './routes.js';
 hydrateIcons();
+mountNav();
 
 const $ = (sel) => document.querySelector(sel);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -45,6 +47,7 @@ async function load() {
   // The design, words and deleting the whole wall stay with the person who made it.
   $('#edit').hidden = !isHost || !key;
   $('#danger-zone').hidden = !isHost || !key;
+  document.querySelector('#manage-nav .sn-danger').hidden = !isHost || !key;
   document.title = `Manage · ${title}`;
   $('#title').textContent = title;
   $('#stats').textContent = `${stats.messages} messages · ${stats.photos} photos · ${stats.voices} voice notes · ${fmtBytes(stats.bytes)}`;
@@ -133,6 +136,23 @@ function renderPeople(people, me, isHost) {
     const pin = el('span', 'person-pin', p.pin);
     pin.title = 'PIN';
     row.append(who, pin);
+    if (isHost) {
+      const r = el('button', 'btn btn-ghost btn-small', 'New PIN');
+      r.type = 'button';
+      r.title = `Give ${p.name} a new PIN`;
+      r.addEventListener('click', async () => {
+        if (!confirm(`Give ${p.name} a new 4-digit PIN? Their old PIN stops working. Tell them the new one.`)) return;
+        r.disabled = true;
+        try {
+          const { pin: fresh } = await api.resetPin(slug, key, p.id);
+          pin.textContent = fresh;
+          pin.classList.add('is-new');
+          toast(`${p.name}'s new PIN is ${fresh}`);
+        } catch { toast('Could not change it. Please try again.'); }
+        r.disabled = false;
+      });
+      pin.after(r);
+    }
     if (p.id !== me || isHost) {
       const b = el('button', p.admin ? 'btn btn-ghost' : 'btn btn-secondary', p.admin ? 'Remove admin' : 'Make admin');
       b.type = 'button';
@@ -163,3 +183,31 @@ $('#delete-wall').addEventListener('click', async () => {
 
 if (!key && !person) fail('Please open the full manage link you saved. If you are an admin, sign in on the wall first, then tap “Manage”.');
 else load();
+
+/* Side navigation: highlight the section on screen; ?s= / #…&s= opens a section straight away. */
+{
+  const links = [...document.querySelectorAll('#manage-nav a')];
+  const mark = (id) => links.forEach((a) => { if (a.getAttribute('href') === `#${id}`) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  const spy = () => {
+    let cur = null;
+    for (const a of links) {
+      const t = document.querySelector(a.getAttribute('href'));
+      if (t && t.offsetParent && t.getBoundingClientRect().top <= innerHeight * 0.3) cur = t.id;
+    }
+    mark(cur || 'sec-share');
+  };
+  addEventListener('scroll', () => requestAnimationFrame(spy), { passive: true });
+  links.forEach((a) => a.addEventListener('click', (e) => {
+    const t = document.querySelector(a.getAttribute('href'));
+    if (!t) return;
+    e.preventDefault();
+    t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    mark(t.id);
+  }));
+  const want = new URLSearchParams(location.hash.slice(1)).get('s') || new URLSearchParams(location.search).get('s');
+  if (want) {
+    const go = () => { const t = document.getElementById(`sec-${want}`) || document.getElementById(want); if (t && t.offsetParent) { t.scrollIntoView({ block: 'start' }); mark(t.id); return true; } return false; };
+    const iv = setInterval(() => { if (go()) clearInterval(iv); }, 150);
+    setTimeout(() => clearInterval(iv), 6000);
+  }
+}

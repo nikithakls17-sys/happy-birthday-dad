@@ -26,7 +26,19 @@
     <p id="error" class="form-error boxed" role="alert"></p>
 
     <div id="tools" hidden>
-      <div class="step">
+      <nav id="manage-nav" class="manage-nav" aria-label="Sections">
+        <ol>
+          <li><a href="#sec-share"><i class="ic" data-icon="send" aria-hidden="true"></i> Share</a></li>
+          <li><a href="#sec-settings"><i class="ic" data-icon="settings" aria-hidden="true"></i> Settings</a></li>
+          <li><a href="#sec-admins"><i class="ic" data-icon="crown" aria-hidden="true"></i> Admins</a></li>
+          <li><a href="#sec-people"><i class="ic" data-icon="users" aria-hidden="true"></i> People &amp; PINs</a></li>
+          <li><a href="#sec-wall"><i class="ic" data-icon="palette" aria-hidden="true"></i> Design &amp; download</a></li>
+          <li><a href="#sec-messages"><i class="ic" data-icon="pen" aria-hidden="true"></i> Messages</a></li>
+          <li class="sn-danger"><a href="#danger-zone"><i class="ic" data-icon="trash" aria-hidden="true"></i> Delete wall</a></li>
+        </ol>
+      </nav>
+      <div class="manage-body">
+      <div class="step" id="sec-share">
         <p class="field-label">Link for family and friends</p>
         <p id="wall-url" class="link-box"></p>
         <div class="row">
@@ -34,7 +46,7 @@
           <a id="share-wa" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener"><i class="ic" data-icon="whatsapp" aria-hidden="true"></i> Share on WhatsApp</a>
         </div>
       </div>
-      <div class="step">
+      <div class="step" id="sec-settings">
         <p class="field-label" id="privacy-label">Who can read the messages?</p>
         <div class="priv-opts" role="radiogroup" aria-labelledby="privacy-label">
           <button type="button" class="priv-btn" data-privacy="public" role="radio">
@@ -47,7 +59,7 @@
           </button>
         </div>
       </div>
-      <div class="step">
+      <div class="step" id="sec-admins">
         <p class="field-label"><i class="ic" data-icon="crown" aria-hidden="true"></i> Admin link for the person being celebrated</p>
         <p class="hint">Whoever opens this link and signs in (name + PIN) becomes an admin: they can read every message, see everyone's name and PIN, delete messages and make others admins. Send it only to them.</p>
         <p id="admin-url" class="link-box"></p>
@@ -56,27 +68,28 @@
           <a id="share-admin" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener"><i class="ic" data-icon="whatsapp" aria-hidden="true"></i> Send on WhatsApp</a>
         </div>
       </div>
-      <div class="step">
+      <div class="step" id="sec-people">
         <p class="field-label"><i class="ic" data-icon="users" aria-hidden="true"></i> People who signed in <span id="people-count" class="hint"></span></p>
-        <p class="hint">Everyone picks a name and a 4-digit PIN. If someone forgets their PIN, you can tell them from here. Tap “Make admin” to give someone the same powers as you.</p>
+        <p class="hint">Everyone picks a name and a 4-digit PIN. If someone forgets their PIN, tell them the one shown here, or give them a new one with “New PIN”. Tap “Make admin” to give someone the same powers as you.</p>
         <div id="people" class="people"></div>
       </div>
-      <div class="bar">
+      <div class="bar" id="sec-wall">
         <a id="open-wall" class="btn btn-primary" href="#"><i class="ic" data-icon="lotus" aria-hidden="true"></i> Open the wall</a>
         <a id="edit" class="btn btn-secondary" href="#"><i class="ic" data-icon="palette" aria-hidden="true"></i> Change design and words</a>
-        <a id="download" class="btn btn-secondary" href="#" download>⬇️ Download everything (ZIP)</a>
+        <a id="download" class="btn btn-secondary" href="#" download><i class="ic" data-icon="download" aria-hidden="true"></i> Download everything (ZIP)</a>
       </div>
       <p id="zip-hint" class="hint"></p>
       <p class="hint" id="zip-about">The ZIP has <b>photos/</b>, <b>voice/</b>, <b>messages.csv</b> (opens in Excel) and <b>messages.html</b>.
         Unzip it first, then open messages.html and use Print → “Save as PDF” for a keepsake.</p>
 
-      <h2 class="preview-title" style="margin-top:1.5rem">Messages</h2>
+      <h2 id="sec-messages" class="preview-title" style="margin-top:1.5rem">Messages</h2>
       <div id="list"></div>
 
       <div id="danger-zone" class="danger-zone">
         <p class="field-label">Delete this whole wall</p>
         <p class="hint">Removes every message, photo and voice note for good. Download the ZIP first if you want to keep them.</p>
         <button id="delete-wall" type="button" class="btn btn-danger"><i class="ic" data-icon="trash" aria-hidden="true"></i> Delete wall</button>
+      </div>
       </div>
     </div>
   </main>

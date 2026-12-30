@@ -1,11 +1,13 @@
 // "Create your wall" (and, with ?edit=<slug>#k=<key>, "Edit your wall").
-import { t, initI18n, applyI18n, fillLangSelect, getLang } from './i18n.js';
-import { EVENTS, THEMES, PALETTES, FLOWERS, FONTS, COLORWAYS, TEXTURES, MOTIFS, DEFAULT_MOTIFS, LANGS, eventById, fontsCss } from './config.js';
+import { t, initI18n, applyI18n, fillLangSelect, getLang, setText } from './i18n.js';
+import { EVENTS, THEMES, PALETTES, FLOWERS, FONTS, COLORWAYS, TEXTURES, MOTIFS, DEFAULT_MOTIFS, STUDIO_ART, CARD_SLOTS, STUDIO_BASES, STUDIO_SIZES, defaultStudio, LANGS, eventById, fontsCss } from './config.js';
 import { textureSample } from './textures.js';
 import { injectArt, icon } from './art.js';
-import { velvetVars } from './themes.js';
+import { velvetVars, tokenFor } from './themes.js';
 import { iconEl } from './icons.js';
 import { fitPhones } from './phone.js';
+import { mountNav } from './nav.js';
+import { chime } from './sound.js';
 import * as api from './api.js';
 import { wallUrl, manageUrl, adminUrl } from './routes.js';
 import { rememberWall, copyText, toast } from './site.js';
@@ -20,7 +22,7 @@ const KEY = new URLSearchParams(location.hash.slice(1)).get('k') || '';
 const s = {
   event: 'birthday', eventLabel: '', milestone: '', date: '',
   people: [{ name: '' }], groupName: '', count: 1,
-  theme: 'lotus', palette: 'maroon', flower: 'lotus', font: 'theme', colors: 'theme', texture: 'theme', texturePlace: 'page', motifs: [...DEFAULT_MOTIFS], mode: 'light', privacy: 'public',
+  theme: 'lotus', palette: 'maroon', flower: 'lotus', font: 'theme', colors: 'theme', texture: 'theme', texturePlace: 'page', motifs: [...DEFAULT_MOTIFS], studio: defaultStudio(), animation: 'design', mode: 'light', privacy: 'public',
   title: '', subtitle: '', host: '', lang: 'en',
 };
 // Tapping an occasion or design on the front page opens this page with it already chosen.
@@ -46,7 +48,8 @@ function renderEvents() {
     b.type = 'button';
     b.setAttribute('role', 'radio');
     b.dataset.event = ev.id;
-    b.append(iconEl(ev.icon, 'pick-ic'), el('span', 'pick-name', t(`ev_${ev.id}`)));
+    b.title = t(`ev_${ev.id}`);
+    b.append(iconEl(ev.icon, 'pick-ic'), el('span', 'pick-name', t(`ev_${ev.id}`).split(' / ')[0]));
     b.addEventListener('click', () => { s.event = ev.id; sync(); });
     return b;
   }));
@@ -69,6 +72,7 @@ function renderThemes() {
     const txt = el('span', 'theme-text');
     txt.append(el('span', 'theme-name', t(`th_${th.id}`)), el('span', 'theme-desc', t(`th_${th.id}_d`)));
     b.append(sw, txt);
+    if (th.id === 'motifs') b.append(el('span', 'badge-premium', t('premium')));
     b.addEventListener('click', () => { s.theme = th.id; renderLooks(); renderMotifs(); sync(); });
     return b;
   };
@@ -100,24 +104,9 @@ function renderVelvetOpts() {
   }));
 }
 
-/** Motifs of India: tap to add or remove; at most 3 (the oldest one drops off). */
+/** Motifs of India (premium): everything is chosen in the Motif Studio. */
 function renderMotifs() {
   $('#motif-opts').hidden = s.theme !== 'motifs';
-  $('#motifs').replaceChildren(...MOTIFS.map((m) => {
-    const b = el('button', 'pick');
-    b.type = 'button';
-    const on = s.motifs.includes(m);
-    b.setAttribute('aria-pressed', String(on));
-    b.setAttribute('aria-checked', String(on));
-    const n = s.motifs.indexOf(m);
-    b.append(icon(m, 'pick-icon'), el('span', 'pick-name', t(`mo_${m}`)));
-    if (on) b.append(el('span', 'pick-num', String(n + 1)));
-    b.addEventListener('click', () => {
-      s.motifs = on ? s.motifs.filter((x) => x !== m) : [...s.motifs, m].slice(-3);
-      renderMotifs(); sync();
-    });
-    return b;
-  }));
 }
 
 /** Colour sets and textile textures: small chips with a sample. */
@@ -164,16 +153,15 @@ function renderFonts() {
   if (!document.getElementById('font-css')) {
     document.head.append(Object.assign(document.createElement('link'), { id: 'font-css', rel: 'stylesheet', href: fontsCss() }));
   }
-  const names = s.people.map((p) => p.name).filter(Boolean).slice(0, 2).join(' & ') || t('fontSample');
   $('#fonts').replaceChildren(...FONTS.map((f) => {
     const b = el('button', 'font-card');
     b.type = 'button';
     b.setAttribute('role', 'radio');
     b.dataset.font = f.id;
-    const sample = el('span', 'font-sample', names);
-    if (f.family) sample.style.fontFamily = `${f.family}, var(--font)`;
-    else sample.style.fontFamily = 'var(--font)';
-    b.append(sample, el('span', 'font-name', f.family ? f.name : t('fontTheme')));
+    // Just the style's own name, written in that style
+    const name = el('span', 'font-sample', f.family ? f.name : t('fontTheme'));
+    name.style.fontFamily = f.family ? `${f.family}, var(--font)` : 'var(--head-font, var(--font))';
+    b.append(name);
     b.addEventListener('click', () => { s.font = f.id; sync(); });
     return b;
   }));
@@ -250,9 +238,8 @@ function sync() {
   choose($('#fonts'), 'data-font', s.font);
   choose($('#colorways'), 'data-colors', s.colors);
   choose($('#textures'), 'data-texture', s.texture);
-  const names = s.people.map((p) => p.name).filter(Boolean).slice(0, 2).join(' & ') || t('fontSample');
-  document.querySelectorAll('.font-sample').forEach((n) => { n.textContent = names; });
   document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mode === s.mode)));
+  document.querySelectorAll('[data-anim]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.anim === s.animation)));
   document.querySelectorAll('[data-privacy]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.privacy === s.privacy)));
   queuePreview();
 }
@@ -271,7 +258,7 @@ function settingsOut() {
     date: s.date || null,
     people: s.people.map((p) => ({ name: p.name.trim() })).filter((p) => p.name),
     groupName: s.people.length > 2 ? s.groupName.trim() : '',
-    theme: s.theme, palette: s.palette, flower: s.flower, font: s.font, colors: s.colors, texture: s.texture, texturePlace: s.texturePlace, motifs: s.motifs, mode: s.mode, privacy: s.privacy,
+    theme: s.theme, palette: s.palette, flower: s.flower, font: s.font, colors: s.colors, texture: s.texture, texturePlace: s.texturePlace, motifs: s.motifs, studio: s.theme === 'motifs' ? s.studio : null, animation: s.animation, mode: s.mode, privacy: s.privacy,
     title: s.title.trim(), subtitle: s.subtitle.trim(), host: s.host.trim(), lang: s.lang,
   };
 }
@@ -285,15 +272,170 @@ function queuePreview() {
   clearTimeout(previewTimer);
   previewTimer = setTimeout(postPreview, 120);
 }
+const ready = new Set();
+let studioSel = '';
 function postPreview() {
-  if (!frameReady) return;
   const out = settingsOut();
   if (!out.people.length) out.people = [{ name: t('personPh') }];
   const shown = cover ? cover.url : (removeCover ? null : coverUrl);
-  frame.contentWindow.postMessage({ type: 'preview', settings: out, cover: shown, lang: getLang() }, location.origin);
+  const send = (f, extra = {}) => {
+    if (!f || !ready.has(f.contentWindow) || f.closest('[hidden]')) return;
+    f.contentWindow.postMessage({ type: 'preview', settings: out, cover: shown, lang: getLang(), ...extra }, location.origin);
+  };
+  send(frame, { showcase: true });
+  send($('#studio-frame'), { studio: true, studioSel, showcase: true });
+  send($('#big-phone'), { showcase: true });
+  send($('#big-laptop'), { showcase: true });
 }
 window.addEventListener('message', (e) => {
-  if (e.origin === location.origin && e.data?.type === 'preview-ready') { frameReady = true; postPreview(); }
+  if (e.origin !== location.origin) return;
+  if (e.data?.type === 'preview-ready') { ready.add(e.source); frameReady = true; postPreview(); return; }
+  if (e.source !== $('#studio-frame').contentWindow) return;
+  if (e.data?.type === 'studio-select') { studioSel = e.data.slot || ''; renderStudioTools(); postPreview(); }
+  if (e.data?.type === 'studio-move') moveSlot(e.data.from, e.data.to);
+  if (e.data?.type === 'studio-key') {
+    if (e.data.key === 'delete') $('#st-del').click();
+    if (e.data.key === 'undo') undo();
+    if (e.data.key === 'redo') redo();
+  }
+});
+
+/* ---------- Motif Studio (premium): a motif in each fixed spot ---------- */
+function openOverlay(box) {
+  box.hidden = false;
+  document.documentElement.classList.add('nav-locked', 'overlay-open');
+  requestAnimationFrame(() => { fitPhones(box); postPreview(); });
+}
+function closeOverlay(box) {
+  box.hidden = true;
+  document.documentElement.classList.remove('nav-locked', 'overlay-open');
+  postPreview();
+}
+const artName = (m) => (m === '@' ? t('studioFlower') : (t(`mo_${m}`) === `mo_${m}` ? m.replace('-', ' ') : t(`mo_${m}`)));
+const slotName = (k) => (/^b\d$/.test(k) ? t('slot_band', { n: Number(k[1]) + 1 }) : t(`slot_${k}`));
+// Reading and writing a spot by its name: card corners and sides, the crest, the border spots, the foot.
+function getSlot(k) {
+  const st = s.studio;
+  if (k === 'crest') return st.crest ? { m: st.crest, f: false } : null;
+  if (k === 'foot') return st.foot ? { m: st.foot, f: false } : null;
+  if (/^b\d$/.test(k)) return st.band[Number(k[1])] || null;
+  return st.card[k] || null;
+}
+function setSlot(k, cell) {
+  const st = s.studio;
+  if (k === 'crest') st.crest = cell?.m || null;
+  else if (k === 'foot') st.foot = cell?.m || null;
+  else if (/^b\d$/.test(k)) st.band[Number(k[1])] = cell || null;
+  else if (cell) st.card[k] = cell; else delete st.card[k];
+}
+// Undo / redo: every change keeps a copy of what was there before.
+const past = [];
+const future = [];
+function change(fn) {
+  past.push(JSON.stringify(s.studio));
+  if (past.length > 60) past.shift();
+  future.length = 0;
+  fn();
+  renderStudioTools(); postPreview();
+}
+function undo() {
+  if (!past.length) return;
+  future.push(JSON.stringify(s.studio));
+  s.studio = JSON.parse(past.pop());
+  renderStudioTools(); postPreview();
+}
+function redo() {
+  if (!future.length) return;
+  past.push(JSON.stringify(s.studio));
+  s.studio = JSON.parse(future.pop());
+  renderStudioTools(); postPreview();
+}
+function moveSlot(from, to) {
+  const a = getSlot(from);
+  if (!a) return;
+  const b = getSlot(to);
+  change(() => { setSlot(to, a); setSlot(from, b); });
+  studioSel = to;
+  renderStudioTools(); postPreview();
+}
+function renderStudioArt() {
+  $('#studio-bases').replaceChildren(...STUDIO_BASES.map((id) => {
+    const th = THEMES.find((x) => x.id === id);
+    const b = el('button', 'studio-base');
+    b.type = 'button';
+    b.setAttribute('role', 'radio');
+    b.dataset.base = id;
+    const sw = el('span', 'studio-base-sw');
+    const [bg, a, c] = th.swatch;
+    sw.style.background = `linear-gradient(135deg, ${bg} 0 55%, ${c} 55% 75%, ${a} 75%)`;
+    b.append(sw, el('span', '', t(`th_${id}`)));
+    b.addEventListener('click', () => { change(() => { s.studio.base = id; }); renderStudioArt(); renderStudioTools(); });
+    return b;
+  }));
+  $('#studio-art').replaceChildren(...STUDIO_ART.map((m) => {
+    const b = el('button', 'studio-add');
+    b.type = 'button';
+    b.title = artName(m);
+    b.setAttribute('aria-label', artName(m));
+    b.append(m === '@' ? icon(tokenFor({ theme: s.studio.base === 'motifs' ? 'motifs' : s.studio.base }), 'studio-add-ic c-pink') : icon(m, 'studio-add-ic'));
+    b.addEventListener('click', () => {
+      // Fills the chosen spot, or else the first empty spot on the card
+      let k = studioSel || CARD_SLOTS.find((x) => !s.studio.card[x]) || 'bc';
+      const prev = getSlot(k);
+      change(() => setSlot(k, { m, f: prev?.f ?? ['tr', 'mr', 'br', 'b4'].includes(k) }));
+      studioSel = k;
+      renderStudioTools(); postPreview();
+    });
+    return b;
+  }));
+}
+function renderStudioTools() {
+  const k = studioSel;
+  const cell = k ? getSlot(k) : null;
+  $('#studio-sel').hidden = !k;
+  $('#studio-none').hidden = Boolean(k);
+  if (k) {
+    $('#studio-sel-name').textContent = slotName(k);
+    $('#studio-sel-art').textContent = cell ? artName(cell.m) : t('studioEmpty');
+    $('#st-flip').disabled = !cell || k === 'crest' || k === 'foot';
+    $('#st-del').disabled = !cell;
+  }
+  $('#st-size').value = s.studio.size;
+  $('#st-undo').disabled = !past.length;
+  $('#st-redo').disabled = !future.length;
+  document.querySelectorAll('.studio-base').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.base === s.studio.base)));
+  const sel = k ? getSlot(k)?.m : null;
+  document.querySelectorAll('.studio-add').forEach((b, i) => b.classList.toggle('is-in', STUDIO_ART[i] === sel));
+}
+$('#st-size').addEventListener('input', (e) => change(() => { s.studio.size = Number(e.target.value); }));
+$('#st-flip').addEventListener('click', () => { const c = getSlot(studioSel); if (c) change(() => setSlot(studioSel, { ...c, f: !c.f })); });
+$('#st-del').addEventListener('click', () => { if (studioSel && getSlot(studioSel)) change(() => setSlot(studioSel, null)); });
+$('#st-undo').addEventListener('click', undo);
+$('#st-redo').addEventListener('click', redo);
+$('#st-reset').addEventListener('click', () => change(() => { s.studio = defaultStudio(s.motifs); }));
+$('#st-clear').addEventListener('click', () => change(() => { s.studio = { ...s.studio, crest: null, foot: null, card: {}, band: [null, null, null, null, null] }; }));
+$('#open-studio').addEventListener('click', () => { studioSel = ''; renderStudioArt(); renderStudioTools(); openOverlay($('#studio')); chime(); });
+$('#studio-done').addEventListener('click', () => { studioSel = ''; closeOverlay($('#studio')); });
+$('#studio-menu').addEventListener('click', () => {
+  // The app menu: on a laptop it sits docked beside the studio; on a phone it slides in on top.
+  const nb = document.querySelector('.nav-btn');
+  if (nb) nb.hidden = false, nb.click();
+});
+
+/* ---------- Big preview: phone or laptop, full size ---------- */
+$('#open-big').addEventListener('click', () => openOverlay($('#bigview')));
+$('#bigview-close').addEventListener('click', () => closeOverlay($('#bigview')));
+document.querySelectorAll('[data-device]').forEach((b) => b.addEventListener('click', () => {
+  const laptop = b.dataset.device === 'laptop';
+  document.querySelectorAll('[data-device]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+  $('#bigview .phone--big').hidden = laptop;
+  $('#bigview .laptop').hidden = !laptop;
+  requestAnimationFrame(() => { fitPhones($('#bigview')); postPreview(); });
+}));
+addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (!$('#bigview').hidden) closeOverlay($('#bigview'));
+  else if (!$('#studio').hidden) $('#studio-done').click();
 });
 
 /* ---------- cover photo (square, for the medallion and WhatsApp) ---------- */
@@ -368,8 +510,10 @@ $('#create-form').addEventListener('submit', async (e) => {
   if (busy) return;
   showError(null);
   const out = settingsOut();
-  if (!out.people.length) { showError('errNeedName'); $('#c-person-0')?.focus(); return; }
-  if (eventById(out.event).needsLabel && !out.eventLabel) { showError('errNeedLabel'); $('#c-label').focus(); return; }
+  // Something missing in an earlier block: go back to it and point at the field
+  const fix = (key, step, field) => { toast(t(key)); goStep(step); setTimeout(() => $(field)?.focus({ preventScroll: true }), 450); };
+  if (!out.people.length) { fix('errNeedName', 1, '#c-person-0'); return; }
+  if (eventById(out.event).needsLabel && !out.eventLabel) { fix('errNeedLabel', 0, '#c-label'); return; }
   if ($('#c-website').value) return;
 
   busy = true;
@@ -386,6 +530,7 @@ $('#create-form').addEventListener('submit', async (e) => {
     const key = wall.key || KEY;
     let familyKey = wall.adminKey;
     if (!familyKey) { try { familyKey = (await api.manageData(wall.slug, key)).adminKey; } catch { /* shown on the manage page */ } }
+    if (out.host && !localStorage.getItem('myName')) localStorage.setItem('myName', out.host);
     rememberWall({ slug: wall.slug, key, title: out.title || out.people.map((p) => p.name).join(' & '), event: out.event });
     showDone(wall.slug, key, familyKey);
   } catch (err) {
@@ -402,6 +547,7 @@ $('#create-form').addEventListener('submit', async (e) => {
 function showDone(slug, key, familyKey) {
   const url = wallUrl(slug);
   const manage = manageUrl(slug, key);
+  chime();
   $('#create-form').hidden = true;
   document.querySelector('.create-head').hidden = true;
   $('#done').hidden = false;
@@ -455,7 +601,7 @@ async function loadForEdit() {
   Object.assign(s, {
     event: w.event, eventLabel: w.eventLabel || '', milestone: w.milestone || '', date: w.date || '',
     people: w.people.map((p) => ({ name: p.name })), groupName: w.groupName || '',
-    theme: w.theme, palette: w.palette || 'maroon', flower: w.flower || 'lotus', font: w.font || 'theme', colors: w.colors || 'theme', texture: w.texture || 'theme', texturePlace: w.texturePlace || 'page', motifs: w.motifs?.length ? w.motifs : [...DEFAULT_MOTIFS], mode: w.mode, privacy: w.privacy || 'public',
+    theme: w.theme, palette: w.palette || 'maroon', flower: w.flower || 'lotus', font: w.font || 'theme', colors: w.colors || 'theme', texture: w.texture || 'theme', texturePlace: w.texturePlace || 'page', motifs: w.motifs?.length ? w.motifs : [...DEFAULT_MOTIFS], studio: w.studio || defaultStudio(w.motifs?.length ? w.motifs : DEFAULT_MOTIFS), animation: w.animation || 'design', mode: w.mode, privacy: w.privacy || 'public',
     title: str(w.title), subtitle: str(w.subtitle), host: w.host || '', lang: w.lang || 'en',
   });
   s.count = Math.min(s.people.length, 3);
@@ -468,9 +614,73 @@ async function loadForEdit() {
 injectArt();
 fitPhones();
 await initI18n();
+mountNav({ current: 'create' });
+
+/* The steps as blocks side by side: swipe (or Back / Next, or the step pills) to move between them. */
+const track = $('#wizard');
+const stepEls = [...track.children];
+let stepNow = 0;
+const wide = matchMedia('(min-width: 980px)');
+function fitTrack() {
+  // On phones the row of blocks is as tall as the block in view, so nothing empty shows below it
+  track.style.height = wide.matches ? '' : `${stepEls[stepNow].offsetHeight}px`;
+}
+function markStep(i) {
+  stepNow = i;
+  document.querySelectorAll('#steps-nav a').forEach((a, n) => {
+    if (n === i) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current');
+    a.classList.toggle('is-done', n < i);
+  });
+  document.querySelector('#steps-nav a[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  $('#wiz-back').disabled = i === 0;
+  $('#wiz-next').hidden = i === stepEls.length - 1;
+  $('#wiz-count').textContent = t('wizStep', { n: i + 1, total: stepEls.length });
+  stepEls.forEach((el, n) => el.toggleAttribute('inert', n !== i));
+  fitTrack();
+}
+function goStep(i, smooth = true) {
+  i = Math.max(0, Math.min(stepEls.length - 1, i));
+  track.scrollTo({ left: i * track.clientWidth, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
+  markStep(i);
+  stepEls[i].scrollTop = 0;
+  if (!wide.matches) $('.wizard').scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+let settle = null;
+track.addEventListener('scroll', () => {
+  clearTimeout(settle);
+  settle = setTimeout(() => {
+    const i = Math.round(track.scrollLeft / track.clientWidth);
+    if (i !== stepNow) markStep(i);
+  }, 80);
+}, { passive: true });
+$('#wiz-back').addEventListener('click', () => goStep(stepNow - 1));
+$('#wiz-next').addEventListener('click', () => goStep(stepNow + 1));
+document.querySelectorAll('#steps-nav a').forEach((a, n) => a.addEventListener('click', (e) => { e.preventDefault(); goStep(n); }));
+new ResizeObserver(() => { track.scrollLeft = stepNow * track.clientWidth; fitTrack(); }).observe(track);
+stepEls.forEach((el) => new ResizeObserver(fitTrack).observe(el));
+// A field in another block that needs attention (an error) brings its block into view first
+track.addEventListener('focusin', (e) => {
+  const i = stepEls.findIndex((el) => el.contains(e.target));
+  if (i >= 0 && i !== stepNow) goStep(i);
+});
+markStep(0);
+
+/* The preview half: the whole design across the half page, or as it looks on a phone */
+$('#view-phone').addEventListener('click', () => {
+  const box = $('.preview-box');
+  const phone = box.classList.toggle('is-page') === false;
+  $('#view-phone').setAttribute('aria-pressed', String(phone));
+  setText($('#view-phone-text'), phone ? 'viewPage' : 'viewPhone');
+  $('#view-phone .ic').replaceWith(iconEl(phone ? 'monitor' : 'phone'));
+  requestAnimationFrame(() => fitPhones(box));
+});
 s.lang = getLang();
 fillLangSelect($('#lang-select'), () => { renderAll(); queuePreview(); });
 if (EDIT) {
   try { await loadForEdit(); } catch (err) { console.error(err); showError('errCreate'); }
 }
 renderAll();
+
+
+
+document.querySelectorAll('[data-anim]').forEach((b) => b.addEventListener('click', () => { s.animation = b.dataset.anim; sync(); }));

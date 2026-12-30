@@ -1,0 +1,146 @@
+/* The app menu, for wall pages (the home, create and manage pages get the same rules from site.css). */
+.nav-btn { gap: .4rem; }
+.nav-btn .ic { width: 1.2rem; height: 1.2rem; }
+.nav-scrim { position: fixed; inset: 0; z-index: 90; background: rgba(20, 8, 4, .38); opacity: 0; transition: opacity .25s ease; }
+.nav-scrim.is-open { opacity: 1; }
+.app-nav {
+  position: fixed; z-index: 91; top: 0; bottom: 0; left: 0; width: min(330px, 88vw); overflow-y: auto; overscroll-behavior: contain;
+  background: var(--surface, #fffdf8); box-shadow: 8px 0 40px rgba(30, 10, 5, .22); padding: 0 0 2rem;
+  transform: translateX(-104%); transition: transform .28s cubic-bezier(.2, .8, .2, 1);
+  border-right: 3px solid var(--gold, #c9a227);
+}
+.app-nav.is-open { transform: none; }
+html.nav-locked { overflow: hidden; }
+.nav-head { display: flex; align-items: center; justify-content: space-between; padding: .9rem 1rem .8rem; border-bottom: 1px solid var(--line);
+  background: linear-gradient(#7a1230, #7a1230) 0 0 / 100% 4px no-repeat; }
+.nav-brand { display: inline-flex; align-items: center; gap: .5rem; text-decoration: none; font-family: var(--head-font); font-size: 1.3rem; color: var(--heading); }
+.nav-brand .ic { width: 1.5rem; height: 1.5rem; }
+.nav-close { width: 40px; height: 40px; border-radius: 50%; border: var(--bw) solid var(--line); background: var(--field-bg); display: grid; place-items: center; cursor: pointer; color: var(--ink); }
+.nav-group { padding: .6rem .7rem; display: grid; gap: .2rem; }
+.nav-group + .nav-group { border-top: 1px solid var(--line); }
+.nav-label { margin: .5rem .5rem .2rem; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+.nav-empty { margin: .2rem .5rem; font-size: var(--fs-sm); color: var(--ink-soft); }
+.nav-link {
+  display: flex; align-items: center; gap: .65rem; padding: .55rem .6rem; min-height: 44px; border-radius: 10px;
+  text-decoration: none; color: var(--ink); font-weight: 600; font-size: var(--fs-sm); transition: background .15s ease, transform .15s ease;
+}
+.nav-link .ic { width: 1.2rem; height: 1.2rem; color: var(--primary); flex: none; }
+.nav-link:hover { background: color-mix(in srgb, var(--primary) 8%, transparent); transform: translateX(2px); }
+.nav-link.is-here { background: color-mix(in srgb, var(--primary) 10%, transparent); color: var(--heading); }
+.nav-cta { background: var(--primary); color: var(--on-primary); }
+.nav-cta .ic { color: var(--on-primary); }
+.nav-cta:hover, .nav-cta.is-here { background: var(--primary-hover); color: var(--on-primary); }
+.nav-wall { border: var(--bw) solid var(--line); border-radius: 12px; background: var(--field-bg); margin: .15rem 0; overflow: hidden; }
+.nav-wall-head { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .6rem .7rem; cursor: pointer; font-weight: 700; color: var(--heading); min-height: 44px; }
+.nav-wall-head::-webkit-details-marker { display: none; }
+.nav-wall-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-sm); }
+.nav-chev { width: 1rem; height: 1rem; transition: transform .2s ease; flex: none; }
+.nav-wall[open] .nav-chev { transform: rotate(90deg); }
+.nav-wall-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0 .2rem; padding: 0 .3rem .4rem; border-top: 1px dashed var(--line); }
+.nav-wall-links .nav-link { font-weight: 500; font-size: .85rem; min-height: 40px; padding: .4rem .45rem; }
+.nav-helped { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: .1rem; padding: .2rem .4rem; }
+.nav-helped .nav-link { font-size: .82rem; min-height: 38px; }
+@media (prefers-reduced-motion: reduce) { .app-nav, .nav-scrim { transition: none; } }
+.nav-switch { width: 100%; border: 0; background: transparent; cursor: pointer; text-align: left; font: inherit; font-weight: 600; font-size: var(--fs-sm); }
+.nav-switch > span:nth-child(2) { flex: 1; }
+.nav-switch-knob { width: 40px; height: 22px; border-radius: 999px; background: var(--line); position: relative; transition: background .2s ease; flex: none; }
+.nav-switch-knob::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .2s ease; }
+.nav-switch[aria-checked="true"] .nav-switch-knob { background: var(--primary); }
+.nav-switch[aria-checked="true"] .nav-switch-knob::after { transform: translateX(18px); }
+.nav-me { display: flex; align-items: center; gap: .35rem; margin: -.15rem 0 0 2.05rem; font-size: .8rem; font-weight: 600; color: #b0105a; }
+.nav-me .ic { width: .9rem; height: .9rem; }
+.nav-head { flex-wrap: wrap; }
+.nav-head .nav-me { flex-basis: 100%; order: 3; }
+.nav-link:hover { transform: translateX(3px); }
+
+/* ===== A gentle animation for each wall design (see addAmbient in js/wall.js) ===== */
+.wall-fx { position: fixed; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
+.wall-fx i { position: absolute; display: block; will-change: transform, opacity; }
+html.is-studio .wall-fx { display: none; }
+@media (prefers-reduced-motion: reduce) { .wall-fx { display: none; } }
+
+/* Lotus Scroll: slow ripples spreading on the pond */
+.wall-fx[data-fx="ripples"] i { width: 46px; height: 46px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .55); opacity: 0; animation: fx-ripple 8s ease-out infinite; }
+.wall-fx[data-fx="ripples"] i::after { content: ''; position: absolute; inset: 9px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .4); }
+html[data-mode="light"] .wall-fx[data-fx="ripples"] i { border-color: rgba(255, 240, 246, .6); }
+.wall-fx[data-fx="ripples"] i:nth-child(1) { left: 8%;  top: 18%; }
+.wall-fx[data-fx="ripples"] i:nth-child(2) { left: 82%; top: 12%; animation-delay: -2.4s; }
+.wall-fx[data-fx="ripples"] i:nth-child(3) { left: 24%; top: 62%; animation-delay: -4.8s; }
+.wall-fx[data-fx="ripples"] i:nth-child(4) { left: 90%; top: 55%; animation-delay: -1.2s; }
+.wall-fx[data-fx="ripples"] i:nth-child(5) { left: 55%; top: 85%; animation-delay: -6s; }
+.wall-fx[data-fx="ripples"] i:nth-child(6) { left: 4%;  top: 88%; animation-delay: -3.6s; }
+.wall-fx[data-fx="ripples"] i:nth-child(7) { left: 66%; top: 34%; animation-delay: -7.2s; }
+@keyframes fx-ripple { 0% { transform: scale(.2); opacity: 0; } 12% { opacity: .9; } 70% { opacity: .15; } 100% { transform: scale(3.2); opacity: 0; } }
+
+/* Rajwada Palace: warm sparks rising from the diyas */
+.wall-fx[data-fx="sparks"] i { bottom: -12px; width: 6px; height: 6px; border-radius: 50%; background: #ffd36b; box-shadow: 0 0 8px 3px rgba(255, 170, 40, .7); opacity: 0; animation: fx-spark 11s ease-in infinite; }
+.wall-fx[data-fx="sparks"] i:nth-child(odd) { width: 4px; height: 4px; background: #fff1b8; animation-duration: 14s; }
+.wall-fx[data-fx="sparks"] i:nth-child(1) { left: 7%; }   .wall-fx[data-fx="sparks"] i:nth-child(2) { left: 18%; animation-delay: -5s; }
+.wall-fx[data-fx="sparks"] i:nth-child(3) { left: 29%; animation-delay: -9s; }  .wall-fx[data-fx="sparks"] i:nth-child(4) { left: 41%; animation-delay: -2s; }
+.wall-fx[data-fx="sparks"] i:nth-child(5) { left: 52%; animation-delay: -7s; }  .wall-fx[data-fx="sparks"] i:nth-child(6) { left: 63%; animation-delay: -11s; }
+.wall-fx[data-fx="sparks"] i:nth-child(7) { left: 74%; animation-delay: -4s; }  .wall-fx[data-fx="sparks"] i:nth-child(8) { left: 84%; animation-delay: -8s; }
+.wall-fx[data-fx="sparks"] i:nth-child(9) { left: 93%; animation-delay: -1s; }  .wall-fx[data-fx="sparks"] i:nth-child(10) { left: 47%; animation-delay: -12s; }
+@keyframes fx-spark {
+  0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: .9; }
+  40% { transform: translate(14px, -38vh); } 70% { transform: translate(-10px, -70vh); opacity: .6; }
+  100% { transform: translate(8px, -105vh); opacity: 0; }
+}
+
+/* Mughal Darbar: gold stars twinkling over the garden */
+.wall-fx[data-fx="stars"] i { width: 14px; height: 14px; background: #f4d27a; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); opacity: 0; animation: fx-twinkle 4.5s ease-in-out infinite; filter: drop-shadow(0 0 4px rgba(255, 220, 120, .9)); }
+.wall-fx[data-fx="stars"] i:nth-child(3n) { width: 9px; height: 9px; animation-duration: 3.4s; }
+.wall-fx[data-fx="stars"] i:nth-child(1) { left: 6%; top: 10%; }               .wall-fx[data-fx="stars"] i:nth-child(2) { left: 22%; top: 30%; animation-delay: -1.2s; }
+.wall-fx[data-fx="stars"] i:nth-child(3) { left: 38%; top: 6%; animation-delay: -2.6s; }  .wall-fx[data-fx="stars"] i:nth-child(4) { left: 56%; top: 22%; animation-delay: -.6s; }
+.wall-fx[data-fx="stars"] i:nth-child(5) { left: 72%; top: 8%; animation-delay: -3.3s; }  .wall-fx[data-fx="stars"] i:nth-child(6) { left: 90%; top: 26%; animation-delay: -1.9s; }
+.wall-fx[data-fx="stars"] i:nth-child(7) { left: 12%; top: 58%; animation-delay: -2.2s; } .wall-fx[data-fx="stars"] i:nth-child(8) { left: 94%; top: 64%; animation-delay: -.3s; }
+.wall-fx[data-fx="stars"] i:nth-child(9) { left: 3%; top: 84%; animation-delay: -4s; }   .wall-fx[data-fx="stars"] i:nth-child(10) { left: 80%; top: 88%; animation-delay: -1.5s; }
+.wall-fx[data-fx="stars"] i:nth-child(11) { left: 46%; top: 92%; animation-delay: -2.9s; } .wall-fx[data-fx="stars"] i:nth-child(12) { left: 64%; top: 48%; animation-delay: -3.8s; }
+@keyframes fx-twinkle { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0deg); } 50% { opacity: .95; transform: scale(1) rotate(45deg); } }
+
+/* Kolam Courtyard: rice-flour rangoli dots blooming and fading */
+.wall-fx[data-fx="rangoli"] i { width: 6px; height: 6px; border-radius: 50%; background: #fff; opacity: 0; animation: fx-rangoli 9s ease-in-out infinite;
+  box-shadow: 0 -14px 0 #fff, 0 14px 0 #fff, -14px 0 0 #fff, 14px 0 0 #fff, -10px -10px 0 -1px #ffd34d, 10px -10px 0 -1px #ffd34d, -10px 10px 0 -1px #ffd34d, 10px 10px 0 -1px #ffd34d; }
+.wall-fx[data-fx="rangoli"] i:nth-child(1) { left: 7%; top: 16%; }   .wall-fx[data-fx="rangoli"] i:nth-child(2) { left: 88%; top: 20%; animation-delay: -3s; }
+.wall-fx[data-fx="rangoli"] i:nth-child(3) { left: 15%; top: 70%; animation-delay: -6s; }  .wall-fx[data-fx="rangoli"] i:nth-child(4) { left: 92%; top: 75%; animation-delay: -1.5s; }
+.wall-fx[data-fx="rangoli"] i:nth-child(5) { left: 50%; top: 92%; animation-delay: -4.5s; } .wall-fx[data-fx="rangoli"] i:nth-child(6) { left: 4%; top: 44%; animation-delay: -7.5s; }
+.wall-fx[data-fx="rangoli"] i:nth-child(7) { left: 95%; top: 47%; animation-delay: -5.2s; }
+@keyframes fx-rangoli { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 30%, 60% { opacity: .85; transform: scale(1.15) rotate(45deg); } }
+
+/* Motifs of India: paper kites drifting across the sky */
+.wall-fx[data-fx="kites"] i { width: 26px; height: 26px; top: 100%; left: -40px; transform-origin: 50% 50%; opacity: .75; animation: fx-kite 34s linear infinite;
+  background: linear-gradient(45deg, #e8607a 0 50%, #f6b84a 50%); clip-path: polygon(50% 0, 100% 45%, 50% 100%, 0 45%); }
+.wall-fx[data-fx="kites"] i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 1px; height: 0; }
+.wall-fx[data-fx="kites"] i:nth-child(2) { background: linear-gradient(45deg, #4f8fb0 0 50%, #f2a7b8 50%); animation-delay: -9s; animation-duration: 40s; width: 20px; height: 20px; }
+.wall-fx[data-fx="kites"] i:nth-child(3) { background: linear-gradient(45deg, #7aa35a 0 50%, #e9b04f 50%); animation-delay: -19s; animation-duration: 37s; }
+.wall-fx[data-fx="kites"] i:nth-child(4) { background: linear-gradient(45deg, #a8455a 0 50%, #9fb4c3 50%); animation-delay: -27s; animation-duration: 44s; width: 18px; height: 18px; }
+@keyframes fx-kite {
+  0% { transform: translate(0, 0) rotate(-12deg); }
+  25% { transform: translate(28vw, -32vh) rotate(8deg); }
+  50% { transform: translate(52vw, -48vh) rotate(-10deg); }
+  75% { transform: translate(78vw, -76vh) rotate(10deg); }
+  100% { transform: translate(110vw, -112vh) rotate(-8deg); }
+}
+@media (max-width: 600px) { .wall-fx i:nth-child(n+7) { display: none; } }
+/* Falling petals (a choice for any wall), in the design's flower colours */
+.wall-fx[data-fx="petals"] { --p1: #f78fb3; --p2: #e64d8a; }
+html[data-theme="rajwada"] .wall-fx[data-fx="petals"], html[data-theme="kolam"] .wall-fx[data-fx="petals"] { --p1: #ffc24a; --p2: #f08a1c; }
+html[data-theme="mughal"] .wall-fx[data-fx="petals"] { --p1: #ff9fb3; --p2: #c81e48; }
+.wall-fx[data-fx="petals"] i { top: -30px; width: 16px; height: 21px; border-radius: 60% 60% 60% 0; opacity: .55; animation: fx-fall 19s linear infinite;
+  background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--p1) 60%, #fff), var(--p1) 55%, var(--p2)); }
+.wall-fx[data-fx="petals"] i:nth-child(even) { width: 13px; height: 17px; background: radial-gradient(circle at 30% 30%, #fff, var(--p2) 70%); animation-duration: 23s; }
+.wall-fx[data-fx="petals"] i:nth-child(1) { left: 6%; animation-delay: -2s; }  .wall-fx[data-fx="petals"] i:nth-child(2) { left: 17%; animation-delay: -11s; }
+.wall-fx[data-fx="petals"] i:nth-child(3) { left: 29%; animation-delay: -6s; }  .wall-fx[data-fx="petals"] i:nth-child(4) { left: 41%; animation-delay: -16s; }
+.wall-fx[data-fx="petals"] i:nth-child(5) { left: 53%; animation-delay: -9s; }  .wall-fx[data-fx="petals"] i:nth-child(6) { left: 64%; animation-delay: -1s; }
+.wall-fx[data-fx="petals"] i:nth-child(7) { left: 75%; animation-delay: -13s; } .wall-fx[data-fx="petals"] i:nth-child(8) { left: 86%; animation-delay: -4s; }
+.wall-fx[data-fx="petals"] i:nth-child(9) { left: 95%; animation-delay: -18s; }
+@keyframes fx-fall {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); } 25% { transform: translate3d(28px, 27vh, 0) rotate(90deg); }
+  50% { transform: translate3d(-18px, 54vh, 0) rotate(190deg); } 75% { transform: translate3d(22px, 81vh, 0) rotate(280deg); }
+  100% { transform: translate3d(-6px, 110vh, 0) rotate(370deg); }
+}
+.wall-fx[data-fx="stars"] i { width: 19px; height: 19px; }
+.wall-fx[data-fx="stars"] i:nth-child(3n) { width: 13px; height: 13px; }
+.wall-fx[data-fx="kites"] i { width: 36px; height: 36px; }
+.wall-fx[data-fx="kites"] i:nth-child(2), .wall-fx[data-fx="kites"] i:nth-child(4) { width: 28px; height: 28px; }
+/* The animations stay behind the invitation, the cards and every word: only in the open space around them */
+.wall-fx { z-index: -1; }

@@ -1,12 +1,13 @@
 // Puts a design on the page: data attributes for themes.css, velvet colours,
 // and the theme's illustrations in the hero, crest and the wall's borders.
-import { THEMES, PALETTES, COLORWAYS, WIDE_MOTIFS, DEFAULT_MOTIFS, fontById, fontsCss } from './config.js';
+import { THEMES, PALETTES, COLORWAYS, WIDE_MOTIFS, DEFAULT_MOTIFS, CARD_SLOTS, BAND_SLOTS, defaultStudio, fontById, fontsCss } from './config.js';
 import { textureCss } from './textures.js';
 import { icon } from './art.js';
 
 /** Which little thing each guest gets, for a wall's settings. */
 export function tokenFor(settings) {
-  const theme = THEMES.find((t) => t.id === settings.theme) || THEMES[0];
+  const id = settings.theme === 'motifs' && settings.studio?.base && settings.studio.base !== 'motifs' ? settings.studio.base : settings.theme;
+  const theme = THEMES.find((t) => t.id === id) || THEMES[0];
   return theme.token || settings.flower || 'lotus';
 }
 
@@ -192,16 +193,54 @@ export function applyTexture(id, mode, place = 'page') {
   }
 }
 
-/** Motifs of India: the chosen folk motifs (up to 3) under the invitation and along the wall's border. */
-function motifDecor(chosen) {
-  const m = chosen?.length ? chosen : DEFAULT_MOTIFS;
-  const size = (x, flip = '') => [x, `${WIDE_MOTIFS.includes(x) ? 'band-wide' : 'band-mid'}${flip}`];
-  const band = m.length === 1
-    ? [['@', 'band-token'], size(m[0]), ['@', 'band-token']]
-    : m.length === 2
-      ? [size(m[0]), ['@', 'band-token'], size(m[1], ' flip')]
-      : [size(m[1]), ['@', 'band-token'], size(m[0]), ['@', 'band-token'], size(m[2], ' flip')];
-  return { hero: [[m[0], 'hero-bottom hero-motif']], crest: [['@', 'crest-token']], band, bottom: 5 };
+/* ---------- Motif Studio: a motif in each fixed spot ---------- */
+const CARD_SIZE = [0, 13, 16, 19.5, 23.5, 28]; // % of the card's width, by size step
+/** Width / height of a drawing, so different shapes can be matched by area (a tiger and a peacock
+ *  of the same size step look equally big). */
+function aspectOf(svg) {
+  const vb = (svg.getAttribute('viewBox') || '0 0 100 100').split(/\s+/).map(Number);
+  return vb[2] / vb[3] || 1;
+}
+function art(m, token, cls, i = 0) {
+  return m === '@' ? draw(['@', cls], token, i) : icon(m, cls);
+}
+function slotEl(tag, slot, cell, token, studio, sel, cls, i = 0) {
+  const box = document.createElement(tag);
+  box.className = `${cls}${cell ? '' : ' is-empty'}${cell?.f ? ' is-flip' : ''}${sel === slot ? ' is-sel' : ''}`;
+  if (studio) box.dataset.slot = slot;
+  if (cell) {
+    const svg = art(cell.m, token, 'slot-svg', i);
+    const k = Math.sqrt(aspectOf(svg));
+    box.style.setProperty('--k', k.toFixed(3));
+    box.style.aspectRatio = (k * k).toFixed(3);
+    box.append(svg);
+  } else if (studio) {
+    box.append(Object.assign(document.createElement('span'), { className: 'slot-plus', textContent: '+' }));
+  }
+  return box;
+}
+function renderStudio(st, token, { studio = false, sel = '' } = {}) {
+  const invite = document.querySelector('.invite');
+  if (invite) {
+    invite.querySelector('.card-slots')?.remove();
+    const wrap = document.createElement('div');
+    wrap.className = 'card-slots';
+    wrap.style.setProperty('--cs', `${CARD_SIZE[st.size] || CARD_SIZE[3]}%`);
+    wrap.setAttribute('aria-hidden', 'true');
+    for (const k of CARD_SLOTS) {
+      if (!st.card[k] && !studio) continue;
+      wrap.append(slotEl('span', k, st.card[k], token, studio, sel, `cs cs--${k}`));
+    }
+    invite.append(wrap);
+  }
+  const put = (sel2, items) => { const n = document.querySelector(sel2); if (n) n.replaceChildren(...items); };
+  put('#crest', (st.crest || studio) ? [slotEl('span', 'crest', st.crest ? { m: st.crest } : null, token, studio, sel, 'st-crest')] : []);
+  put('#band-top', Array.from({ length: BAND_SLOTS }, (_, i) => st.band[i] || studio
+    ? slotEl('span', `b${i}`, st.band[i], token, studio, sel, 'st-band', i) : null).filter(Boolean));
+  put('#band-bottom', st.foot || studio
+    ? Array.from({ length: 5 }, (_, i) => slotEl('span', 'foot', st.foot ? { m: st.foot } : null, token, studio && i === 2, sel, 'st-foot', i + 1))
+    : []);
+  put('#hero-deco', []);
 }
 
 /** Use the chosen text style for headings, names and message cards (or the design's own). */
@@ -228,7 +267,9 @@ export function applyFont(id) {
 export function applyTheme(settings, { mode } = {}) {
   const root = document.documentElement;
   const token = tokenFor(settings);
-  root.dataset.theme = settings.theme || 'lotus';
+  const base = settings.theme === 'motifs' ? (settings.studio?.base || 'motifs') : '';
+  root.dataset.theme = base && base !== 'motifs' ? base : (settings.theme || 'lotus');
+  if (base) root.dataset.custom = 'motifs'; else delete root.dataset.custom;
   root.dataset.mode = mode || settings.mode || 'light';
   root.dataset.token = token;
   const vv = velvetVars(settings.palette);
@@ -244,12 +285,20 @@ export function applyTheme(settings, { mode } = {}) {
     requestAnimationFrame(() => { meta.content = getComputedStyle(root).getPropertyValue('--bg').trim() || '#fff8ec'; });
   }
 
-  const d = settings.theme === 'motifs' ? motifDecor(settings.motifs) : (DECOR[settings.theme] || DECOR.lotus);
-  const put = (sel, items) => { const n = document.querySelector(sel); if (n) n.replaceChildren(...items); };
-  put('#hero-deco', d.hero.map((x, i) => draw(x, token, i)));
-  put('#crest', d.crest.map((x) => draw(x, token, 0)));
-  put('#band-top', d.band.map((x, i) => draw(x, token, i)));
-  put('#band-bottom', Array.from({ length: d.bottom }, (_, i) => draw(['@', 'band-token'], token, i + 1)));
+  const studioOn = settings.theme === 'motifs';
+  document.querySelector('.invite')?.querySelector('.card-slots')?.remove();
+  document.querySelector('.hero')?.classList.toggle('has-studio', studioOn);
+  if (studioOn) {
+    renderStudio(settings.studio || defaultStudio(settings.motifs), token,
+      { studio: root.classList.contains('is-studio'), sel: root.dataset.studioSel || '' });
+  } else {
+    const d = DECOR[settings.theme] || DECOR.lotus;
+    const put = (sel, items) => { const n = document.querySelector(sel); if (n) n.replaceChildren(...items); };
+    put('#hero-deco', d.hero.map((x, i) => draw(x, token, i)));
+    put('#crest', d.crest.map((x) => draw(x, token, 0)));
+    put('#band-top', d.band.map((x, i) => draw(x, token, i)));
+    put('#band-bottom', Array.from({ length: d.bottom }, (_, i) => draw(['@', 'band-token'], token, i + 1)));
+  }
   document.querySelectorAll('.js-token').forEach((n) => {
     n.replaceChildren(draw(['@', n.dataset.cls || ''], token, 0));
   });

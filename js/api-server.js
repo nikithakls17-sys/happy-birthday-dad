@@ -97,6 +97,7 @@ export const login = (slug, body) => postJson(`${w(slug)}/login`, body);
 /* ---------- host (secret key) and admins (signed in) ---------- */
 const keyed = (key) => ({ ...authHeaders(), ...(key ? { 'X-Wall-Key': key } : {}) });
 export const setAdmin = (slug, key, id, admin) => postJson(`${w(slug)}/people/${encodeURIComponent(id)}`, { admin }, 'PUT', keyed(key));
+export const resetPin = (slug, key, id) => postJson(`${w(slug)}/people/${encodeURIComponent(id)}/reset-pin`, {}, 'POST', keyed(key));
 export const manageData = (slug, key) => getJson(`${w(slug)}/manage`, { headers: keyed(key) });
 export async function deleteMessage(slug, key, id) {
   const r = await fetch(`${w(slug)}/messages/${encodeURIComponent(id)}`, { method: 'DELETE', headers: keyed(key) });

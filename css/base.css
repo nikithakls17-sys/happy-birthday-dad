@@ -720,3 +720,60 @@ html[data-mode="dark"] .btn-whatsapp .ic { color: #fff; }
   .size-label { display: none; }
   .me-btn .me-name { max-width: 4.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+
+/* ===== Gentle UI motion: press, hover and open ===== */
+.btn, .pill-btn, .pick, .theme-card, .chip, .font-card, .seg-btn, .priv-btn, .tile, .fb-opt {
+  transition: transform .15s ease, box-shadow .2s ease, background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+.btn:active, .pill-btn:active, .pick:active, .theme-card:active, .chip:active, .font-card:active, .seg-btn:active, .tile:active, .fb-opt:active { transform: scale(.97); }
+@media (hover: hover) {
+  .btn:hover { transform: translateY(-1px); }
+  .pick:hover, .theme-card:hover, .chip:hover, .font-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-1); }
+}
+.pick[aria-checked="true"], .theme-card[aria-checked="true"], .chip[aria-checked="true"], .font-card[aria-checked="true"], .fb-opt[aria-pressed="true"] { animation: chosen .3s ease; }
+@keyframes chosen { 50% { transform: scale(1.04); } }
+.step, .scroll-paper, .invite { animation: rise .6s cubic-bezier(.2, .8, .2, 1) both; }
+.sheet:not([hidden]) { animation: sheet-in .32s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes sheet-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+.toast { animation: toast-in .3s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 12px); } }
+.thanks:not([hidden]) .thanks-token svg { animation: bloom 2.4s ease-in-out 2; }
+
+/* ===== On the wall: small, slow life ===== */
+.lotus-head svg { transform-origin: 50% 90%; animation: sway 5.5s ease-in-out infinite; }
+.lotus:nth-child(3n+1) .lotus-head svg { animation-delay: -1.8s; }
+.lotus:nth-child(3n+2) .lotus-head svg { animation-delay: -3.6s; animation-duration: 6.5s; }
+@keyframes sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+.lotus:hover .lotus-head svg { animation: bloom 1.2s ease-in-out infinite; }
+.band-wide, .band-mid, .band-tall { animation: drift-soft 8s ease-in-out infinite; }
+.scroll-band svg:nth-child(2n) { animation-delay: -4s; }
+@keyframes drift-soft { 50% { translate: 0 -4px; } }
+.crest .crest-token { animation: float-soft 6s ease-in-out infinite; }
+@keyframes float-soft { 50% { translate: 0 -5px; } }
+.medallion { animation: medal-in .9s cubic-bezier(.2, .8, .2, 1) .2s both; }
+@keyframes medal-in { from { opacity: 0; transform: scale(.85) rotate(-8deg); } to { opacity: 1; transform: none; } }
+.fab { animation: fab-in .5s cubic-bezier(.2, .8, .2, 1) .6s both; }
+@keyframes fab-in { from { opacity: 0; transform: translate(-50%, 20px); } to { opacity: 1; transform: translateX(-50%); } }
+.footer-token { animation: float-soft 6s ease-in-out infinite; }
+@media (max-width: 480px) {
+  .topbar-group { flex-wrap: nowrap; gap: .3rem; }
+  .topbar { justify-content: space-between; }
+  .topbar .me-btn { max-width: 7.5rem; }
+}
+@media (max-width: 400px) { .topbar .me-btn:not(.is-in) .me-label { display: none; } }
+/* The menu button on a wall page: just the icon on phones, to keep the bar to one row */
+.topbar-group .nav-btn { padding: .3rem .7rem; }
+@media (max-width: 480px) { .topbar-group .nav-btn .nav-btn-text { display: none; } .topbar-group .nav-btn { padding: .3rem .55rem; } }
+@media (max-width: 430px) {
+  .topbar { gap: .25rem; padding-left: .5rem; padding-right: .5rem; }
+  .topbar .lang-select { max-width: 5.6rem; }
+  .topbar .size-btn { min-width: 30px; padding: 0 .2rem; }
+  .topbar .me-btn { max-width: 6.2rem; padding: .3rem .55rem; }
+  .topbar .me-btn .me-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (max-width: 380px) { .topbar .me-btn .me-name { display: none; } }
+@media (max-width: 430px) {
+  .topbar .lang-select { max-width: 4.7rem; padding-right: 1.4rem; }
+  .topbar .size-btn { min-width: 27px; }
+  .topbar .topbar-group { gap: .2rem; }
+}
