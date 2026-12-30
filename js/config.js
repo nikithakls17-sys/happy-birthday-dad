@@ -51,7 +51,13 @@ export const COLORWAYS = [
 export const COLORWAY_IDS = COLORWAYS.map((c) => c.id);
 
 /** Textures from Indian textiles (drawn by js/textures.js). 'theme' keeps the design's own pattern. */
-export const TEXTURES = ['theme', 'none', 'buti', 'bandhani', 'shisha', 'banjara', 'kantha', 'aari', 'chikankari', 'mandala', 'jasmine'];
+export const TEXTURES = ['theme', 'none', 'buti', 'bandhani', 'shisha', 'banjara', 'kantha', 'aari', 'chikankari', 'jasmine'];
+/** Folk motifs for the "Motifs of India" design: pick up to 3. */
+export const MOTIFS = ['tiger', 'elephant', 'peacock', 'cow', 'paisley', 'fish', 'bird', 'tree', 'jhumka', 'mandala', 'shisha'];
+export const WIDE_MOTIFS = ['tiger', 'elephant', 'cow', 'fish'];
+export const DEFAULT_MOTIFS = ['tiger', 'peacock', 'elephant'];
+/** Where a texture goes: the page behind everything, the wall's panel, or both. */
+export const TEXTURE_PLACES = ['page', 'panel', 'both'];
 
 
 /** Two-colour velvet palettes: the velvet and the metal trim. */

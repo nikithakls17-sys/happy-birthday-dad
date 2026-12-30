@@ -672,3 +672,51 @@ body { font-size: var(--fs-base); line-height: 1.55; }
 .thanks .fb-sub { font-size: var(--fs-sm); margin: -.6rem 0 0; }
 .thanks .fb-title { margin: 0; }
 .fb .fb-q legend, .fb .fb-legend { color: var(--ink); font-size: var(--fs-base); font-weight: 600; }
+
+/* ===== A phone-shaped preview frame (see js/phone.js) ===== */
+.phone {
+  --pw: 300px;
+  width: min(var(--pw), calc((100vh - 8rem) * 0.462)); aspect-ratio: 390 / 844; margin: 0 auto; position: relative;
+  padding: 9px; border-radius: 48px; background: linear-gradient(145deg, #2b2726, #121010);
+  box-shadow: 0 0 0 1px #3d3836, 0 2px 4px rgba(0, 0, 0, .2), 0 24px 50px rgba(30, 10, 5, .22); border: 0; max-width: none; overflow: visible;
+}
+.phone::before { /* the camera notch */
+  content: ''; position: absolute; top: 17px; left: 50%; width: 30%; height: 20px; transform: translateX(-50%);
+  border-radius: 999px; background: #0b0909; z-index: 2; pointer-events: none;
+}
+.phone-screen { width: 100%; height: 100%; border-radius: 39px; overflow: hidden; position: relative; background: #fff; }
+.phone-screen iframe {
+  position: absolute; top: 0; left: 0; width: 390px; height: 844px; border: 0; display: block;
+  transform: scale(var(--s, .77)); transform-origin: 0 0; background: #fff;
+}
+
+/* ===== v3: one calmer type scale for every page (Text size buttons still enlarge it) ===== */
+html { font-size: 100%; }
+html[data-size="l"] { font-size: 115%; }
+html[data-size="xl"] { font-size: 130%; }
+body { font-size: 1.0625rem; line-height: 1.55; }
+/* Headings use the landing page's style (Rozha One has one weight, so no fake bold) */
+.hero-title, .hero-kicker, .medallion-num, .wall-title, .scroll-heading, .mv-name, .make-card-title,
+.sheet h2, .sheet-title, .thanks-title, .fb-title, .wake-title, .site-title, .preview-title {
+  font-family: var(--head-font); font-weight: 400; letter-spacing: .01em;
+}
+.hero-title { font-size: clamp(2rem, 7vw, 3rem); line-height: 1.15; }
+.hero-kicker { font-size: 1.15rem; }
+.wall-title { font-size: 1.6rem; }
+.scroll-heading { font-size: 1.3rem; }
+.hero { padding-bottom: 5.5rem; }
+@media (min-width: 900px) {
+  .hero { padding-top: .5rem; }
+  .invite { max-width: 34rem; }
+}
+html[data-mode="dark"] .btn-whatsapp { background: #1e8e4e; color: #fff; border-color: #1e8e4e; }
+html[data-mode="dark"] .btn-whatsapp .ic { color: #fff; }
+@media (max-width: 480px) {
+  .topbar { gap: .35rem; padding-left: .6rem; padding-right: .6rem; flex-wrap: nowrap; }
+  .topbar .pill-btn, .topbar .lang-select { min-height: 38px; font-size: 14px; padding-left: .6rem; padding-right: .6rem; }
+  .topbar .lang-select { padding-right: 1.6rem; max-width: 6.6rem; }
+  .size-ctl { padding: 2px; gap: 0; }
+  .size-btn { min-width: 32px; min-height: 34px; font-size: 15px; }
+  .size-label { display: none; }
+  .me-btn .me-name { max-width: 4.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}

@@ -70,6 +70,10 @@
         <legend><span class="step-num">3</span> <span data-i18n="stepDesign">Choose a design</span></legend>
         <p class="field-label" data-i18n="designRich"></p>
         <div id="themes" class="theme-grid" role="radiogroup"></div>
+        <div id="motif-opts" hidden>
+          <p class="field-label" id="motif-label" data-i18n="motifLabel">Motifs (pick up to 3)</p>
+          <div id="motifs" class="pick-grid pick-grid--motif" role="group" aria-labelledby="motif-label"></div>
+        </div>
         <div id="velvet-card" class="theme-grid"></div>
         <div id="velvet-opts" hidden>
           <p class="field-label" id="palette-label" data-i18n="paletteLabel"></p>
@@ -81,6 +85,12 @@
         <div id="colorways" class="chip-grid" role="radiogroup" aria-labelledby="colors-label"></div>
         <p class="field-label" id="tex-label" data-i18n="texLabel"></p>
         <div id="textures" class="chip-grid" role="radiogroup" aria-labelledby="tex-label"></div>
+        <div id="tex-place" class="seg seg--small" role="radiogroup" aria-labelledby="tex-place-label" hidden>
+          <span id="tex-place-label" class="seg-label" data-i18n="texPlace">Put it on</span>
+          <button type="button" class="seg-btn" data-place="page" role="radio" data-i18n="texPage">Page</button>
+          <button type="button" class="seg-btn" data-place="panel" role="radio" data-i18n="texPanel">Wall panel</button>
+          <button type="button" class="seg-btn" data-place="both" role="radio" data-i18n="texBoth">Both</button>
+        </div>
         <p class="field-label" id="font-label" data-i18n="fontLabel"></p>
         <div id="fonts" class="font-grid" role="radiogroup" aria-labelledby="font-label"></div>
         <p class="field-label" id="mode-label" data-i18n="modeLabel"></p>
@@ -94,9 +104,9 @@
       <section class="preview-box" aria-labelledby="preview-title">
         <h2 id="preview-title" class="preview-title"><i class="ic" data-icon="eye" aria-hidden="true"></i> <span data-i18n="previewTitle">Preview</span></h2>
         <p class="hint" data-i18n="previewHint"></p>
-        <div class="phone">
+        <div class="phone"><div class="phone-screen">
           <iframe id="preview" title="Preview" src="wall.html" loading="eager"></iframe>
-        </div>
+        </div></div>
       </section>
 
       <!-- 4. Words -->

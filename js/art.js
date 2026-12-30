@@ -6,6 +6,8 @@
 
 import { hydrateIcons } from './icons.js';
 
+import { DESI_SYMBOLS, DESI_VIEWBOX } from './art-desi.js';
+
 const V = (name, fallback) => `var(--${name}, ${fallback})`;
 const OUT = V('l-outer', '#f8bbd0');
 const MID = V('l-mid', '#f48fb1');
@@ -288,7 +290,9 @@ const VIEWBOX = {
   palm: '0 0 160 280', lamp: '0 0 90 180',
   corner: '0 0 100 100', crown: '0 0 120 70',
   'arch-rajwada': '0 0 240 120', 'arch-mughal': '0 0 240 120', 'arch-gothic': '0 0 240 120',
+  ...DESI_VIEWBOX,
 };
+Object.assign(SYMBOLS, DESI_SYMBOLS);
 
 export function injectArt() {
   hydrateIcons();

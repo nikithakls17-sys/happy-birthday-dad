@@ -1,6 +1,6 @@
 // Puts a design on the page: data attributes for themes.css, velvet colours,
 // and the theme's illustrations in the hero, crest and the wall's borders.
-import { THEMES, PALETTES, COLORWAYS, fontById, fontsCss } from './config.js';
+import { THEMES, PALETTES, COLORWAYS, WIDE_MOTIFS, DEFAULT_MOTIFS, fontById, fontsCss } from './config.js';
 import { textureCss } from './textures.js';
 import { icon } from './art.js';
 
@@ -105,7 +105,7 @@ function draw([name, cls], token, i = 0) {
 const COLOR_KEYS = ['--primary', '--primary-hover', '--primary-dark', '--on-primary', '--secondary', '--secondary-hover', '--secondary-dark',
   '--on-secondary', '--secondary-soft', '--secondary-ink', '--accent', '--on-accent', '--heading', '--kicker', '--gold', '--rule', '--d1', '--d2',
   '--d3', '--d4', '--soft', '--soft-ink', '--bg', '--bar-bg', '--bar-line', '--line', '--surface', '--paper-bg', '--label-bg', '--label-border',
-  '--garden-border', '--card-ring', '--field-bg', '--frame-a', '--frame-b', '--frame-c'];
+  '--garden-border', '--card-ring', '--field-bg', '--frame-a', '--frame-b', '--frame-c', '--sheet-bg', '--on-bg', '--on-bg-soft', '--bg-art'];
 
 function colorVars(c, dark) {
   const { main, second, metal, tint } = c;
@@ -123,11 +123,16 @@ function colorVars(c, dark) {
       '--accent': metal, '--on-accent': '#221a14', '--heading': mix(main, '#000000', 0.15), '--kicker': mix(second, '#000000', 0.1),
       '--d1': main, '--d2': second, '--d4': mix(main, '#ffffff', 0.75),
       '--soft': mix(main, '#ffffff', 0.88), '--soft-ink': mix(main, '#000000', 0.2),
-      '--bg': tint, '--bar-bg': `${tint}f7`, '--bar-line': mix(tint, metal, 0.5), '--line': mix(tint, main, 0.16),
+      // A deep, festive page behind ivory cards (the pastel set stays soft)
+      ...(c.id === 'pastel' ? { '--bg': tint } : {
+        '--bg': mix(main, '#000000', 0.12), '--sheet-bg': tint, '--on-bg': '#fff8f0', '--on-bg-soft': mix(main, '#ffffff', 0.7),
+        '--bg-art': `radial-gradient(ellipse 80% 50% at 50% 0%, ${mix(main, '#ffffff', 0.15)} 0, transparent 70%)`,
+      }),
+      '--bar-bg': `${tint}f7`, '--bar-line': mix(tint, metal, 0.5), '--line': mix(tint, main, 0.16),
       '--surface': mix(tint, '#ffffff', 0.75), '--paper-bg': mix(tint, '#ffffff', 0.6), '--label-bg': mix(tint, '#ffffff', 0.8),
     };
   }
-  const bg = mix(main, '#000000', 0.82);
+  const bg = mix(main, '#000000', 0.78);
   const surface = mix(main, '#000000', 0.7);
   return {
     ...base,
@@ -150,19 +155,53 @@ export function applyColors(id, mode) {
   for (const [k, v] of Object.entries(colorVars(c, mode === 'dark'))) root.style.setProperty(k, v);
 }
 
+function luminance(hex) {
+  const m = /^#?([0-9a-f]{6})/i.exec(hex.trim());
+  if (!m) return 1;
+  const n = parseInt(m[1], 16);
+  return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+}
+
 /** Lay a textile texture over the page (and the garden), in the wall's own colours. */
-export function applyTexture(id, mode) {
+export function applyTexture(id, mode, place = 'page') {
   const root = document.documentElement;
-  root.style.removeProperty('--bg-art');
+  // (--bg-art was already reset by applyColors, which always runs first)
   root.style.removeProperty('--texture');
+  root.style.removeProperty('--panel-texture');
+  delete root.dataset.panelTex;
   if (!id || id === 'theme') return;
-  if (id === 'none') { root.style.setProperty('--bg-art', 'none'); return; }
+  const onPage = place !== 'panel';
+  const onPanel = place !== 'page';
+  if (id === 'none') { if (onPage) root.style.setProperty('--bg-art', 'none'); return; }
   const cs = getComputedStyle(root);
   const v = (k, d) => cs.getPropertyValue(k).trim() || d;
-  const css = textureCss(id, { a: v('--d1', '#b0105a'), b: v('--d2', '#2e7d4f'), m: v('--gold', '#c9a227'), ink: v('--ink', '#2a1a12') }, { dark: mode === 'dark' });
-  if (!css) return;
-  root.style.setProperty('--bg-art', css);
-  root.style.setProperty('--texture', css);
+  const dark = mode === 'dark';
+  const c = { a: v('--d1', '#b0105a'), b: v('--d2', '#2e7d4f'), m: v('--gold', '#c9a227'), ink: v('--ink', '#2a1a12') };
+  // In dark mode the dye colours are lifted so the pattern still shows on a dark ground.
+  if (dark) { c.a = v('--primary', c.a); c.b = v('--secondary', c.b); }
+  // On a deep page the pattern is drawn in lighter shades, so it never melts into the background.
+  const deep = !dark && luminance(v('--bg', '#ffffff')) < 0.4;
+  const pc = deep ? { ...c, a: mix(c.a, '#ffffff', 0.55), b: mix(c.b, '#ffffff', 0.5), m: mix(c.m, '#ffffff', 0.3) } : c;
+  if (onPage) {
+    const css = textureCss(id, pc, { dark, op: dark ? 0.3 : deep ? 0.32 : 0.26 });
+    if (css) { root.style.setProperty('--bg-art', css); root.style.setProperty('--texture', css); }
+  }
+  if (onPanel) {
+    const css = textureCss(id, c, { dark, op: dark ? 0.18 : 0.14 });
+    if (css) { root.style.setProperty('--panel-texture', css); root.dataset.panelTex = ''; }
+  }
+}
+
+/** Motifs of India: the chosen folk motifs (up to 3) under the invitation and along the wall's border. */
+function motifDecor(chosen) {
+  const m = chosen?.length ? chosen : DEFAULT_MOTIFS;
+  const size = (x, flip = '') => [x, `${WIDE_MOTIFS.includes(x) ? 'band-wide' : 'band-mid'}${flip}`];
+  const band = m.length === 1
+    ? [['@', 'band-token'], size(m[0]), ['@', 'band-token']]
+    : m.length === 2
+      ? [size(m[0]), ['@', 'band-token'], size(m[1], ' flip')]
+      : [size(m[1]), ['@', 'band-token'], size(m[0]), ['@', 'band-token'], size(m[2], ' flip')];
+  return { hero: [[m[0], 'hero-bottom hero-motif']], crest: [['@', 'crest-token']], band, bottom: 5 };
 }
 
 /** Use the chosen text style for headings, names and message cards (or the design's own). */
@@ -199,13 +238,13 @@ export function applyTheme(settings, { mode } = {}) {
   }
   applyFont(settings.font);
   applyColors(settings.colors, root.dataset.mode);
-  applyTexture(settings.texture, root.dataset.mode);
+  applyTexture(settings.texture, root.dataset.mode, settings.texturePlace);
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
     requestAnimationFrame(() => { meta.content = getComputedStyle(root).getPropertyValue('--bg').trim() || '#fff8ec'; });
   }
 
-  const d = DECOR[settings.theme] || DECOR.lotus;
+  const d = settings.theme === 'motifs' ? motifDecor(settings.motifs) : (DECOR[settings.theme] || DECOR.lotus);
   const put = (sel, items) => { const n = document.querySelector(sel); if (n) n.replaceChildren(...items); };
   put('#hero-deco', d.hero.map((x, i) => draw(x, token, i)));
   put('#crest', d.crest.map((x) => draw(x, token, 0)));

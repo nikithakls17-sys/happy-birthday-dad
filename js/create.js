@@ -1,10 +1,11 @@
 // "Create your wall" (and, with ?edit=<slug>#k=<key>, "Edit your wall").
 import { t, initI18n, applyI18n, fillLangSelect, getLang } from './i18n.js';
-import { EVENTS, THEMES, PALETTES, FLOWERS, FONTS, COLORWAYS, TEXTURES, LANGS, eventById, fontsCss } from './config.js';
+import { EVENTS, THEMES, PALETTES, FLOWERS, FONTS, COLORWAYS, TEXTURES, MOTIFS, DEFAULT_MOTIFS, LANGS, eventById, fontsCss } from './config.js';
 import { textureSample } from './textures.js';
 import { injectArt, icon } from './art.js';
 import { velvetVars } from './themes.js';
 import { iconEl } from './icons.js';
+import { fitPhones } from './phone.js';
 import * as api from './api.js';
 import { wallUrl, manageUrl, adminUrl } from './routes.js';
 import { rememberWall, copyText, toast } from './site.js';
@@ -19,7 +20,7 @@ const KEY = new URLSearchParams(location.hash.slice(1)).get('k') || '';
 const s = {
   event: 'birthday', eventLabel: '', milestone: '', date: '',
   people: [{ name: '' }], groupName: '', count: 1,
-  theme: 'lotus', palette: 'maroon', flower: 'lotus', font: 'theme', colors: 'theme', texture: 'theme', mode: 'light', privacy: 'public',
+  theme: 'lotus', palette: 'maroon', flower: 'lotus', font: 'theme', colors: 'theme', texture: 'theme', texturePlace: 'page', motifs: [...DEFAULT_MOTIFS], mode: 'light', privacy: 'public',
   title: '', subtitle: '', host: '', lang: 'en',
 };
 // Tapping an occasion or design on the front page opens this page with it already chosen.
@@ -68,7 +69,7 @@ function renderThemes() {
     const txt = el('span', 'theme-text');
     txt.append(el('span', 'theme-name', t(`th_${th.id}`)), el('span', 'theme-desc', t(`th_${th.id}_d`)));
     b.append(sw, txt);
-    b.addEventListener('click', () => { s.theme = th.id; renderLooks(); sync(); });
+    b.addEventListener('click', () => { s.theme = th.id; renderLooks(); renderMotifs(); sync(); });
     return b;
   };
   // Designs no longer offered still show for a wall that already uses one.
@@ -95,6 +96,26 @@ function renderVelvetOpts() {
     b.dataset.flower = f;
     b.append(icon(f, 'pick-icon c-pink'), el('span', 'pick-name', t(`fl_${f}`)));
     b.addEventListener('click', () => { s.flower = f; renderThemes(); sync(); });
+    return b;
+  }));
+}
+
+/** Motifs of India: tap to add or remove; at most 3 (the oldest one drops off). */
+function renderMotifs() {
+  $('#motif-opts').hidden = s.theme !== 'motifs';
+  $('#motifs').replaceChildren(...MOTIFS.map((m) => {
+    const b = el('button', 'pick');
+    b.type = 'button';
+    const on = s.motifs.includes(m);
+    b.setAttribute('aria-pressed', String(on));
+    b.setAttribute('aria-checked', String(on));
+    const n = s.motifs.indexOf(m);
+    b.append(icon(m, 'pick-icon'), el('span', 'pick-name', t(`mo_${m}`)));
+    if (on) b.append(el('span', 'pick-num', String(n + 1)));
+    b.addEventListener('click', () => {
+      s.motifs = on ? s.motifs.filter((x) => x !== m) : [...s.motifs, m].slice(-3);
+      renderMotifs(); sync();
+    });
     return b;
   }));
 }
@@ -127,11 +148,16 @@ function renderLooks() {
       ? (id === 'none' ? k.tint : `linear-gradient(135deg, ${theme.swatch[0]}, ${theme.swatch[0]} 60%, ${theme.swatch[1]})`)
       : `${textureSample(id, { a: k.main, b: k.second, m: k.metal, ink: '#2a1a12' })}, ${k.tint}`;
     b.append(tile, el('span', 'chip-name', t(`tx_${id}`)));
-    b.addEventListener('click', () => { s.texture = id; sync(); });
+    b.addEventListener('click', () => { s.texture = id; renderLooks(); sync(); });
     return b;
   }));
+  $('#tex-place').hidden = s.texture === 'theme' || s.texture === 'none';
+  $('#tex-place').querySelectorAll('[data-place]').forEach((b) => {
+    b.onclick = () => { s.texturePlace = b.dataset.place; renderLooks(); sync(); };
+  });
   choose($('#colorways'), 'data-colors', s.colors);
   choose($('#textures'), 'data-texture', s.texture);
+  choose($('#tex-place'), 'data-place', s.texturePlace);
 }
 
 function renderFonts() {
@@ -245,7 +271,7 @@ function settingsOut() {
     date: s.date || null,
     people: s.people.map((p) => ({ name: p.name.trim() })).filter((p) => p.name),
     groupName: s.people.length > 2 ? s.groupName.trim() : '',
-    theme: s.theme, palette: s.palette, flower: s.flower, font: s.font, colors: s.colors, texture: s.texture, mode: s.mode, privacy: s.privacy,
+    theme: s.theme, palette: s.palette, flower: s.flower, font: s.font, colors: s.colors, texture: s.texture, texturePlace: s.texturePlace, motifs: s.motifs, mode: s.mode, privacy: s.privacy,
     title: s.title.trim(), subtitle: s.subtitle.trim(), host: s.host.trim(), lang: s.lang,
   };
 }
@@ -404,6 +430,7 @@ function renderAll() {
   applyI18n();
   renderEvents();
   renderThemes();
+  renderMotifs();
   renderVelvetOpts();
   renderFonts();
   renderLooks();
@@ -428,7 +455,7 @@ async function loadForEdit() {
   Object.assign(s, {
     event: w.event, eventLabel: w.eventLabel || '', milestone: w.milestone || '', date: w.date || '',
     people: w.people.map((p) => ({ name: p.name })), groupName: w.groupName || '',
-    theme: w.theme, palette: w.palette || 'maroon', flower: w.flower || 'lotus', font: w.font || 'theme', colors: w.colors || 'theme', texture: w.texture || 'theme', mode: w.mode, privacy: w.privacy || 'public',
+    theme: w.theme, palette: w.palette || 'maroon', flower: w.flower || 'lotus', font: w.font || 'theme', colors: w.colors || 'theme', texture: w.texture || 'theme', texturePlace: w.texturePlace || 'page', motifs: w.motifs?.length ? w.motifs : [...DEFAULT_MOTIFS], mode: w.mode, privacy: w.privacy || 'public',
     title: str(w.title), subtitle: str(w.subtitle), host: w.host || '', lang: w.lang || 'en',
   });
   s.count = Math.min(s.people.length, 3);
@@ -439,6 +466,7 @@ async function loadForEdit() {
 }
 
 injectArt();
+fitPhones();
 await initI18n();
 s.lang = getLang();
 fillLangSelect($('#lang-select'), () => { renderAll(); queuePreview(); });

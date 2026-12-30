@@ -4,6 +4,7 @@ import { EVENTS, THEMES } from './config.js';
 import { injectArt, icon } from './art.js';
 import { myWalls, rememberWall } from './site.js';
 import { iconEl } from './icons.js';
+import { fitPhones } from './phone.js';
 import { DEMO, wallUrl, manageUrl, createUrl } from './routes.js';
 import { seedSample } from './api.js';
 
@@ -89,6 +90,7 @@ window.addEventListener('message', (e) => {
 });
 
 injectArt();
+fitPhones();
 await initI18n();
 fillLangSelect($('#lang-select'), render);
 render();

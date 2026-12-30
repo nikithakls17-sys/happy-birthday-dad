@@ -407,3 +407,75 @@ html[data-theme="velvet"] .lotus-stem { background: linear-gradient(90deg, var(-
 html[data-theme="velvet"] .lotus-stem::after { background: var(--metal); }
 html[data-theme="velvet"] .scroll-band svg.band-token { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .3)); }
 html[data-theme="velvet"] .lotus-head svg { filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .35)); }
+
+/* ===================================================================
+   v3: richer colours. In light mode the page is a deep, festive colour and the
+   cards stay ivory; text that sits right on the page uses --on-bg.
+   =================================================================== */
+html[data-theme] { --head-font: 'Rozha One', 'Playfair Display', Georgia, var(--font); }
+html[data-theme="lotus"][data-mode="light"] {
+  --bg: #8c1744; --bg-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cg fill='%23ffd1e0' fill-opacity='.16'%3E%3Cpath d='M22 10c3 4 3 9 0 13-3-4-3-9 0-13z'/%3E%3Cpath d='M22 23c-5-1-8-5-8-9 5 1 8 4 8 9zM22 23c5-1 8-5 8-9-5 1-8 4-8 9z'/%3E%3C/g%3E%3Ccircle cx='0' cy='38' r='1.4' fill='%23ffd1e0' fill-opacity='.25'/%3E%3Ccircle cx='44' cy='38' r='1.4' fill='%23ffd1e0' fill-opacity='.25'/%3E%3C/svg%3E"), radial-gradient(ellipse 80% 50% at 50% 0%, #b52a63 0, transparent 70%);
+  --sheet-bg: #fff8ec; --on-bg: #fff3f6; --on-bg-soft: #f6cddb;
+}
+html[data-theme="rajwada"][data-mode="light"] {
+  --bg: #c9541b; --bg-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cg fill='%23fff3dc' fill-opacity='.5'%3E%3Ccircle cx='8' cy='8' r='1.8'/%3E%3Ccircle cx='13' cy='8' r='1.8'/%3E%3Ccircle cx='10.5' cy='12.3' r='1.8'/%3E%3Ccircle cx='26' cy='26' r='1.8'/%3E%3Ccircle cx='31' cy='26' r='1.8'/%3E%3Ccircle cx='28.5' cy='30.3' r='1.8'/%3E%3C/g%3E%3Ccircle cx='10.5' cy='9.6' r='.8' fill='%239c1446' fill-opacity='.5'/%3E%3Ccircle cx='28.5' cy='27.6' r='.8' fill='%239c1446' fill-opacity='.5'/%3E%3C/svg%3E"), radial-gradient(ellipse 80% 50% at 50% 0%, #e27a2c 0, transparent 70%);
+  --sheet-bg: #fcefe4; --on-bg: #fff6ea; --on-bg-soft: #ffe0c2;
+}
+html[data-theme="mughal"][data-mode="light"] {
+  --bg: #0d5244; --bg-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23e8c766' stroke-opacity='.3' stroke-width='1.4'%3E%3Cpath d='M24 4l6 14 14 6-14 6-6 14-6-14-14-6 14-6z'/%3E%3Crect x='14' y='14' width='20' height='20' transform='rotate(45 24 24)'/%3E%3C/g%3E%3C/svg%3E"), radial-gradient(ellipse 80% 50% at 50% 0%, #17705d 0, transparent 70%);
+  --sheet-bg: #f6f1e3; --on-bg: #f6efdc; --on-bg-soft: #cfe3d9;
+}
+html[data-theme="kolam"][data-mode="light"] {
+  --bg: #d8961a; --bg-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='%23fff8e1' fill-opacity='.55'%3E%3Ccircle cx='12' cy='12' r='1.8'/%3E%3Ccircle cx='36' cy='36' r='1.8'/%3E%3C/g%3E%3Cg fill='none' stroke='%23fff8e1' stroke-opacity='.35' stroke-width='1.2'%3E%3Cpath d='M36 26c6 0 10 4 10 10M26 36c0-6 4-10 10-10'/%3E%3C/g%3E%3C/svg%3E"), radial-gradient(ellipse 80% 50% at 50% 0%, #eab03a 0, transparent 70%);
+  --sheet-bg: #fbf3dc; --on-bg: #2a1a0c; --on-bg-soft: #4a2f10;
+}
+.footer, .footer > p { color: var(--on-bg, var(--ink-soft)); }
+.size-label { color: var(--on-bg, var(--ink-soft)); }
+.hero > .greet { color: var(--on-bg, var(--heading)); }
+
+/* Every design gets the invitation card (the lotus scroll too) */
+html[data-theme="lotus"] .invite {
+  padding: 1.4rem 1.2rem 1.6rem; margin-top: 3.2rem; border-radius: 26px; background: var(--surface);
+  border: 3px double var(--gold); box-shadow: 0 14px 36px rgba(0, 0, 0, .22);
+}
+html[data-theme="lotus"] .crest { margin-top: -4.6rem; position: relative; }
+
+/* The lotus pond: real water, with ripples and lily pads */
+html[data-theme="lotus"] {
+  --garden-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='150' viewBox='0 0 220 150'%3E%3Cg fill='none' stroke='%23fff'%3E%3Cellipse cx='60' cy='40' rx='10' ry='2.6' stroke-opacity='0.45' stroke-width='1.2'/%3E%3Cellipse cx='60' cy='40' rx='20' ry='5' stroke-opacity='0.27'/%3E%3Cellipse cx='60' cy='40' rx='31' ry='8' stroke-opacity='0.14'/%3E%3C/g%3E%3Cg fill='none' stroke='%23fff'%3E%3Cellipse cx='165' cy='110' rx='10' ry='2.6' stroke-opacity='0.45' stroke-width='1.2'/%3E%3Cellipse cx='165' cy='110' rx='20' ry='5' stroke-opacity='0.27'/%3E%3Cellipse cx='165' cy='110' rx='31' ry='8' stroke-opacity='0.14'/%3E%3C/g%3E%3Cpath d='M178 30L181.8 19.7A11 11 0 1 1 174.2 19.7Z' fill='%234e9a4c'/%3E%3Cpath d='M178 30l6.6 3.3M178 30l-6.6 3.3M178 30v7.7' stroke='%237fbf6c' stroke-width='.8' fill='none'/%3E%3Cpath d='M195 48L197.4 41.4A7 7 0 1 1 192.6 41.4Z' fill='%234e9a4c'/%3E%3Cpath d='M195 48l4.2 2.1M195 48l-4.2 2.1M195 48v4.9' stroke='%237fbf6c' stroke-width='.8' fill='none'/%3E%3Cpath d='M28 112L31.1 103.5A9 9 0 1 1 24.9 103.5Z' fill='%234e9a4c'/%3E%3Cpath d='M28 112l5.4 2.7M28 112l-5.4 2.7M28 112v6.3' stroke='%237fbf6c' stroke-width='.8' fill='none'/%3E%3Cpath d='M95 75h26M140 22h14M10 60h14' stroke='%23fff' stroke-opacity='0.27' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 220px 150px, radial-gradient(ellipse 60% 30% at 30% 0%, rgba(255, 255, 255, .35), transparent 70%), linear-gradient(180deg, #7cc6d2 0%, #3f9bb0 55%, #2b7d95 100%);
+  --garden-border: #c99a5b;
+}
+html[data-theme="lotus"][data-mode="dark"] {
+  --garden-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='150' viewBox='0 0 220 150'%3E%3Cg fill='none' stroke='%23fff'%3E%3Cellipse cx='60' cy='40' rx='10' ry='2.6' stroke-opacity='0.22' stroke-width='1.2'/%3E%3Cellipse cx='60' cy='40' rx='20' ry='5' stroke-opacity='0.13'/%3E%3Cellipse cx='60' cy='40' rx='31' ry='8' stroke-opacity='0.07'/%3E%3C/g%3E%3Cg fill='none' stroke='%23fff'%3E%3Cellipse cx='165' cy='110' rx='10' ry='2.6' stroke-opacity='0.22' stroke-width='1.2'/%3E%3Cellipse cx='165' cy='110' rx='20' ry='5' stroke-opacity='0.13'/%3E%3Cellipse cx='165' cy='110' rx='31' ry='8' stroke-opacity='0.07'/%3E%3C/g%3E%3Cpath d='M178 30L181.8 19.7A11 11 0 1 1 174.2 19.7Z' fill='%232f6b3e'/%3E%3Cpath d='M178 30l6.6 3.3M178 30l-6.6 3.3M178 30v7.7' stroke='%235f9a63' stroke-width='.8' fill='none'/%3E%3Cpath d='M195 48L197.4 41.4A7 7 0 1 1 192.6 41.4Z' fill='%232f6b3e'/%3E%3Cpath d='M195 48l4.2 2.1M195 48l-4.2 2.1M195 48v4.9' stroke='%235f9a63' stroke-width='.8' fill='none'/%3E%3Cpath d='M28 112L31.1 103.5A9 9 0 1 1 24.9 103.5Z' fill='%232f6b3e'/%3E%3Cpath d='M28 112l5.4 2.7M28 112l-5.4 2.7M28 112v6.3' stroke='%235f9a63' stroke-width='.8' fill='none'/%3E%3Cpath d='M95 75h26M140 22h14M10 60h14' stroke='%23fff' stroke-opacity='0.13' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 220px 150px, radial-gradient(ellipse 30% 18% at 70% 8%, rgba(255, 240, 200, .22), transparent), linear-gradient(180deg, #17505a 0%, #0b2b33 100%);
+}
+/* The rose garden: a Mughal charbagh, lawns cut by water channels with stone paths */
+html[data-theme="mughal"] {
+  --channel: transparent calc(50% - 13px), #e6d3a8 calc(50% - 13px), #e6d3a8 calc(50% - 5px), #8cc9d6 calc(50% - 5px), #8cc9d6 calc(50% + 5px), #e6d3a8 calc(50% + 5px), #e6d3a8 calc(50% + 13px), transparent calc(50% + 13px);
+  --garden-bg: linear-gradient(90deg, var(--channel)), linear-gradient(180deg, var(--channel)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Ccircle cx='12' cy='12' r='6' fill='%233e7a38'/%3E%3Ccircle cx='10.5' cy='10.5' r='3.5' fill='%235a9a4c'/%3E%3Ccircle cx='14' cy='10' r='1.4' fill='%23c2185b'/%3E%3Ccircle cx='9' cy='14' r='1.2' fill='%23c2185b'/%3E%3Ccircle cx='44' cy='44' r='6' fill='%233e7a38'/%3E%3Ccircle cx='42.5' cy='42.5' r='3.5' fill='%235a9a4c'/%3E%3Ccircle cx='46' cy='42' r='1.4' fill='%23c2185b'/%3E%3Ccircle cx='41' cy='46' r='1.2' fill='%23c2185b'/%3E%3C/svg%3E") 0 0 / 64px 64px, repeating-linear-gradient(90deg, #8cbd66 0 28px, #80b25b 28px 56px);
+}
+html[data-theme="mughal"][data-mode="dark"] {
+  --channel: transparent calc(50% - 13px), #4d4330 calc(50% - 13px), #4d4330 calc(50% - 5px), #2c6b78 calc(50% - 5px), #2c6b78 calc(50% + 5px), #4d4330 calc(50% + 5px), #4d4330 calc(50% + 13px), transparent calc(50% + 13px);
+  --garden-bg: linear-gradient(90deg, var(--channel)), linear-gradient(180deg, var(--channel)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Ccircle cx='12' cy='12' r='6' fill='%2324502b'/%3E%3Ccircle cx='10.5' cy='10.5' r='3.5' fill='%232f6537'/%3E%3Ccircle cx='14' cy='10' r='1.4' fill='%23d36a8a'/%3E%3Ccircle cx='9' cy='14' r='1.2' fill='%23d36a8a'/%3E%3Ccircle cx='44' cy='44' r='6' fill='%2324502b'/%3E%3Ccircle cx='42.5' cy='42.5' r='3.5' fill='%232f6537'/%3E%3Ccircle cx='46' cy='42' r='1.4' fill='%23d36a8a'/%3E%3Ccircle cx='41' cy='46' r='1.2' fill='%23d36a8a'/%3E%3C/svg%3E") 0 0 / 64px 64px, repeating-linear-gradient(90deg, #1d3f25 0 28px, #1a3921 28px 56px);
+}
+/* The kolam: white rice-flour lines on a red-oxide floor */
+html[data-theme="kolam"] { --garden-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.92' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M24 7C30 13 35 18 41 24C35 30 30 35 24 41C18 35 13 30 7 24C13 18 18 13 24 7Z'/%3E%3Ccircle cx='0' cy='0' r='6.5'/%3E%3Ccircle cx='48' cy='0' r='6.5'/%3E%3Ccircle cx='0' cy='48' r='6.5'/%3E%3Ccircle cx='48' cy='48' r='6.5'/%3E%3Cpath d='M24 7c-2-3-2-5 0-7M24 41c2 3 2 5 0 7M7 24c-3 2-5 2-7 0M41 24c3-2 5-2 7 0'/%3E%3C/g%3E%3Cg fill='%23ffffff' fill-opacity='0.92'%3E%3Ccircle cx='24' cy='24' r='2.2'/%3E%3Ccircle cx='0' cy='0' r='1.8'/%3E%3Ccircle cx='48' cy='0' r='1.8'/%3E%3Ccircle cx='0' cy='48' r='1.8'/%3E%3Ccircle cx='48' cy='48' r='1.8'/%3E%3Ccircle cx='24' cy='0' r='1.4'/%3E%3Ccircle cx='0' cy='24' r='1.4'/%3E%3Ccircle cx='48' cy='24' r='1.4'/%3E%3Ccircle cx='24' cy='48' r='1.4'/%3E%3C/g%3E%3C/svg%3E") center / 48px 48px, linear-gradient(180deg, #a8452c, #8b3521); }
+html[data-theme="kolam"][data-mode="dark"] { --garden-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23f7ead2' stroke-opacity='0.7' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M24 7C30 13 35 18 41 24C35 30 30 35 24 41C18 35 13 30 7 24C13 18 18 13 24 7Z'/%3E%3Ccircle cx='0' cy='0' r='6.5'/%3E%3Ccircle cx='48' cy='0' r='6.5'/%3E%3Ccircle cx='0' cy='48' r='6.5'/%3E%3Ccircle cx='48' cy='48' r='6.5'/%3E%3Cpath d='M24 7c-2-3-2-5 0-7M24 41c2 3 2 5 0 7M7 24c-3 2-5 2-7 0M41 24c3-2 5-2 7 0'/%3E%3C/g%3E%3Cg fill='%23f7ead2' fill-opacity='0.7'%3E%3Ccircle cx='24' cy='24' r='2.2'/%3E%3Ccircle cx='0' cy='0' r='1.8'/%3E%3Ccircle cx='48' cy='0' r='1.8'/%3E%3Ccircle cx='0' cy='48' r='1.8'/%3E%3Ccircle cx='48' cy='48' r='1.8'/%3E%3Ccircle cx='24' cy='0' r='1.4'/%3E%3Ccircle cx='0' cy='24' r='1.4'/%3E%3Ccircle cx='48' cy='24' r='1.4'/%3E%3Ccircle cx='24' cy='48' r='1.4'/%3E%3C/g%3E%3C/svg%3E") center / 48px 48px, linear-gradient(180deg, #4d2219, #3a1811); }
+
+/* A texture can also go on the wall's panel (the scroll) */
+html[data-panel-tex] .scroll-paper { background: var(--panel-texture), var(--paper-bg) !important; }
+/* Motifs of India: the first chosen motif sits under the invitation */
+.hero-motif { height: 120px; }
+html[data-theme="motifs"] { --d4: #f2b8cf; --tiger: #e07a1f; }
+
+/* ===== Laptops: invitation on the left (stays in view), the wall on the right ===== */
+@media (min-width: 1100px) {
+  .stage { display: grid; grid-template-columns: minmax(22rem, 27rem) minmax(0, 1fr); gap: 1.5rem; max-width: 1360px; margin: 0 auto; padding: 0 1.5rem; align-items: start; }
+  .stage > .hero { position: sticky; top: 1rem; padding: .5rem 0 9rem; overflow: visible; }
+  .stage > .hero .invite { max-width: none; margin-top: 3.4rem; }
+  .stage > .hero .hero-title { font-size: 2.4rem; }
+  .stage > .hero .hero-deco > * { opacity: .9; }
+  .stage > .hero .hero-leaf, .stage > .hero .hero-palm, .stage > .hero .hero-side, .stage > .hero .hero-hang, .stage > .hero .hero-wide, .stage > .hero .hero-moon { display: none; }
+  .stage > .hero .hero-bottom { right: 50%; transform: translateX(50%); width: 200px; height: 130px; }
+  .stage > .wall-view { padding-top: 1rem; }
+  .stage .scroll { max-width: none; padding: 0; }
+}

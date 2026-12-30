@@ -101,11 +101,6 @@ select.input { appearance: auto; }
 
 .preview-box { margin: 0 0 1.2rem; }
 .preview-title { font-family: var(--head-font); color: var(--heading); font-size: 1.4rem; }
-.phone {
-  border: 10px solid #1d1a1a; border-radius: 34px; overflow: hidden; background: #000;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, .25); max-width: 400px; margin: 0 auto;
-}
-.phone iframe { display: block; width: 100%; height: min(70vh, 680px); border: 0; background: #fff; }
 
 .create-submit { margin-top: .4rem; }
 .done { max-width: 40rem; margin: 1rem auto; text-align: center; display: grid; gap: 1rem; }
@@ -234,8 +229,8 @@ select.input { appearance: auto; }
   .home-hero .site-title::after { margin-left: 0; }
   .sample-box .hint { margin-left: 0; }
   .hero-show { display: block; }
-  .phone--hero { max-width: 340px; border-width: 9px; border-radius: 36px; box-shadow: var(--shadow-2), 0 30px 60px rgba(60, 20, 10, .14); }
-  .phone--hero iframe { height: min(66vh, 620px); pointer-events: none; }
+  .phone--hero { --pw: 310px; }
+  .phone--hero iframe { pointer-events: none; }
 }
 
 .home-sec { max-width: 1120px; margin: 0 auto; padding: 1.25rem 1.25rem; }
@@ -310,3 +305,24 @@ select.input { appearance: auto; }
 }
 fieldset.step { min-width: 0; }
 .pick-name, .tile-name { overflow-wrap: anywhere; }
+.seg--small { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .6rem 0 0; }
+.seg--small[hidden] { display: none; }
+.seg--small .seg-label { font-size: var(--fs-sm); font-weight: 600; color: var(--ink-soft); margin-right: .2rem; }
+.seg--small .seg-btn { min-height: 40px; padding: .25rem .9rem; font-size: var(--fs-sm); flex: 0 0 auto; }
+.pick-grid--motif { grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); }
+.pick-grid--motif .pick { position: relative; }
+.pick-grid--motif .pick-icon { width: 3.4rem; height: 2.6rem; }
+.pick-num { position: absolute; top: 4px; right: 6px; width: 1.25rem; height: 1.25rem; border-radius: 50%; display: grid; place-items: center;
+  background: var(--primary); color: var(--on-primary); font-size: .72rem; font-weight: 700; }
+
+/* v3 create: wider form, slimmer tiles, words never split mid-way */
+.create { max-width: 1280px; }
+@media (min-width: 900px) { .create-grid { grid-template-columns: minmax(0, 1fr) 340px; column-gap: 2rem; } }
+.pick-name, .tile-name { overflow-wrap: normal; word-break: normal; hyphens: manual; font-size: var(--fs-sm); line-height: 1.25; }
+.pick-grid { grid-template-columns: repeat(auto-fill, minmax(7.4rem, 1fr)); }
+.pick { min-height: 4rem; padding: .5rem .35rem; }
+.pick-ic { width: 1.25rem; height: 1.25rem; }
+.step { padding: 1rem 1.1rem 1.2rem; }
+.step-title, .step legend { font-size: var(--fs-lg, 1.2rem); }
+.site-title { font-size: clamp(1.8rem, 5vw, 2.5rem); }
+@media (max-width: 480px) { .pick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pick-name { font-size: .78rem; } }
