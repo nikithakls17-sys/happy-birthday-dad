@@ -7,7 +7,7 @@
   <meta name="description" content="Make a beautiful wall of wishes for a birthday, wedding, anniversary, festival or any celebration. Family and friends add messages, photos and voice notes from one WhatsApp link.">
   <meta name="theme-color" content="#fbf5ea">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Shubh Sandesh · A wall of wishes 🪔">
+  <meta property="og:title" content="Shubh Sandesh · A wall of wishes">
   <meta property="og:description" content="Messages, photos and voice notes from family and friends, from one WhatsApp link. In 8 Indian languages.">
   <meta property="og:image" content="/img/og-default.png">
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
@@ -27,15 +27,26 @@
   </div>
 
   <header class="home-hero">
-    <div id="home-crest" class="home-crest" aria-hidden="true"></div>
-    <p id="home-greet" class="greet" hidden></p>
-    <p class="home-kicker" data-i18n="tagline"></p>
-    <h1 class="site-title" data-i18n="appName">Shubh Sandesh</h1>
-    <p class="site-lead" data-i18n="homeLead"></p>
-    <a class="btn btn-primary btn-xl" href="create.html"><span aria-hidden="true">✨</span> <span data-i18n="startBtn">Create a wall</span></a>
-    <div id="sample-box" class="sample-box" hidden>
-      <button id="sample-btn" class="btn btn-secondary" type="button">🧪 Try a sample wall (made-up people)</button>
-      <p class="hint">Makes a private 60th-birthday wall with 5 made-up guests, their PINs, messages and photos, and opens its manage page. Only on this phone.</p>
+    <div class="hero-copy">
+      <p id="home-greet" class="greet" hidden></p>
+      <p class="home-kicker" data-i18n="tagline"></p>
+      <h1 class="site-title" data-i18n="appName">Shubh Sandesh</h1>
+      <p class="site-lead" data-i18n="homeLead"></p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-xl" href="create.html"><i class="ic" data-icon="sparkle" aria-hidden="true"></i> <span data-i18n="startBtn">Create a wall</span></a>
+      </div>
+      <ul class="feats">
+        <li><i class="ic" data-icon="camera" aria-hidden="true"></i> <span data-i18n="feat1"></span></li>
+        <li><i class="ic" data-icon="globe" aria-hidden="true"></i> <span data-i18n="feat2"></span></li>
+        <li><i class="ic" data-icon="lock" aria-hidden="true"></i> <span data-i18n="feat3"></span></li>
+      </ul>
+      <div id="sample-box" class="sample-box" hidden>
+        <button id="sample-btn" class="btn btn-ghost" type="button"><i class="ic" data-icon="flask" aria-hidden="true"></i> Try a sample wall (made-up people)</button>
+        <p class="hint">Makes a private 60th-birthday wall with 5 made-up guests, their PINs, messages and photos, and opens its manage page. Only on this phone.</p>
+      </div>
+    </div>
+    <div class="hero-show" aria-hidden="true">
+      <div class="phone phone--hero"><iframe id="hero-preview" title="Example wall" src="wall.html" loading="lazy" tabindex="-1"></iframe></div>
     </div>
   </header>
 
@@ -57,14 +68,13 @@
   <section class="home-sec" aria-labelledby="how-title">
     <h2 id="how-title" data-i18n="howTitle"></h2>
     <ol class="how">
-      <li data-i18n="how1"></li>
-      <li data-i18n="how2"></li>
-      <li data-i18n="how3"></li>
+      <li><span class="how-num">1</span><i class="ic how-ic" data-icon="palette" aria-hidden="true"></i><span data-i18n="how1"></span></li>
+      <li><span class="how-num">2</span><i class="ic how-ic" data-icon="whatsapp" aria-hidden="true"></i><span data-i18n="how2"></span></li>
+      <li><span class="how-num">3</span><i class="ic how-ic" data-icon="heart" aria-hidden="true"></i><span data-i18n="how3"></span></li>
     </ol>
+    <div class="home-cta">
+      <a class="btn btn-primary btn-xl" href="create.html"><i class="ic" data-icon="sparkle" aria-hidden="true"></i> <span data-i18n="startBtn">Create a wall</span></a>
+    </div>
   </section>
-
-  <div class="home-cta">
-    <a class="btn btn-primary btn-xl" href="create.html"><span aria-hidden="true">✨</span> <span data-i18n="startBtn">Create a wall</span></a>
-  </div>
 </body>
 </html>

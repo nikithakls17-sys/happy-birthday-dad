@@ -77,7 +77,7 @@ export function fillLangSelect(select, onChange) {
   select.replaceChildren(...LANGS.map((l) => {
     const o = document.createElement('option');
     o.value = l.id;
-    o.textContent = `🌐 ${l.name}`;
+    o.textContent = l.name;
     return o;
   }));
   select.value = lang;

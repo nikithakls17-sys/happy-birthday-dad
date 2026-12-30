@@ -4,6 +4,8 @@
 //   --gold, --d1, --d2, --d3                       : the design's own decoration colours
 // injectArt() adds them to the page once; use them with <svg><use href="#name"/></svg>.
 
+import { hydrateIcons } from './icons.js';
+
 const V = (name, fallback) => `var(--${name}, ${fallback})`;
 const OUT = V('l-outer', '#f8bbd0');
 const MID = V('l-mid', '#f48fb1');
@@ -289,6 +291,7 @@ const VIEWBOX = {
 };
 
 export function injectArt() {
+  hydrateIcons();
   if (document.getElementById('art-defs')) return;
   const defs = Object.entries(SYMBOLS)
     .map(([id, body]) => `<symbol id="${id}" viewBox="${VIEWBOX[id]}">${body}</symbol>`)

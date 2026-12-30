@@ -17,7 +17,7 @@
 <body>
   <div class="site-toran" aria-hidden="true"></div>
   <div class="topbar">
-    <a class="pill-btn site-home" href="index.html"><span aria-hidden="true">🪔</span> Shubh Sandesh</a>
+    <a class="pill-btn site-home" href="index.html"><i class="ic" data-icon="lotus" aria-hidden="true"></i> Shubh Sandesh</a>
   </div>
   <main class="manage">
     <p id="kicker" class="home-kicker">Manage your wall</p>
@@ -30,40 +30,40 @@
         <p class="field-label">Link for family and friends</p>
         <p id="wall-url" class="link-box"></p>
         <div class="row">
-          <button id="copy-link" type="button" class="btn btn-ghost">📋 Copy link</button>
-          <a id="share-wa" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener">💬 Share on WhatsApp</a>
+          <button id="copy-link" type="button" class="btn btn-ghost"><i class="ic" data-icon="copy" aria-hidden="true"></i> Copy link</button>
+          <a id="share-wa" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener"><i class="ic" data-icon="whatsapp" aria-hidden="true"></i> Share on WhatsApp</a>
         </div>
       </div>
       <div class="step">
         <p class="field-label" id="privacy-label">Who can read the messages?</p>
         <div class="priv-opts" role="radiogroup" aria-labelledby="privacy-label">
           <button type="button" class="priv-btn" data-privacy="public" role="radio">
-            <span class="priv-icon" aria-hidden="true">🌍</span>
+            <i class="ic priv-icon" data-icon="globe" aria-hidden="true"></i>
             <span><span class="priv-name">Everyone with the link</span><span class="priv-desc">Guests can read all the wishes and see all the photos.</span></span>
           </button>
           <button type="button" class="priv-btn" data-privacy="private" role="radio">
-            <span class="priv-icon" aria-hidden="true">🔒</span>
+            <i class="ic priv-icon" data-icon="lock" aria-hidden="true"></i>
             <span><span class="priv-name">Only the family</span><span class="priv-desc">Guests see the flowers and only their own message. Admins read everything.</span></span>
           </button>
         </div>
       </div>
       <div class="step">
-        <p class="field-label">👑 Admin link for the person being celebrated</p>
+        <p class="field-label"><i class="ic" data-icon="crown" aria-hidden="true"></i> Admin link for the person being celebrated</p>
         <p class="hint">Whoever opens this link and signs in (name + PIN) becomes an admin: they can read every message, see everyone's name and PIN, delete messages and make others admins. Send it only to them.</p>
         <p id="admin-url" class="link-box"></p>
         <div class="row">
-          <button id="copy-admin" type="button" class="btn btn-ghost">📋 Copy link</button>
-          <a id="share-admin" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener">💬 Send on WhatsApp</a>
+          <button id="copy-admin" type="button" class="btn btn-ghost"><i class="ic" data-icon="copy" aria-hidden="true"></i> Copy link</button>
+          <a id="share-admin" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener"><i class="ic" data-icon="whatsapp" aria-hidden="true"></i> Send on WhatsApp</a>
         </div>
       </div>
       <div class="step">
-        <p class="field-label">🙋 People who signed in <span id="people-count" class="hint"></span></p>
+        <p class="field-label"><i class="ic" data-icon="users" aria-hidden="true"></i> People who signed in <span id="people-count" class="hint"></span></p>
         <p class="hint">Everyone picks a name and a 4-digit PIN. If someone forgets their PIN, you can tell them from here. Tap “Make admin” to give someone the same powers as you.</p>
         <div id="people" class="people"></div>
       </div>
       <div class="bar">
-        <a id="open-wall" class="btn btn-primary" href="#">🪔 Open the wall</a>
-        <a id="edit" class="btn btn-secondary" href="#">🎨 Change design and words</a>
+        <a id="open-wall" class="btn btn-primary" href="#"><i class="ic" data-icon="lotus" aria-hidden="true"></i> Open the wall</a>
+        <a id="edit" class="btn btn-secondary" href="#"><i class="ic" data-icon="palette" aria-hidden="true"></i> Change design and words</a>
         <a id="download" class="btn btn-secondary" href="#" download>⬇️ Download everything (ZIP)</a>
       </div>
       <p id="zip-hint" class="hint"></p>
@@ -76,7 +76,7 @@
       <div id="danger-zone" class="danger-zone">
         <p class="field-label">Delete this whole wall</p>
         <p class="hint">Removes every message, photo and voice note for good. Download the ZIP first if you want to keep them.</p>
-        <button id="delete-wall" type="button" class="btn btn-danger">🗑️ Delete wall</button>
+        <button id="delete-wall" type="button" class="btn btn-danger"><i class="ic" data-icon="trash" aria-hidden="true"></i> Delete wall</button>
       </div>
     </div>
   </main>

@@ -19,9 +19,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Noto Sans has a matching face for every Indian script; the display faces are for each design's headings. -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Yatra+One&family=Amiri:wght@700&family=Cinzel+Decorative:wght@700&family=Playfair+Display:wght@700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Yatra+One&family=Amiri:wght@700&family=Cinzel+Decorative:wght@700&family=Playfair+Display:wght@700&family=Rozha+One&display=swap">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/themes-desi.css">
 
   <script id="wall-data" type="application/json">null</script>
   <script>
@@ -60,7 +61,7 @@
   <div class="topbar">
     <div class="topbar-group">
       <select id="lang-select" class="lang-select" data-i18n-aria="langLabel"></select>
-      <button id="mode-btn" class="pill-btn mode-btn" type="button" data-i18n-aria="modeToggle">🌙</button>
+      <button id="mode-btn" class="pill-btn mode-btn" type="button" data-i18n-aria="modeToggle"><i class="ic" data-icon="moon" aria-hidden="true"></i></button>
     </div>
     <div class="size-ctl" role="group" aria-labelledby="size-label">
       <span id="size-label" class="size-label" data-i18n="textSize">Text size</span>
@@ -70,7 +71,7 @@
     </div>
     <div class="topbar-group">
       <button id="me-btn" class="pill-btn me-btn" type="button" hidden></button>
-      <a id="manage-link" class="pill-btn me-btn" href="#" hidden><span aria-hidden="true">⚙️</span> <span data-i18n="manageLink">Manage</span></a>
+      <a id="manage-link" class="pill-btn me-btn" href="#" hidden><i class="ic" data-icon="settings" aria-hidden="true"></i> <span data-i18n="manageLink">Manage</span></a>
     </div>
   </div>
 
@@ -88,7 +89,7 @@
       <p id="hero-host" class="hero-host" dir="auto"></p>
       <p id="greet" class="greet" dir="auto" hidden></p>
       <button id="open-form" class="btn btn-primary btn-xl" type="button">
-        <span aria-hidden="true">✍️</span>
+        <i class="ic" data-icon="pen" aria-hidden="true"></i>
         <span data-i18n="shareButton"></span>
       </button>
     </div>
@@ -106,7 +107,7 @@
         </h2>
 
         <section id="gallery-sec" class="scroll-sec" aria-labelledby="gallery-title" hidden>
-          <h3 id="gallery-title" class="scroll-heading"><span aria-hidden="true">❁</span> <span data-i18n="galleryTitle">Photos</span> <span aria-hidden="true">❁</span></h3>
+          <h3 id="gallery-title" class="scroll-heading"><i class="ic" data-icon="flower" aria-hidden="true"></i> <span data-i18n="galleryTitle">Photos</span> <i class="ic" data-icon="flower" aria-hidden="true"></i></h3>
           <p class="scroll-hint" data-i18n="galleryHint"></p>
           <div id="gallery" class="gallery"></div>
           <div class="wall-more">
@@ -115,7 +116,7 @@
         </section>
 
         <section class="scroll-sec" aria-labelledby="pond-title">
-          <h3 id="pond-title" class="scroll-heading"><span aria-hidden="true">❁</span> <span id="garden-title"></span> <span aria-hidden="true">❁</span></h3>
+          <h3 id="pond-title" class="scroll-heading"><i class="ic" data-icon="flower" aria-hidden="true"></i> <span id="garden-title"></span> <i class="ic" data-icon="flower" aria-hidden="true"></i></h3>
           <p class="scroll-hint" data-i18n="gardenHint"></p>
           <div id="wall" class="pond"></div>
           <p id="wall-status" class="wall-status" role="status" aria-live="polite"></p>
@@ -135,11 +136,11 @@
     <span class="js-token" data-cls="footer-token"></span>
     <p data-i18n="footer"></p>
     <a class="btn btn-whatsapp js-invite" href="#" target="_blank" rel="noopener">
-      <span aria-hidden="true">💬</span> <span data-i18n="inviteWhatsApp">Invite family on WhatsApp</span>
+      <i class="ic" data-icon="whatsapp" aria-hidden="true"></i> <span data-i18n="inviteWhatsApp">Invite family on WhatsApp</span>
     </a>
     <div id="make-card" class="make-card">
       <p class="make-card-title" data-i18n="makeTitle">Celebrating someone soon?</p>
-      <a class="btn btn-primary make-btn" href="index.html"><span aria-hidden="true">✨</span> <span data-i18n="makeYourOwn"></span></a>
+      <a class="btn btn-primary make-btn" href="index.html"><i class="ic" data-icon="sparkle" aria-hidden="true"></i> <span data-i18n="makeYourOwn"></span></a>
       <p class="make-card-sub" data-i18n="makeSub">Ready in 2 minutes · in your language</p>
     </div>
     <p id="privacy-note" class="fine-print" hidden></p>
@@ -147,7 +148,7 @@
 
   <!-- Floating "share" button once the big one scrolls away -->
   <button id="fab" class="fab btn btn-primary" type="button" hidden>
-    <span aria-hidden="true">✍️</span> <span data-i18n="shareShort">Share a moment</span>
+    <i class="ic" data-icon="pen" aria-hidden="true"></i> <span data-i18n="shareShort">Share a moment</span>
   </button>
 
   <!-- ============ Share form (full screen) ============ -->
@@ -188,7 +189,7 @@
           <p class="hint" data-i18n="photosHint">Add as many as you like.</p>
           <input id="f-photos" class="visually-hidden" type="file" accept="image/*" multiple>
           <label for="f-photos" class="btn btn-secondary btn-block" id="photo-btn">
-            <span aria-hidden="true">📷</span> <span id="photo-btn-text" data-i18n="addPhotos">Add photos</span>
+            <i class="ic" data-icon="camera" aria-hidden="true"></i> <span id="photo-btn-text" data-i18n="addPhotos">Add photos</span>
           </label>
           <p id="photo-status" class="status-line" aria-live="polite"></p>
           <div id="photo-previews" class="photo-previews"></div>
@@ -200,7 +201,7 @@
             <p class="hint" data-i18n="voiceHint">Hold the phone near you and speak.</p>
             <div id="rec-idle">
               <button id="rec-start" class="btn btn-record btn-block" type="button">
-                <span class="mic" aria-hidden="true">🎤</span> <span data-i18n="record">Tap to record</span>
+                <i class="ic mic" data-icon="mic" aria-hidden="true"></i> <span data-i18n="record">Tap to record</span>
               </button>
             </div>
             <div id="rec-live" class="rec-live" hidden>
@@ -213,8 +214,8 @@
               <p class="hint" data-i18n="listenFirst">Listen to your message before sending:</p>
               <audio id="rec-audio" controls preload="metadata"></audio>
               <div class="row">
-                <button id="rec-redo" class="btn btn-secondary" type="button"><span aria-hidden="true">🔁</span> <span data-i18n="recordAgain">Record again</span></button>
-                <button id="rec-delete" class="btn btn-ghost" type="button"><span aria-hidden="true">🗑️</span> <span data-i18n="deleteVoice">Delete</span></button>
+                <button id="rec-redo" class="btn btn-secondary" type="button"><i class="ic" data-icon="redo" aria-hidden="true"></i> <span data-i18n="recordAgain">Record again</span></button>
+                <button id="rec-delete" class="btn btn-ghost" type="button"><i class="ic" data-icon="trash" aria-hidden="true"></i> <span data-i18n="deleteVoice">Delete</span></button>
               </div>
             </div>
             <p id="rec-error" class="form-error" role="alert"></p>
@@ -228,7 +229,7 @@
 
         <p id="form-error" class="form-error" role="alert"></p>
         <button id="submit-btn" class="btn btn-primary btn-xl btn-block" type="submit">
-          <span aria-hidden="true">💌</span> <span id="submit-text" data-i18n="send"></span>
+          <i class="ic" data-icon="send" aria-hidden="true"></i> <span id="submit-text" data-i18n="send"></span>
         </button>
         <p id="progress" class="status-line center" aria-live="polite"></p>
       </form>
@@ -239,8 +240,40 @@
         <p id="thanks-body" data-i18n="thanksBody"></p>
         <button id="see-wall" class="btn btn-primary btn-xl btn-block" type="button" data-i18n="seeWall">See all messages</button>
         <a class="btn btn-whatsapp btn-block js-invite" href="#" target="_blank" rel="noopener">
-          <span aria-hidden="true">💬</span> <span data-i18n="inviteWhatsApp">Invite family on WhatsApp</span>
+          <i class="ic" data-icon="whatsapp" aria-hidden="true"></i> <span data-i18n="inviteWhatsApp">Invite family on WhatsApp</span>
         </a>
+
+        <!-- Optional feedback: three short questions, every one optional, asked once per phone -->
+        <form id="fb" class="fb" hidden novalidate>
+          <p class="fb-title" data-i18n="fbTitle">Help us make this better</p>
+          <p class="fb-sub" data-i18n="fbSub">Optional. Answer any, or skip.</p>
+          <fieldset class="fb-q">
+            <legend data-i18n="fbEase">How easy was it to leave your message?</legend>
+            <div class="fb-opts" data-q="ease">
+              <button type="button" class="fb-opt" data-v="4" data-i18n="fbEase4">Very easy</button>
+              <button type="button" class="fb-opt" data-v="3" data-i18n="fbEase3">Easy</button>
+              <button type="button" class="fb-opt" data-v="2" data-i18n="fbEase2">A bit hard</button>
+              <button type="button" class="fb-opt" data-v="1" data-i18n="fbEase1">Hard</button>
+            </div>
+          </fieldset>
+          <fieldset class="fb-q">
+            <legend data-i18n="fbAgain">Would you make a wall like this for someone in your family?</legend>
+            <div class="fb-opts" data-q="again">
+              <button type="button" class="fb-opt" data-v="yes" data-i18n="fbYes">Yes</button>
+              <button type="button" class="fb-opt" data-v="maybe" data-i18n="fbMaybe">Maybe</button>
+              <button type="button" class="fb-opt" data-v="no" data-i18n="fbNo">No</button>
+            </div>
+          </fieldset>
+          <label class="fb-q">
+            <span class="fb-legend" data-i18n="fbNote">Anything we should change? (a few words)</span>
+            <input id="fb-note" class="input" type="text" maxlength="300" dir="auto" autocomplete="off">
+          </label>
+          <div class="fb-actions">
+            <button id="fb-send" class="btn btn-primary" type="submit" data-i18n="fbSend">Send</button>
+            <button id="fb-skip" class="btn btn-ghost" type="button" data-i18n="fbSkip">Skip</button>
+          </div>
+        </form>
+        <p id="fb-done" class="fb-done" hidden><i class="ic" data-icon="check" aria-hidden="true"></i> <span data-i18n="fbThanks">Thank you for your feedback!</span></p>
       </div>
     </div>
   </section>
@@ -258,11 +291,11 @@
 
       <div id="auth-choose" class="auth-choose">
         <button id="auth-new" class="auth-btn" type="button">
-          <span class="auth-icon" aria-hidden="true">🙋</span>
+          <i class="ic auth-icon" data-icon="users" aria-hidden="true"></i>
           <span><span class="auth-name" data-i18n="authNew">I'm new here</span><span class="auth-desc" data-i18n="authNewD"></span></span>
         </button>
         <button id="auth-old" class="auth-btn" type="button">
-          <span class="auth-icon" aria-hidden="true">🔑</span>
+          <i class="ic auth-icon" data-icon="key" aria-hidden="true"></i>
           <span><span class="auth-name" data-i18n="authOld">I've been here before</span><span class="auth-desc" data-i18n="authOldD"></span></span>
         </button>
       </div>
@@ -290,7 +323,7 @@
   <section id="msg-view" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="mv-name">
     <div class="sheet-bar sheet-bar--end">
       <button id="mv-close-top" class="btn-back btn-close" type="button">
-        <span aria-hidden="true">✕</span> <span data-i18n="close">Close</span>
+        <i class="ic" data-icon="x" aria-hidden="true"></i> <span data-i18n="close">Close</span>
       </button>
     </div>
     <div class="sheet-body">
@@ -322,14 +355,14 @@
         <button id="mv-next" class="btn btn-ghost" type="button"><span data-i18n="nextMsg">Next message</span> <span aria-hidden="true">→</span></button>
       </div>
       <button id="mv-close" class="btn btn-primary btn-xl btn-block" type="button">
-        <span aria-hidden="true">✕</span> <span data-i18n="close">Close</span>
+        <i class="ic" data-icon="x" aria-hidden="true"></i> <span data-i18n="close">Close</span>
       </button>
     </div>
   </section>
 
   <!-- ============ Photo viewer ============ -->
   <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true">
-    <button id="lb-close" class="lb-btn lb-close" type="button" data-i18n-aria="close">✕</button>
+    <button id="lb-close" class="lb-btn lb-close" type="button" data-i18n-aria="close"><i class="ic" data-icon="x" aria-hidden="true"></i></button>
     <img id="lb-img" class="lb-img" alt="">
     <button id="lb-prev" class="lb-btn lb-prev" type="button" data-i18n-aria="prev">‹</button>
     <button id="lb-next" class="lb-btn lb-next" type="button" data-i18n-aria="next">›</button>

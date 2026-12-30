@@ -3,19 +3,19 @@
 
 /** Occasions. mood "remember" switches the wording to a gentle, remembrance tone. */
 export const EVENTS = [
-  { id: 'birthday',     emoji: '🎂', milestone: true },
-  { id: 'anniversary',  emoji: '💞', milestone: true },
-  { id: 'wedding',      emoji: '💍' },
-  { id: 'engagement',   emoji: '💐' },
-  { id: 'babyshower',   emoji: '🤱' },
-  { id: 'naming',       emoji: '👶' },
-  { id: 'housewarming', emoji: '🏡' },
-  { id: 'graduation',   emoji: '🎓' },
-  { id: 'retirement',   emoji: '🌅', milestone: true },
-  { id: 'farewell',     emoji: '👋' },
-  { id: 'festival',     emoji: '🪔', needsLabel: true },
-  { id: 'memorial',     emoji: '🕯️', mood: 'remember' },
-  { id: 'custom',       emoji: '✨', needsLabel: true },
+  { id: 'birthday',     icon: 'cake', milestone: true },
+  { id: 'anniversary',  icon: 'rings', milestone: true },
+  { id: 'wedding',      icon: 'ring' },
+  { id: 'engagement',   icon: 'flower' },
+  { id: 'babyshower',   icon: 'gift' },
+  { id: 'naming',       icon: 'baby' },
+  { id: 'housewarming', icon: 'home' },
+  { id: 'graduation',   icon: 'cap' },
+  { id: 'retirement',   icon: 'sunrise', milestone: true },
+  { id: 'farewell',     icon: 'send' },
+  { id: 'festival',     icon: 'diya', needsLabel: true },
+  { id: 'memorial',     icon: 'candle', mood: 'remember' },
+  { id: 'custom',       icon: 'sparkle', needsLabel: true },
 ];
 export const EVENT_IDS = EVENTS.map((e) => e.id);
 export const eventById = (id) => EVENTS.find((e) => e.id === id) || EVENTS[EVENTS.length - 1];
@@ -28,11 +28,31 @@ export const THEMES = [
   { id: 'lotus',     token: 'lotus',    swatch: ['#f6ead0', '#8e1537', '#7cb85f'] },
   { id: 'rajwada',   token: 'diya',     swatch: ['#fbe3d4', '#b0164e', '#f0a500'] },
   { id: 'mughal',    token: 'rose',     swatch: ['#f3efe2', '#0e5a4a', '#c9a227'] },
-  { id: 'cathedral', token: 'candle',   swatch: ['#f4f1ea', '#1d2f6f', '#c9a227'] },
+  { id: 'cathedral', token: 'candle',   hidden: true, swatch: ['#f4f1ea', '#1d2f6f', '#c9a227'] },
   { id: 'kolam',     token: 'marigold', swatch: ['#fbf3dc', '#9b1c1c', '#2e7d32'] },
-  { id: 'velvet',    token: null,       swatch: ['#4a0d1a', '#d4af37', '#4a0d1a'] },
+  { id: 'motifs',    token: 'lotus',    swatch: ['#f6e7dc', '#a8455a', '#9fb4c3'] },
+  { id: 'velvet',    token: null,       hidden: true, swatch: ['#4a0d1a', '#d4af37', '#4a0d1a'] },
 ];
 export const THEME_IDS = THEMES.map((t) => t.id);
+// hidden: no longer offered for new walls, but walls already made with them keep working.
+
+/** Indian colour sets any design can wear. main: buttons and headings, second: a contrast colour,
+ *  metal: borders and trims, tint: the page. 'theme' keeps the design's own colours. */
+export const COLORWAYS = [
+  { id: 'theme' },
+  { id: 'rani',    main: '#b0105a', second: '#e07b00', metal: '#d9a520', tint: '#fde8f0' },
+  { id: 'peacock', main: '#0b5d6b', second: '#6b2d83', metal: '#c9a227', tint: '#e4f1ef' },
+  { id: 'haldi',   main: '#b3360b', second: '#2e6b2e', metal: '#e0a000', tint: '#fff3c8' },
+  { id: 'indigo',  main: '#2a3a8c', second: '#b23a2a', metal: '#d4a020', tint: '#eef0f7' },
+  { id: 'sindoor', main: '#8b1a1a', second: '#1f5e3b', metal: '#c9962a', tint: '#f8ede5' },
+  { id: 'mehendi', main: '#4a5a12', second: '#a3361a', metal: '#c9a227', tint: '#f1f2de' },
+  { id: 'pastel',  main: '#a8455a', second: '#4f6f8a', metal: '#c8963e', tint: '#f6e7dc' },
+];
+export const COLORWAY_IDS = COLORWAYS.map((c) => c.id);
+
+/** Textures from Indian textiles (drawn by js/textures.js). 'theme' keeps the design's own pattern. */
+export const TEXTURES = ['theme', 'none', 'buti', 'bandhani', 'shisha', 'banjara', 'kantha', 'aari', 'chikankari', 'mandala', 'jasmine'];
+
 
 /** Two-colour velvet palettes: the velvet and the metal trim. */
 export const PALETTES = [

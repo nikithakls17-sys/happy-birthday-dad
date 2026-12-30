@@ -18,7 +18,7 @@
 <body>
   <div class="site-toran" aria-hidden="true"></div>
   <div class="topbar">
-    <a class="pill-btn site-home" href="index.html"><span aria-hidden="true">🪔</span> <span data-i18n="appName">Shubh Sandesh</span></a>
+    <a class="pill-btn site-home" href="index.html"><i class="ic" data-icon="lotus" aria-hidden="true"></i> <span data-i18n="appName">Shubh Sandesh</span></a>
     <select id="lang-select" class="lang-select" data-i18n-aria="langLabel"></select>
   </div>
 
@@ -53,9 +53,9 @@
         <legend><span class="step-num">2</span> <span data-i18n="stepPeople">Who is it for?</span></legend>
         <p class="field-label" id="howmany" data-i18n="howMany"></p>
         <div class="seg" role="radiogroup" aria-labelledby="howmany">
-          <button type="button" class="seg-btn" data-count="1" role="radio"><span aria-hidden="true">👤</span> <span data-i18n="people1"></span></button>
-          <button type="button" class="seg-btn" data-count="2" role="radio"><span aria-hidden="true">👫</span> <span data-i18n="people2"></span></button>
-          <button type="button" class="seg-btn" data-count="3" role="radio"><span aria-hidden="true">👨‍👩‍👧</span> <span data-i18n="peopleMore"></span></button>
+          <button type="button" class="seg-btn" data-count="1" role="radio"><i class="ic" data-icon="user" aria-hidden="true"></i> <span data-i18n="people1"></span></button>
+          <button type="button" class="seg-btn" data-count="2" role="radio"><i class="ic" data-icon="users" aria-hidden="true"></i> <span data-i18n="people2"></span></button>
+          <button type="button" class="seg-btn" data-count="3" role="radio"><i class="ic" data-icon="family" aria-hidden="true"></i> <span data-i18n="peopleMore"></span></button>
         </div>
         <div id="people" class="people"></div>
         <button id="add-person" type="button" class="btn btn-ghost btn-block" hidden><span aria-hidden="true">＋</span> <span data-i18n="addPerson"></span></button>
@@ -70,7 +70,6 @@
         <legend><span class="step-num">3</span> <span data-i18n="stepDesign">Choose a design</span></legend>
         <p class="field-label" data-i18n="designRich"></p>
         <div id="themes" class="theme-grid" role="radiogroup"></div>
-        <p class="field-label" data-i18n="designPlain"></p>
         <div id="velvet-card" class="theme-grid"></div>
         <div id="velvet-opts" hidden>
           <p class="field-label" id="palette-label" data-i18n="paletteLabel"></p>
@@ -78,18 +77,22 @@
           <p class="field-label" id="flower-label" data-i18n="flowerLabel"></p>
           <div id="flowers" class="pick-grid pick-grid--small" role="radiogroup" aria-labelledby="flower-label"></div>
         </div>
+        <p class="field-label" id="colors-label" data-i18n="colorsLabel"></p>
+        <div id="colorways" class="chip-grid" role="radiogroup" aria-labelledby="colors-label"></div>
+        <p class="field-label" id="tex-label" data-i18n="texLabel"></p>
+        <div id="textures" class="chip-grid" role="radiogroup" aria-labelledby="tex-label"></div>
         <p class="field-label" id="font-label" data-i18n="fontLabel"></p>
         <div id="fonts" class="font-grid" role="radiogroup" aria-labelledby="font-label"></div>
         <p class="field-label" id="mode-label" data-i18n="modeLabel"></p>
         <div class="seg" role="radiogroup" aria-labelledby="mode-label">
-          <button type="button" class="seg-btn" data-mode="light" role="radio"><span aria-hidden="true">☀️</span> <span data-i18n="modeLight"></span></button>
-          <button type="button" class="seg-btn" data-mode="dark" role="radio"><span aria-hidden="true">🌙</span> <span data-i18n="modeDark"></span></button>
+          <button type="button" class="seg-btn" data-mode="light" role="radio"><i class="ic" data-icon="sun" aria-hidden="true"></i> <span data-i18n="modeLight"></span></button>
+          <button type="button" class="seg-btn" data-mode="dark" role="radio"><i class="ic" data-icon="moon" aria-hidden="true"></i> <span data-i18n="modeDark"></span></button>
         </div>
       </fieldset>
 
       <!-- Live preview: beside the form on wide screens, here on phones -->
       <section class="preview-box" aria-labelledby="preview-title">
-        <h2 id="preview-title" class="preview-title"><span aria-hidden="true">👁️</span> <span data-i18n="previewTitle">Preview</span></h2>
+        <h2 id="preview-title" class="preview-title"><i class="ic" data-icon="eye" aria-hidden="true"></i> <span data-i18n="previewTitle">Preview</span></h2>
         <p class="hint" data-i18n="previewHint"></p>
         <div class="phone">
           <iframe id="preview" title="Preview" src="wall.html" loading="eager"></iframe>
@@ -105,7 +108,7 @@
           <img id="cover-img" class="cover-img" alt="" hidden>
           <div class="cover-btns">
             <input id="c-cover" class="visually-hidden" type="file" accept="image/*">
-            <label for="c-cover" class="btn btn-secondary"><span aria-hidden="true">📷</span> <span id="cover-btn-text" data-i18n="coverAdd"></span></label>
+            <label for="c-cover" class="btn btn-secondary"><i class="ic" data-icon="camera" aria-hidden="true"></i> <span id="cover-btn-text" data-i18n="coverAdd"></span></label>
             <button id="cover-remove" type="button" class="btn btn-ghost" hidden data-i18n="coverRemove"></button>
           </div>
         </div>
@@ -123,11 +126,11 @@
         <p class="field-label" id="privacy-label" data-i18n="privacyLabel"></p>
         <div class="priv-opts" role="radiogroup" aria-labelledby="privacy-label">
           <button type="button" class="priv-btn" data-privacy="public" role="radio">
-            <span class="priv-icon" aria-hidden="true">🌍</span>
+            <i class="ic priv-icon" data-icon="globe" aria-hidden="true"></i>
             <span><span class="priv-name" data-i18n="privPublic"></span><span class="priv-desc" data-i18n="privPublicD"></span></span>
           </button>
           <button type="button" class="priv-btn" data-privacy="private" role="radio">
-            <span class="priv-icon" aria-hidden="true">🔒</span>
+            <i class="ic priv-icon" data-icon="lock" aria-hidden="true"></i>
             <span><span class="priv-name" data-i18n="privPrivate"></span><span class="priv-desc" data-i18n="privPrivateD"></span></span>
           </button>
         </div>
@@ -138,7 +141,7 @@
         <div class="hp" aria-hidden="true"><label>Leave empty <input id="c-website" type="text" tabindex="-1" autocomplete="off"></label></div>
         <p id="create-error" class="form-error boxed" role="alert"></p>
         <button id="create-btn" class="btn btn-primary btn-xl btn-block" type="submit">
-          <span aria-hidden="true">✨</span> <span id="create-btn-text" data-i18n="createBtn">Create my wall</span>
+          <i class="ic" data-icon="sparkle" aria-hidden="true"></i> <span id="create-btn-text" data-i18n="createBtn">Create my wall</span>
         </button>
         <p id="create-progress" class="status-line center" aria-live="polite"></p>
       </div>
@@ -151,24 +154,24 @@
         <p class="field-label" data-i18n="doneLink"></p>
         <p id="done-url" class="link-box"></p>
         <div class="row">
-          <button id="copy-link" type="button" class="btn btn-ghost"><span aria-hidden="true">📋</span> <span data-i18n="copyLink"></span></button>
-          <a id="share-wa" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener"><span aria-hidden="true">💬</span> <span data-i18n="shareWhatsApp"></span></a>
+          <button id="copy-link" type="button" class="btn btn-ghost"><i class="ic" data-icon="copy" aria-hidden="true"></i> <span data-i18n="copyLink"></span></button>
+          <a id="share-wa" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener"><i class="ic" data-icon="whatsapp" aria-hidden="true"></i> <span data-i18n="shareWhatsApp"></span></a>
         </div>
-        <a id="open-wall" class="btn btn-primary btn-xl btn-block" href="#"><span aria-hidden="true">🪔</span> <span data-i18n="openWall"></span></a>
+        <a id="open-wall" class="btn btn-primary btn-xl btn-block" href="#"><i class="ic" data-icon="lotus" aria-hidden="true"></i> <span data-i18n="openWall"></span></a>
       </div>
       <div class="step step-secret">
-        <p class="field-label"><span aria-hidden="true">🔑</span> <span data-i18n="manageTitle"></span></p>
+        <p class="field-label"><i class="ic" data-icon="key" aria-hidden="true"></i> <span data-i18n="manageTitle"></span></p>
         <p class="hint" data-i18n="manageHint"></p>
         <p id="manage-url" class="link-box"></p>
-        <button id="copy-manage" type="button" class="btn btn-ghost btn-block"><span aria-hidden="true">📋</span> <span data-i18n="copyManage"></span></button>
+        <button id="copy-manage" type="button" class="btn btn-ghost btn-block"><i class="ic" data-icon="copy" aria-hidden="true"></i> <span data-i18n="copyManage"></span></button>
       </div>
       <div id="family-box" class="step step-secret" hidden>
-        <p class="field-label"><span aria-hidden="true">👑</span> <span data-i18n="familyTitle"></span></p>
+        <p class="field-label"><i class="ic" data-icon="crown" aria-hidden="true"></i> <span data-i18n="familyTitle"></span></p>
         <p class="hint" data-i18n="familyHint"></p>
         <p id="family-url" class="link-box"></p>
         <div class="row">
-          <button id="copy-family" type="button" class="btn btn-ghost"><span aria-hidden="true">📋</span> <span data-i18n="copyLink"></span></button>
-          <a id="share-family" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener"><span aria-hidden="true">💬</span> <span data-i18n="shareWhatsApp"></span></a>
+          <button id="copy-family" type="button" class="btn btn-ghost"><i class="ic" data-icon="copy" aria-hidden="true"></i> <span data-i18n="copyLink"></span></button>
+          <a id="share-family" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener"><i class="ic" data-icon="whatsapp" aria-hidden="true"></i> <span data-i18n="shareWhatsApp"></span></a>
         </div>
       </div>
     </section>

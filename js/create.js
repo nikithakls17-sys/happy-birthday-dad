@@ -1,8 +1,10 @@
 // "Create your wall" (and, with ?edit=<slug>#k=<key>, "Edit your wall").
 import { t, initI18n, applyI18n, fillLangSelect, getLang } from './i18n.js';
-import { EVENTS, THEMES, PALETTES, FLOWERS, FONTS, LANGS, eventById, fontsCss } from './config.js';
+import { EVENTS, THEMES, PALETTES, FLOWERS, FONTS, COLORWAYS, TEXTURES, LANGS, eventById, fontsCss } from './config.js';
+import { textureSample } from './textures.js';
 import { injectArt, icon } from './art.js';
 import { velvetVars } from './themes.js';
+import { iconEl } from './icons.js';
 import * as api from './api.js';
 import { wallUrl, manageUrl, adminUrl } from './routes.js';
 import { rememberWall, copyText, toast } from './site.js';
@@ -17,7 +19,7 @@ const KEY = new URLSearchParams(location.hash.slice(1)).get('k') || '';
 const s = {
   event: 'birthday', eventLabel: '', milestone: '', date: '',
   people: [{ name: '' }], groupName: '', count: 1,
-  theme: 'lotus', palette: 'maroon', flower: 'lotus', font: 'theme', mode: 'light', privacy: 'public',
+  theme: 'lotus', palette: 'maroon', flower: 'lotus', font: 'theme', colors: 'theme', texture: 'theme', mode: 'light', privacy: 'public',
   title: '', subtitle: '', host: '', lang: 'en',
 };
 // Tapping an occasion or design on the front page opens this page with it already chosen.
@@ -43,7 +45,7 @@ function renderEvents() {
     b.type = 'button';
     b.setAttribute('role', 'radio');
     b.dataset.event = ev.id;
-    b.append(el('span', 'pick-emoji', ev.emoji), el('span', 'pick-name', t(`ev_${ev.id}`)));
+    b.append(iconEl(ev.icon, 'pick-ic'), el('span', 'pick-name', t(`ev_${ev.id}`)));
     b.addEventListener('click', () => { s.event = ev.id; sync(); });
     return b;
   }));
@@ -61,16 +63,17 @@ function renderThemes() {
       ? `radial-gradient(ellipse at 30% 0%, rgba(255,255,255,.18), transparent 60%), ${bg}`
       : `linear-gradient(135deg, ${bg} 0 60%, ${c} 60% 75%, ${a} 75%)`;
     sw.style.borderColor = a;
-    const ic = icon(th.token || s.flower, 'theme-icon c-pink');
+    const ic = icon(th.motif || th.token || s.flower, 'theme-icon c-pink');
     sw.append(ic);
     const txt = el('span', 'theme-text');
     txt.append(el('span', 'theme-name', t(`th_${th.id}`)), el('span', 'theme-desc', t(`th_${th.id}_d`)));
     b.append(sw, txt);
-    b.addEventListener('click', () => { s.theme = th.id; sync(); });
+    b.addEventListener('click', () => { s.theme = th.id; renderLooks(); sync(); });
     return b;
   };
-  $('#themes').replaceChildren(...THEMES.filter((x) => x.id !== 'velvet').map(card));
-  $('#velvet-card').replaceChildren(card(THEMES.find((x) => x.id === 'velvet')));
+  // Designs no longer offered still show for a wall that already uses one.
+  $('#themes').replaceChildren(...THEMES.filter((x) => !x.hidden || x.id === s.theme).filter((x) => x.id !== 'velvet').map(card));
+  $('#velvet-card').replaceChildren(...(s.theme === 'velvet' ? [card(THEMES.find((x) => x.id === 'velvet'))] : []));
 }
 
 function renderVelvetOpts() {
@@ -94,6 +97,41 @@ function renderVelvetOpts() {
     b.addEventListener('click', () => { s.flower = f; renderThemes(); sync(); });
     return b;
   }));
+}
+
+/** Colour sets and textile textures: small chips with a sample. */
+function renderLooks() {
+  const theme = THEMES.find((x) => x.id === s.theme) || THEMES[0];
+  const cw = COLORWAYS.find((x) => x.id === s.colors);
+  const own = { main: theme.swatch[1], second: theme.swatch[2], metal: '#c9a227', tint: theme.swatch[0] };
+  $('#colorways').replaceChildren(...COLORWAYS.map((c) => {
+    const b = el('button', 'chip');
+    b.type = 'button';
+    b.setAttribute('role', 'radio');
+    b.dataset.colors = c.id;
+    const k = c.main ? c : own;
+    const dot = el('span', 'chip-swatch');
+    dot.style.background = `linear-gradient(135deg, ${k.tint} 0 34%, ${k.main} 34% 67%, ${k.metal} 67%)`;
+    b.append(dot, el('span', 'chip-name', t(`cw_${c.id}`)));
+    b.addEventListener('click', () => { s.colors = c.id; renderLooks(); sync(); });
+    return b;
+  }));
+  const k = cw?.main ? cw : own;
+  $('#textures').replaceChildren(...TEXTURES.map((id) => {
+    const b = el('button', 'chip');
+    b.type = 'button';
+    b.setAttribute('role', 'radio');
+    b.dataset.texture = id;
+    const tile = el('span', 'chip-swatch chip-tex');
+    tile.style.background = id === 'theme' || id === 'none'
+      ? (id === 'none' ? k.tint : `linear-gradient(135deg, ${theme.swatch[0]}, ${theme.swatch[0]} 60%, ${theme.swatch[1]})`)
+      : `${textureSample(id, { a: k.main, b: k.second, m: k.metal, ink: '#2a1a12' })}, ${k.tint}`;
+    b.append(tile, el('span', 'chip-name', t(`tx_${id}`)));
+    b.addEventListener('click', () => { s.texture = id; sync(); });
+    return b;
+  }));
+  choose($('#colorways'), 'data-colors', s.colors);
+  choose($('#textures'), 'data-texture', s.texture);
 }
 
 function renderFonts() {
@@ -134,7 +172,8 @@ function renderPeople() {
     const line = el('div', 'person-line');
     line.append(input);
     if (s.people.length > 2) {
-      const rm = el('button', 'round-btn person-rm', '✕');
+      const rm = el('button', 'round-btn person-rm');
+      rm.append(iconEl('x'));
       rm.type = 'button';
       rm.setAttribute('aria-label', t('removePerson', { n: i + 1 }));
       rm.addEventListener('click', () => { s.people.splice(i, 1); if (s.people.length < 3) s.count = s.people.length; sync(); renderPeople(); });
@@ -183,6 +222,8 @@ function sync() {
   choose($('#palettes'), 'data-palette', s.palette);
   choose($('#flowers'), 'data-flower', s.flower);
   choose($('#fonts'), 'data-font', s.font);
+  choose($('#colorways'), 'data-colors', s.colors);
+  choose($('#textures'), 'data-texture', s.texture);
   const names = s.people.map((p) => p.name).filter(Boolean).slice(0, 2).join(' & ') || t('fontSample');
   document.querySelectorAll('.font-sample').forEach((n) => { n.textContent = names; });
   document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mode === s.mode)));
@@ -204,7 +245,7 @@ function settingsOut() {
     date: s.date || null,
     people: s.people.map((p) => ({ name: p.name.trim() })).filter((p) => p.name),
     groupName: s.people.length > 2 ? s.groupName.trim() : '',
-    theme: s.theme, palette: s.palette, flower: s.flower, font: s.font, mode: s.mode, privacy: s.privacy,
+    theme: s.theme, palette: s.palette, flower: s.flower, font: s.font, colors: s.colors, texture: s.texture, mode: s.mode, privacy: s.privacy,
     title: s.title.trim(), subtitle: s.subtitle.trim(), host: s.host.trim(), lang: s.lang,
   };
 }
@@ -365,6 +406,7 @@ function renderAll() {
   renderThemes();
   renderVelvetOpts();
   renderFonts();
+  renderLooks();
   renderPeople();
   const langSel = $('#c-lang');
   langSel.replaceChildren(...LANGS.map((l) => { const o = el('option', '', l.name); o.value = l.id; return o; }));
@@ -386,7 +428,7 @@ async function loadForEdit() {
   Object.assign(s, {
     event: w.event, eventLabel: w.eventLabel || '', milestone: w.milestone || '', date: w.date || '',
     people: w.people.map((p) => ({ name: p.name })), groupName: w.groupName || '',
-    theme: w.theme, palette: w.palette || 'maroon', flower: w.flower || 'lotus', font: w.font || 'theme', mode: w.mode, privacy: w.privacy || 'public',
+    theme: w.theme, palette: w.palette || 'maroon', flower: w.flower || 'lotus', font: w.font || 'theme', colors: w.colors || 'theme', texture: w.texture || 'theme', mode: w.mode, privacy: w.privacy || 'public',
     title: str(w.title), subtitle: str(w.subtitle), host: w.host || '', lang: w.lang || 'en',
   });
   s.count = Math.min(s.people.length, 3);

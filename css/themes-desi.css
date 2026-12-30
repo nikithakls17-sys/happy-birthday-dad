@@ -1,0 +1,94 @@
+/* ===== Motifs of India (made by scripts/build-desi-css.py: edit that, not this) ===== */
+/* ---------- motifs ---------- */
+html[data-theme="motifs"] {
+  --bg: #f6e7dc;
+  --bg-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Crect x='0' y='0' width='120' height='120' fill='%23f1cbc3' fill-opacity='0.45'/%3E%3Crect x='120' y='0' width='120' height='120' fill='%23e9a597' fill-opacity='0.45'/%3E%3Crect x='240' y='0' width='120' height='120' fill='%23f3d3b5' fill-opacity='0.45'/%3E%3Crect x='0' y='120' width='120' height='120' fill='%23f3c88f' fill-opacity='0.45'/%3E%3Crect x='120' y='120' width='120' height='120' fill='%23f8ead6' fill-opacity='0.45'/%3E%3Crect x='240' y='120' width='120' height='120' fill='%239fb4c3' fill-opacity='0.45'/%3E%3Crect x='0' y='240' width='120' height='120' fill='%23c3d3b3' fill-opacity='0.45'/%3E%3Crect x='120' y='240' width='120' height='120' fill='%23d9b8d3' fill-opacity='0.45'/%3E%3Crect x='240' y='240' width='120' height='120' fill='%23a9b48f' fill-opacity='0.45'/%3E%3C/svg%3E") center top / 540px;
+  --surface: #fffaf3;
+  --ink: #262220;
+  --ink-soft: #5c5048;
+  --primary: #a8455a;
+  --primary-hover: #b25b6e;
+  --primary-dark: #76303f;
+  --on-primary: #fff;
+  --secondary: #4f6f8a;
+  --secondary-hover: #648098;
+  --secondary-dark: #374e61;
+  --on-secondary: #fff;
+  --secondary-soft: #eaeef1;
+  --secondary-ink: #435e75;
+  --accent: #c8963e;
+  --on-accent: #262220;
+  --heading: #1f1b19;
+  --kicker: #a8455a;
+  --line: #ead6c6;
+  --field-border: #b0a094;
+  --soft: #f5e9eb;
+  --soft-ink: #863748;
+  --bar-bg: #f6e7dcf7;
+  --bar-line: #ead6c6;
+  --paper-bg: #fbf3ea;
+  --rule: #c8963e;
+  --garden-bg: linear-gradient(180deg, #cfe0d6, #a9c4cf);
+  --garden-border: #c8963e;
+  --label-bg: #fffaf3;
+  --label-border: #c8963e;
+  --frame-a: linear-gradient(135deg, #d3ab65, #826228);
+  --frame-b: linear-gradient(135deg, #b1586a, #6d2d3a);
+  --frame-c: linear-gradient(135deg, #617d96, #33485a);
+  --gold: #c8963e;
+  --d1: #c0506a;
+  --d2: #5b7f6a;
+  --d3: #3f6fa0;
+  --d4: #f1cbc3;
+  --motif-ink: #3b2a20;
+  --head-font: 'Rozha One', Georgia, var(--font);
+  --card-ring: #c8963e2e;
+  --strip-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='216' viewBox='0 0 36 216'%3E%3Crect x='4' y='2' width='28' height='20' rx='3' fill='%23f1cbc3'/%3E%3Crect x='4' y='26' width='28' height='20' rx='3' fill='%23e9a597'/%3E%3Crect x='4' y='50' width='28' height='20' rx='3' fill='%23f3d3b5'/%3E%3Crect x='4' y='74' width='28' height='20' rx='3' fill='%23f3c88f'/%3E%3Crect x='4' y='98' width='28' height='20' rx='3' fill='%239fb4c3'/%3E%3Crect x='4' y='122' width='28' height='20' rx='3' fill='%23c3d3b3'/%3E%3Crect x='4' y='146' width='28' height='20' rx='3' fill='%23d9b8d3'/%3E%3Crect x='4' y='170' width='28' height='20' rx='3' fill='%23a9b48f'/%3E%3Crect x='4' y='194' width='28' height='20' rx='3' fill='%23f8ead6'/%3E%3C/svg%3E") repeat-y center top / 100% auto;
+}
+html[data-theme="motifs"][data-mode="dark"] {
+  --bg: #1d1a22;
+  --bg-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Crect x='0' y='0' width='120' height='120' fill='%23f1cbc3' fill-opacity='0.06'/%3E%3Crect x='120' y='0' width='120' height='120' fill='%23e9a597' fill-opacity='0.06'/%3E%3Crect x='240' y='0' width='120' height='120' fill='%23f3d3b5' fill-opacity='0.06'/%3E%3Crect x='0' y='120' width='120' height='120' fill='%23f3c88f' fill-opacity='0.06'/%3E%3Crect x='120' y='120' width='120' height='120' fill='%23f8ead6' fill-opacity='0.06'/%3E%3Crect x='240' y='120' width='120' height='120' fill='%239fb4c3' fill-opacity='0.06'/%3E%3Crect x='0' y='240' width='120' height='120' fill='%23c3d3b3' fill-opacity='0.06'/%3E%3Crect x='120' y='240' width='120' height='120' fill='%23d9b8d3' fill-opacity='0.06'/%3E%3Crect x='240' y='240' width='120' height='120' fill='%23a9b48f' fill-opacity='0.06'/%3E%3C/svg%3E") center top / 540px;
+  --surface: #2a2631;
+  --ink: #f6efe4;
+  --ink-soft: #cfc4b4;
+  --primary: #f0a7b3;
+  --primary-hover: #f2b2bc;
+  --primary-dark: #90646b;
+  --on-primary: #1d1a22;
+  --secondary: #a9c3d6;
+  --secondary-hover: #b3cadb;
+  --secondary-dark: #657580;
+  --on-secondary: #1d1a22;
+  --secondary-soft: #363842;
+  --secondary-ink: #a9c3d6;
+  --accent: #f0a7b3;
+  --on-accent: #1d1a22;
+  --heading: #f3d6b0;
+  --kicker: #f0a7b3;
+  --line: #3d3848;
+  --field-bg: #17151b;
+  --field-border: #6e6a76;
+  --soft: #3d2f38;
+  --soft-ink: #f3d6b0;
+  --bar-bg: #1d1a22f7;
+  --bar-line: #3d3848;
+  --danger: #ff7b8f;
+  --danger-soft: #3a1520;
+  --paper-bg: #24212b;
+  --rule: #c8963e;
+  --garden-bg: linear-gradient(180deg, #2b3a3c, #1d2a2d);
+  --label-bg: #2a2631;
+  --d4: #f1cbc3;
+  color-scheme: dark;
+}
+html[data-theme="motifs"] .toran { height: 34px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='108' height='14' viewBox='0 0 108 14'%3E%3Crect x='0' y='0' width='12' height='14' fill='%23f1cbc3'/%3E%3Crect x='12' y='0' width='12' height='14' fill='%23e9a597'/%3E%3Crect x='24' y='0' width='12' height='14' fill='%23f3d3b5'/%3E%3Crect x='36' y='0' width='12' height='14' fill='%23f3c88f'/%3E%3Crect x='48' y='0' width='12' height='14' fill='%23f8ead6'/%3E%3Crect x='60' y='0' width='12' height='14' fill='%239fb4c3'/%3E%3Crect x='72' y='0' width='12' height='14' fill='%23c3d3b3'/%3E%3Crect x='84' y='0' width='12' height='14' fill='%23d9b8d3'/%3E%3Crect x='96' y='0' width='12' height='14' fill='%23a9b48f'/%3E%3C/svg%3E") repeat-x top center; }
+html[data-theme="motifs"] .scroll-paper { background: var(--paper-shade, none), var(--paper-bg); box-shadow: inset 0 0 40px #c8963e26, 0 0 0 4px var(--paper-bg), 0 0 0 6px #c8963e, 0 10px 26px rgba(0, 0, 0, .16); }
+html[data-theme="motifs"][data-mode="dark"] .scroll-paper { box-shadow: inset 0 0 50px rgba(0, 0, 0, .4), 0 0 0 4px var(--paper-bg), 0 0 0 6px #c8963e, 0 10px 26px rgba(0, 0, 0, .4); }
+html[data-theme="motifs"] { --paper-shade: radial-gradient(ellipse 90% 50% at 50% 0%, rgba(255, 255, 255, .7), transparent 70%); }
+html[data-theme="motifs"][data-mode="dark"] { --paper-shade: radial-gradient(ellipse 90% 50% at 50% 0%, rgba(255, 255, 255, .06), transparent 70%); }
+
+/* Motifs of India: square tiles, black headline, like a printed poster */
+html[data-theme="motifs"] .invite { border: 2px solid #1f1b19; box-shadow: 0 0 0 6px #fffaf3, 0 0 0 8px #e9a597, 0 14px 30px rgba(0, 0, 0, .12); border-radius: 4px; }
+html[data-theme="motifs"][data-mode="dark"] .invite { border-color: #f3d6b0; box-shadow: 0 0 0 6px var(--surface), 0 0 0 8px #a8455a, 0 14px 30px rgba(0, 0, 0, .4); }
+html[data-theme="motifs"] .hero-title { letter-spacing: .02em; }
+

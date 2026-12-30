@@ -87,6 +87,8 @@ async function postJson(url, body, method = 'POST', headers = {}) {
   if (!r.ok) throw Object.assign(new Error(data.error || `Failed: ${r.status}`), { status: r.status, code: data.error });
   return data;
 }
+/** Optional feedback after posting: { slug, ease, again, note, lang }. */
+export const sendFeedback = (body) => postJson('/api/feedback', body);
 /** New user: { name, pin, invite? } → { token, name, admin }. */
 export const register = (slug, body) => postJson(`${w(slug)}/people`, body);
 /** Existing user: { name, pin, invite? } → { token, name, admin }. */

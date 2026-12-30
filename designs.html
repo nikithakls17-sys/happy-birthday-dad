@@ -21,10 +21,11 @@
   <header class="home-hero" style="padding-bottom:0">
     <h1 class="site-title">All designs</h1>
     <p class="site-lead">Each design in light and dark, as guests see it on a phone. Scroll inside any phone.</p>
-    <a class="btn btn-primary" href="create.html">✨ Create a wall</a>
+    <a class="btn btn-primary" href="create.html"><i class="ic" data-icon="sparkle" aria-hidden="true"></i> Create a wall</a>
   </header>
   <div id="gal" class="gal"></div>
   <script type="module">
+    import { hydrateIcons } from '/js/icons.js'; hydrateIcons();
     const people = { lotus: ['Kishore Kumar'], rajwada: ['Ravi', 'Sita'], mughal: ['Imran', 'Ayesha'], cathedral: ['Joseph', 'Anitha'], kolam: ['Lakshmi Amma'], velvet: ['Meera'] };
     const events = { lotus: ['birthday', 50], rajwada: ['anniversary', 25], mughal: ['wedding', null], cathedral: ['wedding', null], kolam: ['birthday', 60], velvet: ['engagement', null] };
     const names = { lotus: 'Lotus scroll', rajwada: 'Rajwada palace', mughal: 'Mughal darbar', cathedral: 'Royal cathedral', kolam: 'Kolam & banana leaf', velvet: 'Plain velvet' };

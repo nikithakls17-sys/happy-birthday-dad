@@ -1,9 +1,11 @@
 // The host's page: /w/<slug>/manage#k=<secret key>. Admins (signed in on the wall with name + PIN)
 // open /w/<slug>/manage with no key: their sign-in on this phone is enough.
 import * as api from './api.js';
+import { hydrateIcons, iconEl } from './icons.js';
 import { displayNames, pickLocalized } from './config.js';
 import { rememberWall, forgetWall, copyText, toast } from './site.js';
 import { wallUrl, editUrl, home, pageSlug, adminUrl } from './routes.js';
+hydrateIcons();
 
 const $ = (sel) => document.querySelector(sel);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -39,7 +41,7 @@ async function load() {
   renderPeople(people, me, isHost);
   const title = pickLocalized(wall.settings.title, wall.settings.lang) || displayNames(wall.settings);
   if (isHost && key) rememberWall({ slug, key, title, event: wall.settings.event });
-  $('#kicker').textContent = isHost ? 'Manage your wall' : `👑 You are an admin${person?.name ? ` · ${person.name}` : ''}`;
+  $('#kicker').textContent = isHost ? 'Manage your wall' : `You are an admin${person?.name ? ` · ${person.name}` : ''}`;
   // The design, words and deleting the whole wall stay with the person who made it.
   $('#edit').hidden = !isHost || !key;
   $('#danger-zone').hidden = !isHost || !key;
@@ -71,14 +73,15 @@ async function load() {
       thumb.loading = 'lazy';
       thumb.alt = '';
       thumb.src = m.photos[0].thumb || m.photos[0].full;
-    } else thumb = el('div', 'thumb', m.voice_path ? '🎙️' : '💌');
+    } else { thumb = el('div', 'thumb'); thumb.append(iconEl(m.voice_path ? 'mic' : 'mail')); }
     const body = el('div');
     const who = el('div');
     who.append(el('span', 'who', m.name));
     if (m.relation) who.append(' · ', el('span', '', m.relation));
     body.append(who, el('div', 'meta', `${fmtDate(m.created_at)} · ${m.photos.length} photo(s)${m.voice_path ? ' · voice note' : ''} · ${fmtBytes(m.bytes)}`));
     if (m.message) body.append(el('p', 'text', m.message));
-    const del = el('button', 'btn btn-danger', '🗑️ Delete');
+    const del = el('button', 'btn btn-danger');
+    del.append(iconEl('trash'), ' Delete');
     del.type = 'button';
     del.addEventListener('click', async () => {
       if (!confirm(`Delete the message from "${m.name}" with its photos and voice note? This cannot be undone.`)) return;
@@ -100,7 +103,7 @@ function renderPrivacy(wall) {
       fd.append('settings', JSON.stringify({ ...wall.settings, privacy: b.dataset.privacy }));
       try {
         await api.updateWall(slug, key, fd);
-        toast(b.dataset.privacy === 'private' ? 'Now private 🔒' : 'Now open to everyone 🌍');
+        toast(b.dataset.privacy === 'private' ? 'Now private' : 'Now open to everyone');
         load();
       } catch { toast('Could not change it. Please try again.'); }
     };
@@ -122,21 +125,23 @@ function renderPeople(people, me, isHost) {
   box.replaceChildren(...people.map((p) => {
     const row = el('div', `person-row${p.admin ? ' is-admin' : ''}`);
     const who = el('div', 'person-who');
-    who.append(el('span', 'who', `${p.admin ? '👑 ' : ''}${p.name}`));
+    const nm = el('span', 'who', p.name);
+    if (p.admin) nm.prepend(iconEl('crown'), ' ');
+    who.append(nm);
     if (p.id === me) who.append(el('span', 'person-you', ' (you)'));
     who.append(el('div', 'meta', `${p.messages} message(s) · joined ${fmtDate(p.created_at)}`));
     const pin = el('span', 'person-pin', p.pin);
     pin.title = 'PIN';
     row.append(who, pin);
     if (p.id !== me || isHost) {
-      const b = el('button', p.admin ? 'btn btn-ghost' : 'btn btn-secondary', p.admin ? 'Remove admin' : '👑 Make admin');
+      const b = el('button', p.admin ? 'btn btn-ghost' : 'btn btn-secondary', p.admin ? 'Remove admin' : 'Make admin');
       b.type = 'button';
       b.addEventListener('click', async () => {
         if (!p.admin && !confirm(`Make ${p.name} an admin? They will be able to read every message, see everyone's PIN, delete messages and make others admins.`)) return;
         b.disabled = true;
         try {
           await api.setAdmin(slug, key, p.id, !p.admin);
-          toast(p.admin ? `${p.name} is no longer an admin` : `${p.name} is now an admin 👑`);
+          toast(p.admin ? `${p.name} is no longer an admin` : `${p.name} is now an admin`);
           load();
         } catch { toast('Could not change it. Please try again.'); b.disabled = false; }
       });

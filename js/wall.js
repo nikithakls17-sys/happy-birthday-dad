@@ -5,6 +5,7 @@ import { applyTheme, tokenFor, GARDEN_KEY, colorsFor } from './themes.js';
 import { displayNames, pickLocalized, eventById } from './config.js';
 import { DEMO, wallUrl, pageSlug, adminManageUrl } from './routes.js';
 import { toast, myWalls } from './site.js';
+import { iconEl } from './icons.js';
 
 const $ = (sel) => document.querySelector(sel);
 const PAGE_SIZE = 12;
@@ -160,14 +161,14 @@ function renderPrivacyNote() {
 function applyDesign() {
   const mode = PREVIEW ? wall.settings.mode : (localStorage.getItem(`mode:${wall.slug}`) || wall.settings.mode);
   token = applyTheme(wall.settings, { mode });
-  $('#mode-btn').textContent = document.documentElement.dataset.mode === 'dark' ? '☀️' : '🌙';
+  $('#mode-btn').replaceChildren(iconEl(document.documentElement.dataset.mode === 'dark' ? 'sun' : 'moon'));
 }
 
 $('#mode-btn').addEventListener('click', () => {
   const next = document.documentElement.dataset.mode === 'dark' ? 'light' : 'dark';
   if (!PREVIEW) localStorage.setItem(`mode:${wall.slug}`, next);
   token = applyTheme(wall.settings, { mode: next });
-  $('#mode-btn').textContent = next === 'dark' ? '☀️' : '🌙';
+  $('#mode-btn').replaceChildren(iconEl(next === 'dark' ? 'sun' : 'moon'));
 });
 
 /* ================= language ================= */
@@ -244,8 +245,12 @@ function renderLotus(m) {
   head.append(icon(token));
   if (m.locked) btn.classList.add('locked');
   if (m.mine) btn.classList.add('mine');
-  const icons = m.locked ? '🔒' : `${photosOf(m).length ? '📷' : ''}${m.voice_path ? '🎙️' : ''}`;
-  if (icons) head.append(el('span', 'lotus-icons', icons));
+  const badges = m.locked ? ['lock'] : [...(photosOf(m).length ? ['camera'] : []), ...(m.voice_path ? ['mic'] : [])];
+  if (badges.length) {
+    const b = el('span', 'lotus-icons');
+    b.append(...badges.map((n) => iconEl(n)));
+    head.append(b);
+  }
 
   const label = el('span', 'lotus-label');
   const name = el('span', 'lotus-name', m.name);
@@ -359,7 +364,7 @@ function fillMessage(m) {
   const audio = $('#mv-audio');
   audio.pause();
   if (m.voice_path) {
-    $('#mv-voice-label').textContent = `🎙️ ${t('voiceFrom', { name: m.name })}`;
+    $('#mv-voice-label').replaceChildren(iconEl('mic'), ` ${t('voiceFrom', { name: m.name })}`);
     audio.src = api.publicUrl(m.voice_path);
   } else {
     audio.removeAttribute('src');
@@ -713,7 +718,8 @@ function renderPreviews() {
     const img = new Image();
     img.src = p.url;
     img.alt = '';
-    const rm = el('button', 'pv-remove', '✕');
+    const rm = el('button', 'pv-remove');
+    rm.append(iconEl('x'));
     rm.type = 'button';
     rm.setAttribute('aria-label', t('removePhoto', { n: i + 1 }));
     rm.addEventListener('click', () => {
@@ -915,6 +921,7 @@ form.addEventListener('submit', async (e) => {
     form.hidden = true;
     $('#thanks').hidden = false;
     $('#thanks-title').textContent = t('thanksTitle', { name });
+    showFeedback();
     formView.scrollTop = 0;
     $('#thanks-title').focus({ preventScroll: true });
   } catch (err) {
@@ -943,7 +950,7 @@ function renderMe() {
   const me = myself();
   const btn = $('#me-btn');
   btn.hidden = PREVIEW;
-  btn.textContent = `👤 ${me ? me.name : t('signIn')}`;
+  btn.replaceChildren(iconEl('user'), el('span', 'me-name', me ? me.name : t('signIn')));
   const link = $('#manage-link');
   link.hidden = PREVIEW || !me?.admin;
   link.href = adminManageUrl(wall.slug);
@@ -1065,6 +1072,40 @@ authForm.addEventListener('submit', async (e) => {
   }
 });
 
+/* ================= optional feedback after a message ================= */
+
+const FB_KEY = 'feedbackDone';
+const fb = { ease: null, again: null };
+function showFeedback() {
+  const done = localStorage.getItem(FB_KEY);
+  $('#fb').hidden = Boolean(done) || PREVIEW;
+  $('#fb-done').hidden = true;
+}
+document.querySelectorAll('.fb-opts').forEach((group) => {
+  group.addEventListener('click', (e) => {
+    const b = e.target.closest('.fb-opt');
+    if (!b) return;
+    const q = group.dataset.q;
+    fb[q] = fb[q] === b.dataset.v ? null : b.dataset.v; // tap again to clear
+    group.querySelectorAll('.fb-opt').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.v === fb[q])));
+  });
+});
+function closeFeedback(sent) {
+  localStorage.setItem(FB_KEY, sent ? 'sent' : 'skipped');
+  $('#fb').hidden = true;
+  $('#fb-done').hidden = !sent;
+}
+$('#fb-skip').addEventListener('click', () => closeFeedback(false));
+$('#fb').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const note = $('#fb-note').value.trim();
+  if (!fb.ease && !fb.again && !note) { closeFeedback(false); return; }
+  $('#fb-send').disabled = true;
+  try { await api.sendFeedback({ slug: wall.slug, ease: fb.ease, again: fb.again, note, lang: getLang() }); } catch (err) { console.error(err); }
+  $('#fb-send').disabled = false;
+  closeFeedback(true);
+});
+
 /* ================= start ================= */
 
 injectArt();
@@ -1147,6 +1188,7 @@ if (PREVIEW) {
   $('#preview-banner').hidden = false;
   window.addEventListener('message', (e) => {
     if (e.origin !== location.origin || e.data?.type !== 'preview') return;
+    if (e.data.showcase) $('#preview-banner').hidden = true; // the example on the front page
     previewUpdate(e.data);
   });
   await initI18n(new URLSearchParams(location.search).get('lang') || 'en');

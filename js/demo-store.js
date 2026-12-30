@@ -203,6 +203,14 @@ export async function register(slug, body) {
   w.people.push(person);
   return signedIn(w, person, body.invite);
 }
+/** Feedback in the demo stays on this phone (there is no server to send it to). */
+export async function sendFeedback(body) {
+  const list = JSON.parse(localStorage.getItem('demoFeedback') || '[]');
+  list.push({ ...body, at: new Date().toISOString() });
+  localStorage.setItem('demoFeedback', JSON.stringify(list.slice(-200)));
+  return { ok: true };
+}
+
 export async function login(slug, body) {
   const w = await wallOr404(slug);
   const { name, pin } = readLogin(body);
