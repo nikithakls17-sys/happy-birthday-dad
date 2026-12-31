@@ -943,3 +943,6 @@ html.nav-docked .topbar .site-home { visibility: hidden; }
 .sec-designs { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cg fill='none' stroke='%23c9a227' stroke-opacity='.3' stroke-width='1.1'%3E%3Cpath d='M22 2 42 22 22 42 2 22z'/%3E%3Ccircle cx='22' cy='22' r='6'/%3E%3C/g%3E%3Ccircle cx='22' cy='22' r='1.6' fill='%237a1230' fill-opacity='.18'/%3E%3C/svg%3E"); }
 /* How it works: kolam dots and loops */
 .sec-how { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='%237a1230' fill-opacity='.12'%3E%3Ccircle cx='12' cy='12' r='1.5'/%3E%3Ccircle cx='36' cy='12' r='1.5'/%3E%3Ccircle cx='12' cy='36' r='1.5'/%3E%3Ccircle cx='36' cy='36' r='1.5'/%3E%3C/g%3E%3Cpath d='M24 4c8 0 12 8 20 8M24 44c-8 0-12-8-20-8M4 24c0-8 8-12 8-20M44 24c0 8-8 12-8 20' fill='none' stroke='%23c9a227' stroke-opacity='.28' stroke-width='1.1'/%3E%3C/svg%3E"); }
+/* Each front-page section sits on its own solid ivory, so only its texture shows (no doubled patterns) */
+.sec-why, .sec-occ, .sec-designs, .sec-how { background-color: #fbf5ea; }
+.sec-occ, .sec-how { background-color: #fdf8ef; }
